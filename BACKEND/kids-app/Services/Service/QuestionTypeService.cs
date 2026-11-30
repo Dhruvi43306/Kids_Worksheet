@@ -17,35 +17,80 @@ namespace kids_app.Services.Service
             _context = context;
             _configuration = configuration;
         }
+
         public async Task<ResponceDto<QuestionTypeDto>> AddQuestionType(QuestionTypeDto questionTypeDto)
         {
+            // Check duplicate Code
+            var existingCode = await _context.QuestionTypes
+                .AnyAsync(x => x.Code == questionTypeDto.Code);
+
+            if (existingCode)
+            {
+                return new ResponceDto<QuestionTypeDto>
+                {
+                    Success = false,
+                    Message = "Question Type Code already exists.",
+                    Data = null,
+                    Errors = new List<string>
+            {
+                "Please use a different Question Type Code."
+            }
+                };
+            }
+
+            // Check Worksheet Category
+            if (questionTypeDto.WorksheetCategoryId.HasValue)
+            {
+                var categoryExists = await _context.worksheetCategories
+                    .AnyAsync(x => x.WorksheetCategoryId ==
+                                   questionTypeDto.WorksheetCategoryId.Value);
+
+                if (!categoryExists)
+                {
+                    return new ResponceDto<QuestionTypeDto>
+                    {
+                        Success = false,
+                        Message = "Worksheet Category not found.",
+                        Data = null,
+                        Errors = new List<string>
+                {
+                    "Invalid WorksheetCategoryId."
+                }
+                    };
+                }
+            }
+
             var question = new QuestionType
             {
                 TypeName = questionTypeDto.TypeName,
                 Code = questionTypeDto.Code,
                 WorksheetCategoryId = questionTypeDto.WorksheetCategoryId,
                 Description = questionTypeDto.Description,
-                RendererKey = questionTypeDto.RendererKey,
+                IsActive = questionTypeDto.IsActive,
+                RendererKey = questionTypeDto.RendererKey
             };
+
             await _context.QuestionTypes.AddAsync(question);
             await _context.SaveChangesAsync();
 
             return new ResponceDto<QuestionTypeDto>
             {
                 Success = true,
-                Message = "Question Added SucceFully",
+                Message = "Question Added Successfully",
                 Data = new QuestionTypeDto
                 {
-                    WorksheetCategoryId = questionTypeDto.WorksheetCategoryId,
                     QuestionTypeId = question.QuestionTypeId,
-                    TypeName = questionTypeDto.TypeName,
-                    Code = questionTypeDto.Code,
-                    Description = questionTypeDto.Description,
-                    RendererKey = question.RendererKey,
+                    WorksheetCategoryId = question.WorksheetCategoryId,
+                    TypeName = question.TypeName,
+                    Code = question.Code,
+                    Description = question.Description,
+                    IsActive = question.IsActive,
+                    RendererKey = question.RendererKey
                 },
                 Errors = new List<string>()
             };
         }
+
 
         public async Task<ResponceDto<List<QuestionTypeDto>>> GetQuestionType()
         {

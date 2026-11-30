@@ -1,5 +1,6 @@
 using kids_app.Data;
 using kids_app.Dto.GenratedWorkSheet;
+using kids_app.Migrations;
 using kids_app.Models;
 using kids_app.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -336,14 +337,23 @@ namespace kids_app.Controllers
                         });
                     }
                 }
+                var visualStyleItems = new List<VisualStyleItem>();
                 var visualIcons = new List<string>();
+
                 if (visualStyle != null)
                 {
-                    visualIcons = await _context.VisualStyleItems.AsNoTracking()
-                                                                 .Where(x => x.VisualStyleId == visualStyle.VisualStyleId && x.IsActive && x.Icon != null && x.Icon != "")
-                                                                 .OrderBy(x => x.DisplayOrder)
-                                                                 .Select(x => x.Icon!)
-                                                                 .ToListAsync();
+                    visualStyleItems = await _context.VisualStyleItems
+                        .AsNoTracking()
+                        .Where(x => x.VisualStyleId == visualStyle.VisualStyleId
+                                    && x.IsActive
+                                    && x.Icon != null
+                                    && x.Icon != "")
+                        .OrderBy(x => x.DisplayOrder)
+                        .ToListAsync();
+
+                    visualIcons = visualStyleItems
+                        .Select(x => x.Icon!)
+                        .ToList();
 
                     if (visualIcons.Count == 0)
                     {
@@ -353,28 +363,30 @@ namespace kids_app.Controllers
                         });
                     }
                 }
+
+                
                 string? visualStyleName = visualStyle?.Name;
-                var foundQuestionTypeIds = questionTypes.Select(x => x.QuestionTypeId)
-                                                        .ToHashSet();
+                //var foundQuestionTypeIds = questionTypes.Select(x => x.QuestionTypeId)
+                //                                        .ToHashSet();
 
-                var invalidQuestionTypeIds = selectedQuestionTypeIds
-                        .Where(id =>!foundQuestionTypeIds.Contains(id))
-                        .ToList();
+                //var invalidQuestionTypeIds = selectedQuestionTypeIds
+                //        .Where(id =>!foundQuestionTypeIds.Contains(id))
+                //        .ToList();
 
-                if (invalidQuestionTypeIds.Count > 0)
-                {
-                    return BadRequest(new
-                    {
-                        message =
-                            "One or more selected question types " +
-                            "do not exist or do not belong to " +
-                            "the selected category.",
+                //if (invalidQuestionTypeIds.Count > 0)
+                //{
+                //    return BadRequest(new
+                //    {
+                //        message =
+                //            "One or more selected question types " +
+                //            "do not exist or do not belong to " +
+                //            "the selected category.",
 
-                        categoryId = request.WorksheetCategoryId,
+                //        categoryId = request.WorksheetCategoryId,
 
-                        invalidQuestionTypeIds
-                    });
-                }
+                //        invalidQuestionTypeIds
+                //    });
+                //}
                 var inactiveQuestionTypes =
                     questionTypes
                         .Where(x =>!x.IsActive)
@@ -475,8 +487,16 @@ namespace kids_app.Controllers
                         while (true)
                         {
                             attempts++;
-                            question = selectedGenerator.GenerateQuestion(questionNumber, questionType, request.LevelId, request.DifficultyId,
-                             visualStyleName, visualIcons, usedNumbers,usedGameCombinations);
+                            question = selectedGenerator.GenerateQuestion(
+                                questionNumber,
+                                questionType,
+                                request.LevelId,
+                                request.DifficultyId,
+                                visualStyleName,
+                                visualIcons,
+                                usedNumbers,
+                                visualStyleItems,
+                                usedGameCombinations); 
                             string questionKey = $"{question.QuestionTypeId}|{question.QuestionText}|{question.QuestionDataJson}";
                             if (usedQuestionKeys.Add(questionKey))
                             {

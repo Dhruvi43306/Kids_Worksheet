@@ -13,6 +13,7 @@ namespace kids_app.Services
             string? visualStyleName,
             List<string> visualIcons,
             HashSet<int> usedNumbers,
+            List<VisualStyleItem>? visualStyleItems = null,
             HashSet<string>? usedGameCombinations = null);
     }
 }

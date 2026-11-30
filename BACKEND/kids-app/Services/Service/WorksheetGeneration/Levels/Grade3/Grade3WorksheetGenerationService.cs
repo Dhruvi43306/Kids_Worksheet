@@ -7,8 +7,7 @@ namespace kids_app.Services
 {
     public partial class Grade3WorksheetGenerationService : WorksheetGenerationBaseService
     {
-        public override GeneratedQuestion GenerateQuestion(int questionNumber, QuestionType questionType, int levelId, int difficultyId,
-            string? visualStyleName, List<string> visualIcons, HashSet<int> usedNumbers, HashSet<string>? usedGameCombinations = null)
+        public override GeneratedQuestion GenerateQuestion(int questionNumber,QuestionType questionType,int levelId,int difficultyId,string? visualStyleName,List<string> visualIcons,HashSet<int> usedNumbers,List<VisualStyleItem>? visualStyleItems = null,HashSet<string>? usedGameCombinations = null)
         {
             if (questionType == null)
             {
@@ -241,6 +240,42 @@ namespace kids_app.Services
                         GenerateVocabularyDevelopmentQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
                     "READING_AND_UNDERSTAND_SIMPLE_SENTENCES" or "CHOOSE_THE_CORRECT_SENTENCE" or "COMPLETE_MISSING_WORDS" or "ARRANGE_WORDS_TO_FORM_SENTENCES" =>
                         GenerateSimpleSentencesQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+                    "TRACE_LOWERCASE_LETTERS" or "WRITE_THE_MISSING_LETTERS" or "COPY_THE_GIVEN_LETTERS" =>
+                  GenerateWritingLetterQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "WRITE_LETTER_IN_ORDER" or "COMPLETE_THE_MISSING_LETTERS" or "WRITE_UPPER_LOWER_PAIRS" or "IDENTIFY_WRITE_THE_LETTER" =>
+                        GenerateAlphabetWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+                    "TRACE_THE_GIVEN_WORDS" or "COPY_THE_GIVEN_WORDS" or "WRITE_THE_FIRST_LETTER_OF_PIC" or "WRITE_THE_LAST_LETTER_OF_PIC" =>
+                          GenerateWritingWordsQuestion(questionNumber, questionType, levelId, difficultyId, visualStyleItems ?? new List<VisualStyleItem>(), usedGameCombinations),
+
+                    "TRACE_STRAIGHT_LINES" or "TRACE_CURVED_LINES" or "TRACE_ZIGZAG_LINES" or "COMPLETE_DROWING_PATTERN" =>
+                         GeneratePreWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+                    "TRACE_WRITE_LETTERS" or "CORRECT_THE_INCORRECTLY_WRITTEN_LETTER" or "CHOOSE_CORRECTLY_FORMED_LETTER" or "WRITE_LETTERS_ON_HANDWRITING_LINES" =>
+                        GenerateLetterFormationQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "COPY_WORDS_NEATLY" or "REWRITE_MESSY_WORDS_NEATLY" or
+                    "COMPLETE_WORDS_USING_HANDWRITING_LINES" or "MAINTAIN_CORRECT_LETTER_SPECING" => GenerateWordHandwritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "WRITE_THE_NAME_OF_THE_PIC" or "COMPLETE_MISSING_LETTER_WORDS" or "REARRANGE_LETTERS_TO_MAKE_WORDS" or "WRITE_WORDS_USING_GIVEN_LETTERS"
+                    => GenerateWordBuildingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "COMPLETE_MISSING_WORDS_IN_SENTENCES" or "WRITE_SENTENCES_USING_GIVEN_WORDS" or "CORRECT_THE_JUMBLE_SENTENCES"
+                    => GenerateSentenceWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "DESCRIBE_PIC_IN_ONE_SENTENCE" or "WRITE_SENTENCES_ABOUT_OBJECT" or "WRITE_SENTENCE_USING_PIC_CLUES" or "COMPLETE_THE_GIVEN_SENTENCE"
+                    => GenerateGuidedSentenceWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "WRITE_ABOUT_PIC" or "DESCRIBE_WHAT_YOU_SEE" or "WRITE_THREE_THINGS_ABOUT_PIC" or "COMPLETE_PICTURE_DESCRIPTION"
+                    => GeneratePictureBasedWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "COMPLETE_A_SHORT_STORY" or "ARRANGE_STORY_EVENTS_IN_ORDERS" or "WRITE_STORY_USING_PIC_CLU" or "GIVE_SUITABLE_TITLE_TO_A_STORY"
+                    => GenerateStoryWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "WRITE_ABOUT_YOURSELF" or "WRITE_ABOUT_YOUR_FAMILY" or "WRITE_ABOUT_YOUR_FAV_ANIMAL" or "WRITE_ABOUT_YOUR_FAV_PLACE"
+                    => GeneratePersonalWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "WRITE_GREETING_CARD" or "WRITE_SIMPLE_INVITATION" or "WRITE_SHORT_MESSAGE" or "WRITE_FEW_LINE_ABOUT_DAILY_ROUTINE"
+                    => GenerateFunctionalWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
 
                     _ => throw new ArgumentException(
                    $"Question type '{questionType.TypeName}' " +

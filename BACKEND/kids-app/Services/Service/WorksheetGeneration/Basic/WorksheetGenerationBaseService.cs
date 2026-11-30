@@ -4,16 +4,26 @@ using kids_app.Models;
 using kids_app.Services.Configurations;
 using kids_app.Services.Configurations.Addition;
 using kids_app.Services.Configurations.Easy_Mul_Division_Range;
+using kids_app.Services.Configurations.Writing;
 using System.Text.Json;
 
 namespace kids_app.Services
 {
+
     public abstract class WorksheetGenerationBaseService : ILevelWorksheetGenerationService
     {
         protected readonly Random _random = new();
 
-        public abstract GeneratedQuestion GenerateQuestion(int questionNumber,QuestionType questionType,int levelId,int difficultyId,string? visualStyleName,List<string> visualIcons,HashSet<int> usedNumbers,HashSet<string>? usedGameCombinations = null);
-
+        public abstract GeneratedQuestion GenerateQuestion(
+            int questionNumber,
+            QuestionType questionType,
+            int levelId,
+            int difficultyId,
+            string? visualStyleName,
+            List<string> visualIcons,
+            HashSet<int> usedNumbers,
+            List<VisualStyleItem>? visualStyleItems = null, 
+            HashSet<string>? usedGameCombinations = null); 
         protected void Shuffle<T>(List<T> values)
         {
             if (values == null || values.Count <= 1)
@@ -634,6 +644,104 @@ namespace kids_app.Services
             }
 
             return values[actualDifficulty - 1];
+        }
+
+        protected List<string> GetUnusedWritingLetters(int count,string keyPrefix,HashSet<string> usedGameCombinations)
+        {
+            var allLetters = WritingFundamentalsDifficultyConfig.LowercaseLetters;
+
+            if (count < 1 || count > allLetters.Length)
+                throw new ArgumentOutOfRangeException(nameof(count));
+
+            for (int attempt = 0; attempt < 500; attempt++)
+            {
+                var selected = allLetters
+                    .OrderBy(_ => Random.Shared.Next())
+                    .Take(count)
+                    .ToList();
+
+                string combinationKey =
+                    $"{keyPrefix}:{string.Join("", selected)}";
+
+                if (usedGameCombinations.Add(combinationKey))
+                    return selected;
+            }
+
+            throw new InvalidOperationException(
+                $"Unable to generate a unique letter combination for {keyPrefix}.");
+        }
+
+        protected static int GetUnusedWritingIndex(List<int> candidates,string keyPrefix,HashSet<string> usedGameCombinations)
+        {
+            var available = candidates
+                .Where(index => !usedGameCombinations.Contains($"{keyPrefix}:{index}"))
+                .ToList();
+
+            if (available.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    $"No unused writing index available for {keyPrefix}.");
+            }
+
+            int selectedIndex = available[Random.Shared.Next(available.Count)];
+
+            usedGameCombinations.Add($"{keyPrefix}:{selectedIndex}");
+
+            return selectedIndex;
+        }
+
+        protected List<string> GetUniqueAlphabetLetters(int count,string keyPrefix,HashSet<string> usedGameCombinations)
+        {
+            var alphabet = WritingFundamentalsDifficultyConfig.LowercaseLetters;
+
+            if (count < 1 || count > alphabet.Length)
+                throw new ArgumentOutOfRangeException(nameof(count));
+
+            for (int attempt = 0; attempt < 500; attempt++)
+            {
+                var selected = alphabet
+                    .OrderBy(_ => Random.Shared.Next())
+                    .Take(count)
+                    .ToList();
+
+                string combinationKey =
+                    $"{keyPrefix}:{string.Join("", selected.OrderBy(x => x))}";
+
+                if (usedGameCombinations.Add(combinationKey))
+                    return selected;
+            }
+
+            throw new InvalidOperationException(
+                $"Unable to generate a unique alphabet combination for {keyPrefix}.");
+        }
+
+        protected string GetMatchingVisualIcon(List<VisualStyleItem> visualStyleItems,string word)
+        {
+            if (visualStyleItems == null || string.IsNullOrWhiteSpace(word))
+                return "📝";
+
+            // First try an exact match.
+            var visualItem = visualStyleItems.FirstOrDefault(x =>
+                x.IsActive &&
+                string.Equals(
+                    x.ItemName?.Trim(),
+                    word.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                ));
+
+            // If no exact match, try a partial match.
+            if (visualItem == null)
+            {
+                visualItem = visualStyleItems.FirstOrDefault(x =>
+                    x.IsActive &&
+                    !string.IsNullOrWhiteSpace(x.ItemName) &&
+                    (
+                        x.ItemName.Contains(word.Trim(), StringComparison.OrdinalIgnoreCase) ||
+                        word.Contains(x.ItemName.Trim(), StringComparison.OrdinalIgnoreCase)
+                    ));
+            }
+
+            return visualItem?.Icon ?? "📝";
         }
     }
 }

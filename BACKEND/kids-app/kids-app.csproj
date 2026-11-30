@@ -42,4 +42,9 @@
     <ContainerPort Include="8081" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Services\Service\WorksheetGeneration\Levels\Grade2\Writing\Writing-Fundamentals\" />
+    <Folder Include="Services\Service\WorksheetGeneration\Levels\Grade3\Writing\Writing-Fundamentals\" />
+  </ItemGroup>
+
 </Project>
