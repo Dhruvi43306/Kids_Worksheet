@@ -17,7 +17,7 @@ import {
     Users
 } from "lucide-react";
 
-import "./Contact.css";
+import "@/app/contact/contact.css";
 
 const CONTACT_EMAIL =
     process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
