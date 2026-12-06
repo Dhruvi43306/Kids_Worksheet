@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,10 +6,10 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface WeatherActivityQuestion {
-  weatherCondition: string;
-  dailyActivity: string;
-  situation: string;
-  options: string[];
+  weatherCondition?: string;
+  dailyActivity?: string;
+  situation?: string;
+  options?: string[];
 }
 
 export default function RelationshipBetweenWeatherDailyActivities({
@@ -18,19 +19,52 @@ export default function RelationshipBetweenWeatherDailyActivities({
   onAnswerChange,
   correctAnswers,
 }: QuestionRendererProps) {
-   const questions: WeatherActivityQuestion[] =
-    "questions" in data && Array.isArray(data.questions)
-      ? (data.questions as WeatherActivityQuestion[])
+  const questionData = data as typeof data & {
+    instruction?: unknown;
+    questions?: unknown;
+    weatherCondition?: unknown;
+    dailyActivity?: unknown;
+    situation?: unknown;
+    options?: unknown;
+  };
+
+  const isArrayFormat = Array.isArray(questionData.questions);
+
+  const questions: WeatherActivityQuestion[] = isArrayFormat
+    ? questionData.questions as WeatherActivityQuestion[]
+    : [
+        {
+          weatherCondition: String(questionData.weatherCondition || ""),
+          dailyActivity: String(questionData.dailyActivity || ""),
+          situation: String(questionData.situation || ""),
+          options: Array.isArray(questionData.options)
+            ? questionData.options.map(String)
+            : [],
+        },
+      ];
+
+  const answers: string[] = Array.isArray(userAnswer)
+    ? userAnswer
+    : typeof userAnswer === "string"
+      ? [userAnswer]
       : [];
 
+  const handleAnswer = (index: number, value: string) => {
+    if (!isArrayFormat) {
+      onAnswerChange(value);
+      return;
+    }
 
-  const answers = Array.isArray(userAnswer) ? userAnswer : [];
+    const updatedAnswers = [...answers];
+    updatedAnswers[index] = value;
+    onAnswerChange(updatedAnswers);
+  };
 
   return (
     <div className="weather-activity-container">
       <p className="weather-activity-instruction">
         {String(
-           (data as typeof data & { instruction?: unknown }).instruction ||
+          questionData.instruction ||
             "Read each situation and choose how the weather affects the activity."
         )}
       </p>
@@ -38,7 +72,10 @@ export default function RelationshipBetweenWeatherDailyActivities({
       {questions.map((item, index) => {
         const selectedAnswer = answers[index] || "";
         const correctAnswer = correctAnswers[index] || "";
-        const isCorrect = selectedAnswer === correctAnswer;
+
+        const isCorrect =
+          selectedAnswer.trim().toLowerCase() ===
+          correctAnswer.trim().toLowerCase();
 
         return (
           <div className="weather-activity-card" key={index}>
@@ -47,61 +84,73 @@ export default function RelationshipBetweenWeatherDailyActivities({
                 Question {index + 1}
               </span>
 
-              <span className="weather-activity-weather">
-                {item.weatherCondition}
-              </span>
+              {item.weatherCondition && (
+                <span className="weather-activity-weather">
+                  {item.weatherCondition}
+                </span>
+              )}
             </div>
 
-            <div className="weather-activity-details">
-              <div>
-                <span className="weather-activity-label">Daily activity</span>
-                <strong>{item.dailyActivity}</strong>
+            {item.dailyActivity && (
+              <div className="weather-activity-details">
+                <div>
+                  <span className="weather-activity-label">
+                    Daily activity
+                  </span>
+                  <strong>{item.dailyActivity}</strong>
+                </div>
               </div>
-            </div>
+            )}
 
-            <p className="weather-activity-situation">{item.situation}</p>
+            {item.situation && (
+              <p className="weather-activity-situation">
+                {item.situation}
+              </p>
+            )}
 
             <div className="weather-activity-options">
-              {item.options.map((option, optionIndex) => {
-                const selected = selectedAnswer === option;
-                const correct = showAnswers && option === correctAnswer;
+              {(Array.isArray(item.options) ? item.options : []).map(
+                (option, optionIndex) => {
+                  const selected = selectedAnswer === option;
+                  const correct =
+                    option.trim().toLowerCase() ===
+                    correctAnswer.trim().toLowerCase();
 
-                return (
-                  <button
-                    type="button"
-                    key={optionIndex}
-                    disabled={showAnswers}
-                    className={`weather-activity-option ${
-                      selected ? "selected" : ""
-                    } ${correct ? "correct" : ""} ${
-                      showAnswers && selected && !isCorrect
-                        ? "incorrect"
-                        : ""
-                    }`}
-                    onClick={() => {
-                      if (showAnswers) return;
+                  let optionClass = "";
 
-                      const updatedAnswers = [...answers];
-                      updatedAnswers[index] = option;
-                      onAnswerChange(updatedAnswers);
-                    }}
-                  >
-                    <span className="weather-activity-option-letter">
-                      {String.fromCharCode(65 + optionIndex)}
-                    </span>
+                  if (showAnswers && correct) {
+                    optionClass = "correct";
+                  } else if (showAnswers && selected && !correct) {
+                    optionClass = "incorrect";
+                  } else if (selected) {
+                    optionClass = "selected";
+                  }
 
-                    <span>{option}</span>
+                  return (
+                    <button
+                      type="button"
+                      key={optionIndex}
+                      disabled={showAnswers}
+                      className={`weather-activity-option ${optionClass}`}
+                      onClick={() => handleAnswer(index, option)}
+                    >
+                      <span className="weather-activity-option-letter">
+                        {String.fromCharCode(65 + optionIndex)}
+                      </span>
 
-                    {correct && (
-                      <span className="weather-activity-mark">✓</span>
-                    )}
+                      <span>{option}</span>
 
-                    {showAnswers && selected && !isCorrect && (
-                      <span className="weather-activity-mark">✗</span>
-                    )}
-                  </button>
-                );
-              })}
+                      {showAnswers && correct && (
+                        <span className="weather-activity-mark">✓</span>
+                      )}
+
+                      {showAnswers && selected && !correct && (
+                        <span className="weather-activity-mark">✗</span>
+                      )}
+                    </button>
+                  );
+                }
+              )}
             </div>
 
             {showAnswers && (
@@ -112,7 +161,7 @@ export default function RelationshipBetweenWeatherDailyActivities({
               >
                 {isCorrect
                   ? "Correct! Well done."
-                  : `Correct answer: ${correctAnswer}`}
+                  : `Correct answer: ${correctAnswer || "Not available"}`}
               </p>
             )}
           </div>
