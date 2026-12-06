@@ -1,42 +1,44 @@
+
 "use client";
 
 import React from "react";
 import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
-interface SeasonalPlanningQuestion {
-  season?: string;
-  situation?: string;
-  options?: string[];
-}
-
 const SolveSeasonalPlanningQuestions: React.FC<QuestionRendererProps> = ({
+  question,
   data,
   userAnswer,
   onAnswerChange,
   showAnswers,
   correctAnswers,
 }) => {
-  const questionData = data as QuestionRendererProps["data"] & {
-    questions?: unknown;
+  const questionData = data as typeof data & {
+    instruction?: unknown;
+    options?: unknown;
+    season?: unknown;
   };
-  const questions: SeasonalPlanningQuestion[] = Array.isArray(
-    questionData.questions,
-  )
-    ? (questionData.questions as SeasonalPlanningQuestion[])
+
+  const situation = String(question.questionText || "");
+
+  const options: string[] = Array.isArray(questionData.options)
+    ? questionData.options.map((option: unknown) => String(option))
     : [];
 
-  const answers = correctAnswers || [];
+  const correctAnswer = correctAnswers[0] || "";
 
-  const currentAnswers: Record<number, string> =
-    userAnswer && typeof userAnswer === "object" ? userAnswer : {};
+  const currentAnswer =
+    userAnswer &&
+    typeof userAnswer === "object" &&
+    !Array.isArray(userAnswer)
+      ? userAnswer as Record<number, string>
+      : {};
 
-  const handleAnswer = (index: number, answer: string) => {
-    onAnswerChange({
-      ...currentAnswers,
-      [index]: answer,
-    });
-  };
+  const selected = currentAnswer[0] || "";
+
+  const isCorrect =
+    selected.trim().toLowerCase() ===
+    correctAnswer.trim().toLowerCase();
 
   const getSeasonClass = (season: string) => {
     const normalized = season.toLowerCase();
@@ -44,93 +46,108 @@ const SolveSeasonalPlanningQuestions: React.FC<QuestionRendererProps> = ({
     if (normalized.includes("summer")) return "summer";
     if (normalized.includes("winter")) return "winter";
     if (normalized.includes("rain")) return "rainy";
+    if (normalized.includes("autumn")) return "winter";
 
     return "default";
+  };
+
+  const seasonMatch = situation.match(
+    /\b(summer|winter|spring|autumn|rainy season)\b/i
+  );
+
+  const season = String(
+    questionData.season ||
+    (seasonMatch ? seasonMatch[0] : "")
+  );
+
+  const handleAnswer = (answer: string) => {
+    onAnswerChange({
+      ...currentAnswer,
+      0: answer,
+    });
   };
 
   return (
     <div className="season-planning-container">
       <p className="season-planning-instruction">
         {String(
-          (data as typeof data & { instruction?: unknown }).instruction  ||
-            "Read each seasonal situation and choose the best answer.",
+          questionData.instruction ||
+            "Read each seasonal situation and choose the best answer."
         )}
       </p>
 
-      {questions.map((item, index) => {
-        const selected = currentAnswers[index] || "";
-        const correct = answers[index] || "";
+      <div className="season-planning-card">
+        <div className="season-planning-header">
+          <span className="season-planning-number">
+            Question
+          </span>
 
-        return (
-          <div className="season-planning-card" key={index}>
-            <div className="season-planning-header">
-              <span className="season-planning-number">
-                Question {index + 1}
-              </span>
+          {season && (
+            <span
+              className={`season-planning-season ${getSeasonClass(season)}`}
+            >
+              {season}
+            </span>
+          )}
+        </div>
 
-              {item.season && (
-                <span
-                  className={`season-planning-season ${getSeasonClass(
-                    item.season,
-                  )}`}
-                >
-                  {item.season}
+        <p className="season-planning-situation">
+          {situation}
+        </p>
+
+        <div className="season-planning-options">
+          {options.map((option, optionIndex) => {
+            const isSelected = selected === option;
+            const isCorrectOption =
+              option.trim().toLowerCase() ===
+              correctAnswer.trim().toLowerCase();
+
+            let optionClass = "season-planning-option";
+
+            if (showAnswers && isCorrectOption) {
+              optionClass += " correct";
+            } else if (
+              showAnswers &&
+              isSelected &&
+              !isCorrectOption
+            ) {
+              optionClass += " incorrect";
+            } else if (isSelected) {
+              optionClass += " selected";
+            }
+
+            return (
+              <button
+                type="button"
+                key={optionIndex}
+                className={optionClass}
+                onClick={() => handleAnswer(option)}
+                disabled={showAnswers}
+              >
+                <span className="season-planning-option-letter">
+                  {String.fromCharCode(65 + optionIndex)}
                 </span>
-              )}
-            </div>
 
-            <p className="season-planning-situation">
-              {String(item.situation || "")}
-            </p>
+                <span>{option}</span>
 
-            <div className="season-planning-options">
-              {(Array.isArray(item.options) ? item.options : []).map(
-                (option, optionIndex) => {
-                  const isSelected = selected === option;
-                  const isCorrect = correct === option;
+                {showAnswers && isCorrectOption && <span>✓</span>}
 
-                  let optionClass = "season-planning-option";
+                {showAnswers && isSelected && !isCorrectOption && (
+                  <span>✗</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
 
-                  if (showAnswers && isCorrect) {
-                    optionClass += " correct";
-                  } else if (showAnswers && isSelected && !isCorrect) {
-                    optionClass += " incorrect";
-                  } else if (isSelected) {
-                    optionClass += " selected";
-                  }
-
-                  return (
-                    <button
-                      type="button"
-                      key={optionIndex}
-                      className={optionClass}
-                      onClick={() => handleAnswer(index, option)}
-                      disabled={showAnswers}
-                    >
-                      <span className="season-planning-option-letter">
-                        {String.fromCharCode(65 + optionIndex)}
-                      </span>
-
-                      <span>{option}</span>
-
-                      {showAnswers && isCorrect && <span>✓</span>}
-                      {showAnswers && isSelected && !isCorrect && (
-                        <span>✗</span>
-                      )}
-                    </button>
-                  );
-                },
-              )}
-            </div>
-
-            {showAnswers && (
-              <p className="season-planning-feedback">
-                Correct answer: {correct || "Not available"}
-              </p>
-            )}
-          </div>
-        );
-      })}
+        {showAnswers && (
+          <p className="season-planning-feedback">
+            {isCorrect
+              ? "Correct! Well done!"
+              : `Correct answer: ${correctAnswer || "Not available"}`}
+          </p>
+        )}
+      </div>
     </div>
   );
 };

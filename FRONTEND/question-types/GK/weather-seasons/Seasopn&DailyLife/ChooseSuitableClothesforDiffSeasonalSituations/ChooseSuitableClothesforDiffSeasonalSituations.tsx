@@ -1,130 +1,154 @@
+
 "use client";
 
 import React from "react";
 import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
-interface SeasonalClothingQuestion {
-  season?: string;
-  situation?: string;
-  options?: string[];
+interface ParsedOption {
+  letter: string;
+  text: string;
 }
 
 const ChooseSuitableClothesforDiffSeasonalSituations: React.FC<
   QuestionRendererProps
 > = ({
+  question,
   data,
   userAnswer,
   onAnswerChange,
   showAnswers,
   correctAnswers,
 }) => {
-  const questions: SeasonalClothingQuestion[] =
-    "questions" in data && Array.isArray(data.questions)
-      ? (data.questions as SeasonalClothingQuestion[])
-      : [];
-
-  const answers = correctAnswers || [];
-
-  const currentAnswers: Record<number, string> =
-    userAnswer && typeof userAnswer === "object" ? userAnswer : {};
-
-  const handleAnswer = (index: number, answer: string) => {
-    onAnswerChange({
-      ...currentAnswers,
-      [index]: answer,
-    });
+  const questionData = data as typeof data & {
+    instruction?: unknown;
   };
 
-  const getSeasonClass = (season: string) => {
-    const normalized = season.toLowerCase();
+  const questionText = String(question.questionText || "");
+
+  // Extract options such as A. ..., B. ..., C. ...
+  const optionRegex = /(?:^|\s)([A-D])\.\s*(.*?)(?=\s+[A-D]\.\s*|$)/g;
+
+  const options: ParsedOption[] = [];
+
+  let match: RegExpExecArray | null;
+
+  while ((match = optionRegex.exec(questionText)) !== null) {
+    options.push({
+      letter: match[1],
+      text: match[2].trim(),
+    });
+  }
+
+  // Get the situation before the first option.
+  const firstOptionIndex = questionText.search(/\s+[A-D]\.\s*/);
+
+  const situation =
+    firstOptionIndex >= 0
+      ? questionText.substring(0, firstOptionIndex).trim()
+      : questionText;
+
+  const selectedAnswer = String(userAnswer || "");
+  const correctAnswer = correctAnswers[0] || "";
+
+  const isCorrect =
+    selectedAnswer.trim().toLowerCase() ===
+    correctAnswer.trim().toLowerCase();
+
+  const getSeasonClass = (text: string) => {
+    const normalized = text.toLowerCase();
 
     if (normalized.includes("summer")) return "summer";
     if (normalized.includes("winter")) return "winter";
+    if (normalized.includes("autumn")) return "winter";
     if (normalized.includes("rain")) return "rainy";
 
     return "default";
   };
 
+  const seasonMatch = situation.match(
+    /\b(summer|winter|autumn|spring|rainy season)\b/i
+  );
+
+  const season = seasonMatch ? seasonMatch[0] : "";
+
   return (
     <div className="season-clothes-container">
       <p className="season-clothes-instruction">
         {String(
-          ("instruction" in data ? data.instruction : undefined) ||
-            "Read each situation and choose the most suitable clothes."
+          questionData.instruction ||
+            "Read the situation and choose the most suitable clothes."
         )}
       </p>
 
-      {questions.map((item, index) => {
-        const selected = currentAnswers[index] || "";
-        const correct = answers[index] || "";
+      <div className="season-clothes-card">
+        <div className="season-clothes-header">
+          <span className="season-clothes-number">
+            Choose Suitable Clothes
+          </span>
 
-        return (
-          <div className="season-clothes-card" key={index}>
-            <div className="season-clothes-header">
-              <span className="season-clothes-number">
-                Question {index + 1}
-              </span>
+          {season && (
+            <span
+              className={`season-clothes-badge ${getSeasonClass(season)}`}
+            >
+              {season}
+            </span>
+          )}
+        </div>
 
-              {item.season && (
-                <span
-                  className={`season-clothes-badge ${getSeasonClass(
-                    item.season
-                  )}`}
-                >
-                  {item.season}
-                </span>
-              )}
-            </div>
+        <p className="season-clothes-situation">
+          {situation}
+        </p>
 
-            <p className="season-clothes-situation">
-              {String(item.situation || "")}
-            </p>
+        <div className="season-clothes-options">
+          {options.map((option) => {
+            const optionValue = `${option.letter}. ${option.text}`;
 
-            <div className="season-clothes-options">
-              {(Array.isArray(item.options) ? item.options : []).map(
-                (option) => {
-                  const isSelected = selected === option;
-                  const isCorrect = correct === option;
+            const isSelected = selectedAnswer === optionValue;
+            const isCorrectOption = correctAnswer === optionValue;
 
-                  let optionClass = "season-clothes-option";
+            let optionClass = "season-clothes-option";
 
-                  if (showAnswers && isCorrect) {
-                    optionClass += " correct";
-                  } else if (showAnswers && isSelected && !isCorrect) {
-                    optionClass += " incorrect";
-                  } else if (isSelected) {
-                    optionClass += " selected";
-                  }
+            if (showAnswers && isCorrectOption) {
+              optionClass += " correct";
+            } else if (
+              showAnswers &&
+              isSelected &&
+              !isCorrectOption
+            ) {
+              optionClass += " incorrect";
+            } else if (isSelected) {
+              optionClass += " selected";
+            }
 
-                  return (
-                    <button
-                      type="button"
-                      key={option}
-                      className={optionClass}
-                      onClick={() => handleAnswer(index, option)}
-                      disabled={showAnswers}
-                    >
-                      {option}
+            return (
+              <button
+                type="button"
+                key={option.letter}
+                className={optionClass}
+                disabled={showAnswers}
+                onClick={() => onAnswerChange(optionValue)}
+              >
+                <strong>{option.letter}.</strong> {option.text}
 
-                      {showAnswers && isCorrect && <span> ✓</span>}
-                      {showAnswers && isSelected && !isCorrect && (
-                        <span> ✗</span>
-                      )}
-                    </button>
-                  );
-                }
-              )}
-            </div>
+                {showAnswers && isCorrectOption && <span> ✓</span>}
 
-            {showAnswers && (
-              <p className="season-clothes-feedback">
-                Correct answer: {correct || "Not available"}
-              </p>
-            )}
-          </div>
-        );
-      })}
+                {showAnswers && isSelected && !isCorrectOption && (
+                  <span> ✗</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {showAnswers && (
+          <p className="season-clothes-feedback">
+            {isCorrect
+              ? "Correct! Well done!"
+              : `Correct answer: ${correctAnswer || "Not available"}`}
+          </p>
+        )}
+      </div>
     </div>
   );
 };
