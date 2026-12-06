@@ -1,9 +1,10 @@
-using kids_app.Services.Service;
 using FluentValidation;
 using kids_app.Data;
 using kids_app.Interfaces;
 using kids_app.Services;
+using kids_app.Services.AI;
 using kids_app.Services.Interface;
+using kids_app.Services.Service;
 using kids_app.Validators;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -78,7 +79,15 @@ namespace kids_app
                         .AllowAnyMethod();
                 });
             });
+            builder.Services.AddScoped<AiPromptBuilder>();
 
+            builder.Services.AddHttpClient<
+                IAiWorksheetQuestionGenerator,
+                AiWorksheetQuestionGenerator>(client =>
+                {
+                    // Timeout is controlled inside the generator.
+                    client.Timeout = Timeout.InfiniteTimeSpan;
+                });
             var app = builder.Build();
             app.Use(async (context, next) =>
             {

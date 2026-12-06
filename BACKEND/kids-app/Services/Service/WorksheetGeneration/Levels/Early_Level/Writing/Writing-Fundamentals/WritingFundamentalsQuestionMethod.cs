@@ -7,6 +7,7 @@ namespace kids_app.Services
 {
     public partial class EarlyLevelWorksheetGenerationService
     {
+        //one question type is reamin for like uppercase
         private GeneratedQuestion GenerateWritingLetterQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)

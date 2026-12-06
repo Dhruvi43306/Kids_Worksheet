@@ -15,6 +15,7 @@ namespace kids_app.Models
         public bool IsActive { get; set; } = true;
         public string? RendererKey { get; set; }
 
+        public string GenerationMode { get; set; } = "CODE";
 
         public ICollection<TopicLevelQuestionType> TopicLevelQuestionTypes { get; set; } = new List<TopicLevelQuestionType>();
     }
