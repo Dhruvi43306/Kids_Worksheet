@@ -36,7 +36,8 @@ export default function PredictEffectsDifferentWeatherConditions({
     questionData.answerType || "single_choice"
   ).toLowerCase();
 
-  const correctAnswer = correctAnswers[0] || "";
+const correctAnswer =
+  correctAnswers?.[0] || String(question.correctAnswer || "");
 
   const options: string[] = Array.isArray(questionData.options)
     ? questionData.options.map(String)
@@ -92,7 +93,10 @@ export default function PredictEffectsDifferentWeatherConditions({
     .map((item) => item.trim())
     .filter(Boolean);
 
-  const isMatchingCorrect = pairs.every((pair, index) => {
+  const isMatchingCorrect =
+  pairs.length > 0 &&
+  pairs.length === expectedPairs.length &&
+  pairs.every((pair, index) => {
     const expected = expectedPairs[index] || "";
     const expectedRight = expected.includes(" - ")
       ? expected.split(" - ").slice(1).join(" - ").trim()
