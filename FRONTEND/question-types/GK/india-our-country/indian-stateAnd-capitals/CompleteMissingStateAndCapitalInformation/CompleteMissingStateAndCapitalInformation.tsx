@@ -5,9 +5,9 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface StateCapitalQuestion {
-  state: string;
-  sentence: string;
-  hint: string;
+  state?: string;
+  capital?: string;
+  missingField?: string;
 }
 
 export default function CompleteMissingStateAndCapitalInformation({
@@ -20,27 +20,39 @@ export default function CompleteMissingStateAndCapitalInformation({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    state?: unknown;
+    capital?: unknown;
+    missingField?: unknown;
   };
 
-  const questions: StateCapitalQuestion[] =
-    Array.isArray(questionData.questions)
-      ? (questionData.questions as StateCapitalQuestion[])
-      : [];
+  const questions: StateCapitalQuestion[] = Array.isArray(
+    questionData.questions
+  )
+    ? (questionData.questions as StateCapitalQuestion[])
+    : [
+        {
+          state: String(questionData.state || ""),
+          capital: String(questionData.capital || ""),
+          missingField: String(questionData.missingField || ""),
+        },
+      ];
 
-  const answers = Array.isArray(userAnswer) ? userAnswer : [];
+  const answers = Array.isArray(userAnswer) ? userAnswer : [userAnswer];
 
   return (
     <div className="state-capital-complete-container">
       <p className="state-capital-complete-instruction">
         {String(
           questionData.instruction ||
-            "Complete each sentence by writing the correct capital city."
+            "Complete the missing state or capital."
         )}
       </p>
 
       {questions.map((item, index) => {
         const selectedAnswer = String(answers[index] || "");
-        const correctAnswer = correctAnswers[index] || "";
+        const correctAnswer = correctAnswers[index] || correctAnswers[0] || "";
+
+        const missingField = String(item.missingField || "capital");
 
         const isCorrect =
           selectedAnswer.trim().toLowerCase() ===
@@ -50,28 +62,29 @@ export default function CompleteMissingStateAndCapitalInformation({
           <div className="state-capital-complete-card" key={index}>
             <div className="state-capital-complete-header">
               <span className="state-capital-complete-number">
-                Question {index + 1}
+                Complete the information
               </span>
-
               <span className="state-capital-complete-icon">🇮🇳</span>
             </div>
 
             <div className="state-capital-complete-state">
               <span className="state-capital-complete-label">
-                Indian State
+                {missingField === "capital" ? "State" : "Capital"}
               </span>
-              <h3>{item.state}</h3>
+
+              <h3>
+                {missingField === "capital"
+                  ? item.state
+                  : item.capital}
+              </h3>
             </div>
 
             <div className="state-capital-complete-sentence">
               <p>
-                {item.sentence || `The capital of ${item.state} is ______.`}
+                {missingField === "capital"
+                  ? `${item.state} - ______`
+                  : `${item.capital} is the capital of ______.`}
               </p>
-            </div>
-
-            <div className="state-capital-complete-hint">
-              <span>💡 Hint</span>
-              <p>{item.hint}</p>
             </div>
 
             <div className="state-capital-complete-answer-section">
@@ -79,14 +92,19 @@ export default function CompleteMissingStateAndCapitalInformation({
                 className="state-capital-complete-answer-label"
                 htmlFor={`state-capital-answer-${index}`}
               >
-                Write the capital city
+                Write the missing{" "}
+                {missingField === "capital" ? "capital city" : "state"}
               </label>
 
               <input
                 id={`state-capital-answer-${index}`}
                 type="text"
                 value={selectedAnswer}
-                placeholder="Enter capital name..."
+                placeholder={
+                  missingField === "capital"
+                    ? "Enter capital name..."
+                    : "Enter state name..."
+                }
                 disabled={showAnswers}
                 className={`state-capital-complete-input ${
                   showAnswers

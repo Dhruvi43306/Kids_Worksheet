@@ -4,10 +4,9 @@ import React from "react";
 import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
-interface StateCapitalPairQuestion {
+interface StateCapitalPair {
   state: string;
   capital: string;
-  hint: string;
 }
 
 export default function FindIncorrectStateANDCapitalRelationships({
@@ -20,82 +19,66 @@ export default function FindIncorrectStateANDCapitalRelationships({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    pairs?: unknown;
   };
 
-  const questions: StateCapitalPairQuestion[] =
-    Array.isArray(questionData.questions)
-      ? (questionData.questions as StateCapitalPairQuestion[])
-      : [];
+  const questions = Array.isArray(questionData.questions)
+    ? (questionData.questions as { pairs?: unknown }[])
+    : [{ pairs: questionData.pairs }];
 
-  const answers = Array.isArray(userAnswer) ? userAnswer : [];
+  const answers = Array.isArray(userAnswer) ? userAnswer : [userAnswer];
 
   return (
     <div className="state-capital-pair-container">
       <p className="state-capital-pair-instruction">
         {String(
           questionData.instruction ||
-            "Read each state and capital pair. Decide whether the pair is correct or incorrect."
+            "Find the incorrect state and capital pair."
         )}
       </p>
 
       {questions.map((item, index) => {
+        const pairs: StateCapitalPair[] = Array.isArray(item.pairs)
+          ? (item.pairs as StateCapitalPair[])
+          : [];
+
         const selectedAnswer = String(answers[index] || "");
-        const correctAnswer = correctAnswers[index] || "";
+        const correctAnswer =
+          correctAnswers[index] || correctAnswers[0] || "";
+
+        // The API answer starts with the incorrect pair,
+        // followed by an explanation in parentheses.
+        const correctPair = correctAnswer.split(" (")[0].trim();
 
         const isCorrect =
           selectedAnswer.trim().toLowerCase() ===
-          correctAnswer.trim().toLowerCase();
+          correctPair.toLowerCase();
 
         return (
           <div className="state-capital-pair-card" key={index}>
             <div className="state-capital-pair-header">
               <span className="state-capital-pair-number">
-                Question {index + 1}
+                Find the incorrect pair
               </span>
               <span className="state-capital-pair-icon">🗺️</span>
             </div>
 
-            <div className="state-capital-pair-details">
-              <div className="state-capital-pair-item">
-                <span className="state-capital-pair-label">
-                  State
-                </span>
-                <h3>{item.state}</h3>
-              </div>
-
-              <div className="state-capital-pair-arrow">↔</div>
-
-              <div className="state-capital-pair-item">
-                <span className="state-capital-pair-label">
-                  Capital
-                </span>
-                <h3>{item.capital}</h3>
-              </div>
-            </div>
-
-            <div className="state-capital-pair-hint">
-              <span>💡 Hint</span>
-              <p>{item.hint}</p>
-            </div>
-
-            <p className="state-capital-pair-question">
-              Is this state-capital pair correct?
-            </p>
-
             <div className="state-capital-pair-options">
-              {["Correct", "Incorrect"].map((option) => {
-                const isSelected = selectedAnswer === option;
-                const isCorrectOption =
-                  correctAnswer.toLowerCase() === option.toLowerCase();
+              {pairs.map((pair, pairIndex) => {
+                const pairLabel = `${pair.state} - ${pair.capital}`;
+                const isSelected = selectedAnswer === pairLabel;
+                const isCorrectPair =
+                  pairLabel.trim().toLowerCase() ===
+                  correctPair.toLowerCase();
 
                 let optionClass = "";
 
-                if (showAnswers && isCorrectOption) {
+                if (showAnswers && isCorrectPair) {
                   optionClass = "state-capital-pair-option-correct";
                 } else if (
                   showAnswers &&
                   isSelected &&
-                  !isCorrect
+                  !isCorrectPair
                 ) {
                   optionClass = "state-capital-pair-option-incorrect";
                 } else if (!showAnswers && isSelected) {
@@ -105,17 +88,20 @@ export default function FindIncorrectStateANDCapitalRelationships({
                 return (
                   <button
                     type="button"
-                    key={option}
+                    key={pairIndex}
                     disabled={showAnswers}
                     className={`state-capital-pair-option ${optionClass}`}
                     onClick={() => {
                       const updatedAnswers = [...answers];
-                      updatedAnswers[index] = option;
+                      updatedAnswers[index] = pairLabel;
                       onAnswerChange(updatedAnswers);
                     }}
                   >
-                    {option}
-                    {showAnswers && isCorrectOption && (
+                    <span>{pair.state}</span>
+                    <span> — </span>
+                    <span>{pair.capital}</span>
+
+                    {showAnswers && isCorrectPair && (
                       <span className="state-capital-pair-check">✓</span>
                     )}
                   </button>
