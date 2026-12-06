@@ -245,7 +245,7 @@ export const categories: Category[] = [
   {
     id: "general-knowledge",
     name: "General Knowledge",
-    slug: "general-knowledge",
+    slug: "generalknowledge",
     description: "Broaden horizons with fascinating facts about the world around us.",
     icon: "🌍",
     color: "#26C6DA",

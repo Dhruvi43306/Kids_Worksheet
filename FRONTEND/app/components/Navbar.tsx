@@ -53,7 +53,7 @@ const NAVBAR_GROUPS = [
       },
       {
         label: "General Knowledge",
-        href: "/general-knowledge",
+        href: "/generalknowledge",
         desc: "Trivia, geography and the world around us",
         // detail: "Discover interesting facts about our world.",
         icon: Globe,
@@ -69,7 +69,7 @@ const NAVBAR_GROUPS = [
     items: [
       {
         label: "Arts & Crafts",
-        href: "/arts",
+        href: "/arts-crafts/drawing",
         desc: "Creative drawing, colouring and design",
         detail: "Bring your imagination to life.",
         icon: Palette,

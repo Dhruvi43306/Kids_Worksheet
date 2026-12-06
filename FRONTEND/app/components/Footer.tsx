@@ -9,7 +9,7 @@ const subjectLinks = [
   { label: "Writing",           href: "/writing" },
   { label: "Science",           href: "/science" },
   { label: "Puzzles & Logic",   href: "/puzzles" },
-  { label: "General Knowledge", href: "/general-knowledge" },
+  { label: "General Knowledge", href: "/generalknowledge" },
   { label: "Arts & Creativity", href: "/arts" },
 ];
 

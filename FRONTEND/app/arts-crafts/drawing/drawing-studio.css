@@ -1,0 +1,206 @@
+
+.art-drawing-page {
+  min-height: 100vh;
+  padding: 28px;
+  background: #fffaf3;
+  color: #334155;
+}
+
+.art-drawing-header {
+  max-width: 1200px;
+  margin: 0 auto 25px;
+}
+
+.art-drawing-label {
+  color: #e58b35;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.art-drawing-header h1 {
+  margin: 8px 0;
+  color: #854d0e;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.art-drawing-header p {
+  margin: 0;
+  color: #8b8175;
+  font-size: 15px;
+}
+
+.art-drawing-workspace {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #f3dfc8;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgba(120, 75, 30, 0.06);
+}
+
+.art-drawing-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f1e8dd;
+}
+
+.art-tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.art-tool-title,
+.art-brush-group label {
+  color: #785b43;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.art-tool-group > button {
+  padding: 9px 13px;
+  border: 1px solid #eadfD2;
+  border-radius: 9px;
+  background: #fffaf5;
+  color: #665345;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.art-tool-group > button.art-tool-active {
+  border-color: #e99a50;
+  background: #fff0dc;
+  color: #a65b1c;
+}
+
+.art-color-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 240px;
+}
+
+.art-color-option {
+  width: 25px;
+  height: 25px;
+  border: 2px solid #e5e7eb;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.art-color-option.art-color-selected {
+  outline: 2px solid #e99a50;
+  outline-offset: 2px;
+}
+
+.art-brush-group input {
+  width: 145px;
+  accent-color: #e99a50;
+  cursor: pointer;
+}
+
+.art-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-left: auto;
+}
+
+.art-clear-button,
+.art-save-button {
+  padding: 11px 15px;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.art-clear-button {
+  background: #fef2f2;
+  color: #dc4444;
+}
+
+.art-save-button {
+  background: #e58b35;
+  color: #ffffff;
+}
+
+.art-canvas-container {
+  margin-top: 22px;
+}
+
+.art-canvas-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.art-canvas-heading strong {
+  color: #785b43;
+  font-size: 14px;
+}
+
+.art-canvas-heading span {
+  color: #a69a8c;
+  font-size: 12px;
+}
+
+.art-drawing-canvas {
+  display: block;
+  width: 100%;
+  height: 520px;
+  border: 2px dashed #edcfad;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.art-drawing-footer {
+  max-width: 1200px;
+  margin: 20px auto;
+  color: #c18443;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .art-drawing-page {
+    padding: 14px 9px;
+  }
+
+  .art-drawing-header h1 {
+    font-size: 25px;
+  }
+
+  .art-drawing-workspace {
+    padding: 12px;
+  }
+
+  .art-drawing-toolbar {
+    gap: 17px;
+  }
+
+  .art-action-buttons {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .art-action-buttons button {
+    flex: 1;
+  }
+
+  .art-drawing-canvas {
+    height: 400px;
+  }
+}
