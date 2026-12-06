@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,8 +6,8 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface NationalSymbolRiddleQuestion {
-  riddle: string;
-  hint: string;
+  riddle?: string;
+  hint?: string;
 }
 
 export default function SolveNationalSymbolRiddles({
@@ -19,12 +20,19 @@ export default function SolveNationalSymbolRiddles({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    riddle?: unknown;
+    hint?: unknown;
   };
 
   const questions: NationalSymbolRiddleQuestion[] =
     Array.isArray(questionData.questions)
       ? (questionData.questions as NationalSymbolRiddleQuestion[])
-      : [];
+      : [
+          {
+            riddle: String(questionData.riddle || ""),
+            hint: String(questionData.hint || ""),
+          },
+        ];
 
   const answers: string[] = Array.isArray(userAnswer)
     ? userAnswer
@@ -47,7 +55,9 @@ export default function SolveNationalSymbolRiddles({
 
       <div className="national-symbol-riddle-list">
         {questions.map((item, index) => {
-          const correctAnswer = correctAnswers[index] || "";
+          const correctAnswer =
+            correctAnswers[index] || correctAnswers[0] || "";
+
           const userValue = answers[index] || "";
 
           const isCorrect =

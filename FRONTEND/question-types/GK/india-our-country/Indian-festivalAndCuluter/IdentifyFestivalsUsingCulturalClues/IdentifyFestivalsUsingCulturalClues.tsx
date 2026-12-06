@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,7 +6,7 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface FestivalClueQuestion {
-  clues: string[];
+  clues?: string[];
 }
 
 export default function IdentifyFestivalsUsingCulturalClues({
@@ -18,14 +19,23 @@ export default function IdentifyFestivalsUsingCulturalClues({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    clues?: unknown;
   };
 
   const questions: FestivalClueQuestion[] =
     Array.isArray(questionData.questions)
       ? (questionData.questions as FestivalClueQuestion[])
-      : [];
+      : [
+          {
+            clues: Array.isArray(questionData.clues)
+              ? (questionData.clues as string[])
+              : [],
+          },
+        ];
 
-  const answers = Array.isArray(userAnswer) ? userAnswer : [];
+  const answers: string[] = Array.isArray(userAnswer)
+    ? userAnswer
+    : [];
 
   return (
     <div className="festival-clue-container">
@@ -38,7 +48,9 @@ export default function IdentifyFestivalsUsingCulturalClues({
 
       {questions.map((item, index) => {
         const selectedAnswer = String(answers[index] || "");
-        const correctAnswer = correctAnswers[index] || "";
+
+        const correctAnswer =
+          correctAnswers[index] || correctAnswers[0] || "";
 
         const isCorrect =
           selectedAnswer.trim().toLowerCase() ===
@@ -50,6 +62,7 @@ export default function IdentifyFestivalsUsingCulturalClues({
               <span className="festival-clue-number">
                 Question {index + 1}
               </span>
+
               <span className="festival-clue-icon">🎉</span>
             </div>
 
@@ -62,6 +75,7 @@ export default function IdentifyFestivalsUsingCulturalClues({
                     <span className="festival-clue-bullet">
                       {clueIndex + 1}
                     </span>
+
                     <p>{String(clue)}</p>
                   </div>
                 ))}

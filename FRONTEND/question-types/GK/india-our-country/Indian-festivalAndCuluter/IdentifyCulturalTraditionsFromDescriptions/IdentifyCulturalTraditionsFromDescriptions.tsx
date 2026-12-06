@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,9 +6,9 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface CulturalTraditionQuestion {
-  description: string;
-  hint: string;
-  traditionName: string;
+  description?: string;
+  hint?: string;
+  traditionName?: string;
 }
 
 export default function IdentifyCulturalTraditionsFromDescriptions({
@@ -20,14 +21,25 @@ export default function IdentifyCulturalTraditionsFromDescriptions({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    description?: unknown;
+    hint?: unknown;
+    traditionName?: unknown;
   };
 
   const questions: CulturalTraditionQuestion[] =
     Array.isArray(questionData.questions)
       ? (questionData.questions as CulturalTraditionQuestion[])
-      : [];
+      : [
+          {
+            description: String(questionData.description || ""),
+            hint: String(questionData.hint || ""),
+            traditionName: String(questionData.traditionName || ""),
+          },
+        ];
 
-  const answers = Array.isArray(userAnswer) ? userAnswer : [];
+  const answers: string[] = Array.isArray(userAnswer)
+    ? userAnswer
+    : [];
 
   return (
     <div className="culture-tradition-container">
@@ -40,7 +52,9 @@ export default function IdentifyCulturalTraditionsFromDescriptions({
 
       {questions.map((item, index) => {
         const selectedAnswer = String(answers[index] || "");
-        const correctAnswer = correctAnswers[index] || "";
+
+        const correctAnswer =
+          correctAnswers[index] || correctAnswers[0] || "";
 
         const isCorrect =
           selectedAnswer.trim().toLowerCase() ===

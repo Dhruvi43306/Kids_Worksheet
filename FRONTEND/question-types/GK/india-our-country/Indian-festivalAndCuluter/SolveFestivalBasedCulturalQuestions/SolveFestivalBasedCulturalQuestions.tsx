@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,9 +6,9 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface FestivalCulturalQuestion {
-  situation: string;
-  question: string;
-  options: string[];
+  situation?: string;
+  question?: string;
+  options?: string[];
 }
 
 export default function SolveFestivalBasedCulturalQuestions({
@@ -20,14 +21,27 @@ export default function SolveFestivalBasedCulturalQuestions({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    situation?: unknown;
+    question?: unknown;
+    options?: unknown;
   };
 
   const questions: FestivalCulturalQuestion[] =
     Array.isArray(questionData.questions)
       ? (questionData.questions as FestivalCulturalQuestion[])
-      : [];
+      : [
+          {
+            situation: String(questionData.situation || ""),
+            question: String(questionData.question || ""),
+            options: Array.isArray(questionData.options)
+              ? (questionData.options as string[])
+              : [],
+          },
+        ];
 
-  const answers = Array.isArray(userAnswer) ? userAnswer : [];
+  const answers: string[] = Array.isArray(userAnswer)
+    ? userAnswer
+    : [];
 
   return (
     <div className="festival-cultural-container">
@@ -40,7 +54,9 @@ export default function SolveFestivalBasedCulturalQuestions({
 
       {questions.map((item, index) => {
         const selectedAnswer = String(answers[index] || "");
-        const correctAnswer = correctAnswers[index] || "";
+
+        const correctAnswer =
+          correctAnswers[index] || correctAnswers[0] || "";
 
         const isCorrect =
           selectedAnswer.trim().toLowerCase() ===
@@ -70,52 +86,51 @@ export default function SolveFestivalBasedCulturalQuestions({
             </div>
 
             <div className="festival-cultural-options">
-              {Array.isArray(item.options) &&
-                item.options.map((option, optionIndex) => {
-                  const isSelected = selectedAnswer === option;
+              {(item.options || []).map((option, optionIndex) => {
+                const isSelected = selectedAnswer === option;
 
-                  const isCorrectOption =
-                    option.trim().toLowerCase() ===
-                    correctAnswer.trim().toLowerCase();
+                const isCorrectOption =
+                  option.trim().toLowerCase() ===
+                  correctAnswer.trim().toLowerCase();
 
-                  let optionClass = "";
+                let optionClass = "";
 
-                  if (showAnswers && isCorrectOption) {
-                    optionClass = "festival-cultural-option-correct";
-                  } else if (
-                    showAnswers &&
-                    isSelected &&
-                    !isCorrect
-                  ) {
-                    optionClass = "festival-cultural-option-incorrect";
-                  } else if (!showAnswers && isSelected) {
-                    optionClass = "festival-cultural-option-selected";
-                  }
+                if (showAnswers && isCorrectOption) {
+                  optionClass = "festival-cultural-option-correct";
+                } else if (
+                  showAnswers &&
+                  isSelected &&
+                  !isCorrect
+                ) {
+                  optionClass = "festival-cultural-option-incorrect";
+                } else if (!showAnswers && isSelected) {
+                  optionClass = "festival-cultural-option-selected";
+                }
 
-                  return (
-                    <button
-                      type="button"
-                      key={optionIndex}
-                      disabled={showAnswers}
-                      className={`festival-cultural-option ${optionClass}`}
-                      onClick={() => {
-                        const updatedAnswers = [...answers];
-                        updatedAnswers[index] = option;
-                        onAnswerChange(updatedAnswers);
-                      }}
-                    >
-                      <span className="festival-cultural-option-letter">
-                        {String.fromCharCode(65 + optionIndex)}
-                      </span>
+                return (
+                  <button
+                    type="button"
+                    key={optionIndex}
+                    disabled={showAnswers}
+                    className={`festival-cultural-option ${optionClass}`}
+                    onClick={() => {
+                      const updatedAnswers = [...answers];
+                      updatedAnswers[index] = option;
+                      onAnswerChange(updatedAnswers);
+                    }}
+                  >
+                    <span className="festival-cultural-option-letter">
+                      {String.fromCharCode(65 + optionIndex)}
+                    </span>
 
-                      <span>{option}</span>
+                    <span>{option}</span>
 
-                      {showAnswers && isCorrectOption && (
-                        <span className="festival-cultural-check">✓</span>
-                      )}
-                    </button>
-                  );
-                })}
+                    {showAnswers && isCorrectOption && (
+                      <span className="festival-cultural-check">✓</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             {showAnswers && (

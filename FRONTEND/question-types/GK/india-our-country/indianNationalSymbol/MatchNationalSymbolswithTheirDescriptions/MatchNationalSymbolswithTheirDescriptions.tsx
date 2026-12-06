@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,8 +6,8 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface NationalSymbolDescriptionQuestion {
-  symbol: string;
-  options: string[];
+  symbol?: string;
+  options?: string[];
 }
 
 export default function MatchNationalSymbolswithTheirDescriptions({
@@ -19,12 +20,21 @@ export default function MatchNationalSymbolswithTheirDescriptions({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    symbol?: unknown;
+    options?: unknown;
   };
 
   const questions: NationalSymbolDescriptionQuestion[] =
     Array.isArray(questionData.questions)
       ? (questionData.questions as NationalSymbolDescriptionQuestion[])
-      : [];
+      : [
+          {
+            symbol: String(questionData.symbol || ""),
+            options: Array.isArray(questionData.options)
+              ? (questionData.options as string[])
+              : [],
+          },
+        ];
 
   const answers: string[] = Array.isArray(userAnswer)
     ? userAnswer
@@ -47,10 +57,14 @@ export default function MatchNationalSymbolswithTheirDescriptions({
 
       <div className="national-symbol-description-list">
         {questions.map((item, index) => {
-          const correctAnswer = correctAnswers[index] || "";
+          const correctAnswer =
+            correctAnswers[index] || correctAnswers[0] || "";
+
           const userValue = answers[index] || "";
 
-          const isCorrect = userValue === correctAnswer;
+          const isCorrect =
+            userValue.trim().toLowerCase() ===
+            correctAnswer.trim().toLowerCase();
 
           return (
             <div
@@ -70,9 +84,8 @@ export default function MatchNationalSymbolswithTheirDescriptions({
               </p>
 
               <div className="national-symbol-description-options">
-                {item.options.map((option, optionIndex) => {
+                {(item.options || []).map((option, optionIndex) => {
                   const selected = userValue === option;
-
                   const correct = option === correctAnswer;
 
                   let optionClass = "";

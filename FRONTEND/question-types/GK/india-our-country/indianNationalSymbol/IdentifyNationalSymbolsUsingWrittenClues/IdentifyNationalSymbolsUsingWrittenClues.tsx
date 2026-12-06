@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,7 +6,7 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface NationalSymbolQuestion {
-  clues: string[];
+  clues?: string[];
 }
 
 export default function IdentifyNationalSymbolsUsingWrittenClues({
@@ -18,12 +19,19 @@ export default function IdentifyNationalSymbolsUsingWrittenClues({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    clues?: unknown;
   };
 
   const questions: NationalSymbolQuestion[] =
     Array.isArray(questionData.questions)
       ? (questionData.questions as NationalSymbolQuestion[])
-      : [];
+      : [
+          {
+            clues: Array.isArray(questionData.clues)
+              ? (questionData.clues as string[])
+              : [],
+          },
+        ];
 
   const answers: string[] = Array.isArray(userAnswer)
     ? userAnswer
@@ -46,7 +54,9 @@ export default function IdentifyNationalSymbolsUsingWrittenClues({
 
       <div className="national-symbol-clue-list">
         {questions.map((item, index) => {
-          const correctAnswer = correctAnswers[index] || "";
+          const correctAnswer =
+            correctAnswers[index] || correctAnswers[0] || "";
+
           const userValue = answers[index] || "";
 
           const isCorrect =

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,9 +6,9 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface NationalSymbolMissingQuestion {
-  wordWithMissingLetters: string;
-  hint: string;
-  missingLetterCount: number;
+  wordWithMissingLetters?: string;
+  hint?: string;
+  missingLetterCount?: number;
 }
 
 export default function CompleteMissingNationalSymbolNames({
@@ -20,12 +21,25 @@ export default function CompleteMissingNationalSymbolNames({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    wordWithMissingLetters?: unknown;
+    hint?: unknown;
+    missingLetterCount?: unknown;
   };
 
   const questions: NationalSymbolMissingQuestion[] =
     Array.isArray(questionData.questions)
       ? (questionData.questions as NationalSymbolMissingQuestion[])
-      : [];
+      : [
+          {
+            wordWithMissingLetters: String(
+              questionData.wordWithMissingLetters || ""
+            ),
+            hint: String(questionData.hint || ""),
+            missingLetterCount: Number(
+              questionData.missingLetterCount || 0
+            ),
+          },
+        ];
 
   const answers: string[] = Array.isArray(userAnswer)
     ? userAnswer
@@ -48,7 +62,9 @@ export default function CompleteMissingNationalSymbolNames({
 
       <div className="national-symbol-missing-list">
         {questions.map((item, index) => {
-          const correctAnswer = correctAnswers[index] || "";
+          const correctAnswer =
+            correctAnswers[index] || correctAnswers[0] || "";
+
           const userValue = answers[index] || "";
 
           const isCorrect =
@@ -68,9 +84,11 @@ export default function CompleteMissingNationalSymbolNames({
                 {item.wordWithMissingLetters}
               </div>
 
-              <p className="national-symbol-missing-hint">
-                <strong>Hint:</strong> {item.hint}
-              </p>
+              {item.hint && (
+                <p className="national-symbol-missing-hint">
+                  <strong>Hint:</strong> {item.hint}
+                </p>
+              )}
 
               <p className="national-symbol-missing-count">
                 Missing letters: {item.missingLetterCount}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,8 +6,8 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface IndianStateCapitalQuestion {
-  state: string;
-  options: string[];
+  state?: string;
+  options?: string[];
 }
 
 export default function MatchIndianStatesTheirCapitals({
@@ -19,12 +20,21 @@ export default function MatchIndianStatesTheirCapitals({
   const questionData = data as typeof data & {
     instruction?: unknown;
     questions?: unknown;
+    state?: unknown;
+    options?: unknown;
   };
 
   const questions: IndianStateCapitalQuestion[] =
     Array.isArray(questionData.questions)
       ? (questionData.questions as IndianStateCapitalQuestion[])
-      : [];
+      : [
+          {
+            state: String(questionData.state || ""),
+            options: Array.isArray(questionData.options)
+              ? (questionData.options as string[])
+              : [],
+          },
+        ];
 
   const answers: string[] = Array.isArray(userAnswer)
     ? userAnswer
@@ -47,10 +57,14 @@ export default function MatchIndianStatesTheirCapitals({
 
       <div className="indian-state-capital-list">
         {questions.map((item, index) => {
-          const correctAnswer = correctAnswers[index] || "";
+          const correctAnswer =
+            correctAnswers[index] || correctAnswers[0] || "";
+
           const userValue = answers[index] || "";
 
-          const isCorrect = userValue === correctAnswer;
+          const isCorrect =
+            userValue.trim().toLowerCase() ===
+            correctAnswer.trim().toLowerCase();
 
           return (
             <div
@@ -70,7 +84,7 @@ export default function MatchIndianStatesTheirCapitals({
               </p>
 
               <div className="indian-state-capital-options">
-                {item.options.map((option, optionIndex) => {
+                {(item.options || []).map((option, optionIndex) => {
                   const selected = userValue === option;
                   const correct = option === correctAnswer;
 
@@ -97,7 +111,6 @@ export default function MatchIndianStatesTheirCapitals({
                       <span className="indian-state-capital-letter">
                         {String.fromCharCode(65 + optionIndex)}.
                       </span>
-
                       {option}
                     </button>
                   );
