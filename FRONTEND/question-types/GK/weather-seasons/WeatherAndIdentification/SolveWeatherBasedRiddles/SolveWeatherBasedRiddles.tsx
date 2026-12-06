@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -5,11 +6,12 @@ import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
 interface WeatherRiddleQuestion {
-  riddle: string;
-  hint: string;
+  riddle?: string;
+  hint?: string;
 }
 
 export default function SolveWeatherBasedRiddles({
+  question,
   data,
   showAnswers,
   userAnswer,
@@ -18,15 +20,26 @@ export default function SolveWeatherBasedRiddles({
 }: QuestionRendererProps) {
   const questionData = data as typeof data & {
     instruction?: unknown;
+    riddle?: unknown;
+    hint?: unknown;
     questions?: unknown;
   };
 
   const questions: WeatherRiddleQuestion[] =
     Array.isArray(questionData.questions)
-      ? (questionData.questions as WeatherRiddleQuestion[])
-      : [];
+      ? questionData.questions as WeatherRiddleQuestion[]
+      : [
+          {
+            riddle: String(
+              questionData.riddle || question.questionText || ""
+            ),
+            hint: String(questionData.hint || ""),
+          },
+        ];
 
-  const answers = Array.isArray(userAnswer) ? userAnswer : [];
+  const answers: string[] = Array.isArray(userAnswer)
+    ? userAnswer
+    : [String(userAnswer || "")];
 
   return (
     <div className="weather-riddle-container">
@@ -38,7 +51,7 @@ export default function SolveWeatherBasedRiddles({
       </p>
 
       {questions.map((item, index) => {
-        const selectedAnswer = String(answers[index] || "");
+        const selectedAnswer = answers[index] || "";
         const correctAnswer = correctAnswers[index] || "";
 
         const isCorrect =
@@ -60,16 +73,18 @@ export default function SolveWeatherBasedRiddles({
                 Weather Riddle
               </span>
 
-              <p>{item.riddle}</p>
+              <p>{String(item.riddle || "")}</p>
             </div>
 
-            <div className="weather-riddle-hint">
-              <span className="weather-riddle-hint-label">
-                💡 Hint
-              </span>
+            {item.hint && (
+              <div className="weather-riddle-hint">
+                <span className="weather-riddle-hint-label">
+                  💡 Hint
+                </span>
 
-              <p>{item.hint}</p>
-            </div>
+                <p>{item.hint}</p>
+              </div>
+            )}
 
             <div className="weather-riddle-answer-section">
               <label className="weather-riddle-answer-label">
@@ -91,7 +106,11 @@ export default function SolveWeatherBasedRiddles({
                 onChange={(event) => {
                   const updatedAnswers = [...answers];
                   updatedAnswers[index] = event.target.value;
-                  onAnswerChange(updatedAnswers);
+                  onAnswerChange(
+                    Array.isArray(questionData.questions)
+                      ? updatedAnswers
+                      : event.target.value
+                  );
                 }}
               />
             </div>
@@ -106,7 +125,7 @@ export default function SolveWeatherBasedRiddles({
               >
                 {isCorrect
                   ? "✓ Correct! Great guessing."
-                  : `Correct answer: ${correctAnswer}`}
+                  : `Correct answer: ${correctAnswer || "Not available"}`}
               </div>
             )}
           </div>

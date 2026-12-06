@@ -1,14 +1,12 @@
+
 "use client";
 
 import React from "react";
 import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
 import "@/styles/worksheet.css";
 
-interface WeatherQuestion {
-  clues: string[];
-}
-
 export default function IdentifyWeatherUsingWrittenClues({
+  question,
   data,
   showAnswers,
   userAnswer,
@@ -17,97 +15,119 @@ export default function IdentifyWeatherUsingWrittenClues({
 }: QuestionRendererProps) {
   const questionData = data as typeof data & {
     instruction?: unknown;
-    questions?: unknown;
+    clues?: unknown;
+    options?: unknown;
   };
 
-  const questions: WeatherQuestion[] =
-    Array.isArray(questionData.questions)
-      ? (questionData.questions as WeatherQuestion[])
-      : [];
+  const clues: string[] = Array.isArray(questionData.clues)
+    ? questionData.clues.map((clue: unknown) => String(clue))
+    : [];
 
-  const answers = Array.isArray(userAnswer) ? userAnswer : [];
+  const options: string[] = Array.isArray(questionData.options)
+    ? questionData.options.map((option: unknown) => String(option))
+    : [];
+
+  const selectedAnswer = String(userAnswer || "");
+  const correctAnswer = correctAnswers[0] || "";
+
+  const isCorrect =
+    selectedAnswer.trim().toLowerCase() ===
+    correctAnswer.trim().toLowerCase();
 
   return (
     <div className="weather-clue-container">
       <p className="weather-clue-instruction">
         {String(
           questionData.instruction ||
-            "Read all three clues and identify the weather condition."
+            "Read all the clues and identify the weather condition."
         )}
       </p>
 
-      {questions.map((item, index) => {
-        const selectedAnswer = answers[index] || "";
-        const correctAnswer = correctAnswers[index] || "";
-        const isCorrect =
-          selectedAnswer.toLowerCase() === correctAnswer.toLowerCase();
+      <div className="weather-clue-card">
+        <div className="weather-clue-header">
+          <span className="weather-clue-number">
+            Identify the Weather
+          </span>
 
-        return (
-          <div className="weather-clue-card" key={index}>
-            <div className="weather-clue-header">
-              <span className="weather-clue-number">
-                Question {index + 1}
+          <span className="weather-clue-icon">🌤️</span>
+        </div>
+
+        <h4 className="weather-clue-title">
+          {String(question.questionText || "What is the weather?")}
+        </h4>
+
+        <div className="weather-clue-list">
+          {clues.map((clue, clueIndex) => (
+            <div className="weather-clue-item" key={clueIndex}>
+              <span className="weather-clue-bullet">
+                {clueIndex + 1}
               </span>
 
-              <span className="weather-clue-icon">🌤️</span>
+              <p>{clue}</p>
             </div>
+          ))}
+        </div>
 
-            <h4 className="weather-clue-title">
-              What is the weather?
-            </h4>
+        <div className="weather-clue-answer-section">
+          <label className="weather-clue-label">
+            Choose the correct weather
+          </label>
 
-            <div className="weather-clue-list">
-              {Array.isArray(item.clues) &&
-                item.clues.map((clue, clueIndex) => (
-                  <div className="weather-clue-item" key={clueIndex}>
-                    <span className="weather-clue-bullet">
-                      {clueIndex + 1}
-                    </span>
+          <div className="weather-clue-options">
+            {options.map((option, optionIndex) => {
+              const isSelected = selectedAnswer === option;
 
-                    <p>{clue}</p>
-                  </div>
-                ))}
-            </div>
+              const isCorrectOption =
+                option.trim().toLowerCase() ===
+                correctAnswer.trim().toLowerCase();
 
-            <div className="weather-clue-answer-section">
-              <label className="weather-clue-label">
-                Your Answer
-              </label>
+              let optionClass = "weather-clue-input";
 
-              <input
-                type="text"
-                className={`weather-clue-input ${
-                  showAnswers
-                    ? isCorrect
-                      ? "weather-clue-correct"
-                      : "weather-clue-incorrect"
-                    : ""
-                }`}
-                placeholder="Write the weather condition..."
-                value={selectedAnswer}
-                disabled={showAnswers}
-                onChange={(event) => {
-                  const updatedAnswers = [...answers];
-                  updatedAnswers[index] = event.target.value;
-                  onAnswerChange(updatedAnswers);
-                }}
-              />
-            </div>
+              if (showAnswers && isCorrectOption) {
+                optionClass += " weather-clue-correct";
+              } else if (
+                showAnswers &&
+                isSelected &&
+                !isCorrectOption
+              ) {
+                optionClass += " weather-clue-incorrect";
+              } else if (isSelected) {
+                optionClass += " selected";
+              }
 
-            {showAnswers && (
-              <div
-                className={`weather-clue-feedback ${
-                  isCorrect ? "weather-clue-feedback-right" : "weather-clue-feedback-wrong"
-                }`}
-              >
-                {isCorrect
-                  ? "✓ Correct! Well done."
-                  : `Correct answer: ${correctAnswer}`}
-              </div>
-            )}
+              return (
+                <button
+                  type="button"
+                  key={optionIndex}
+                  className={optionClass}
+                  disabled={showAnswers}
+                  onClick={() => onAnswerChange(option)}
+                >
+                  {String.fromCharCode(65 + optionIndex)}. {option}
+
+                  {showAnswers && isCorrectOption && " ✓"}
+
+                  {showAnswers && isSelected && !isCorrectOption && " ✗"}
+                </button>
+              );
+            })}
           </div>
-        );
-      })}
+        </div>
+
+        {showAnswers && (
+          <div
+            className={`weather-clue-feedback ${
+              isCorrect
+                ? "weather-clue-feedback-right"
+                : "weather-clue-feedback-wrong"
+            }`}
+          >
+            {isCorrect
+              ? "✓ Correct! Well done."
+              : `Correct answer: ${correctAnswer || "Not available"}`}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
