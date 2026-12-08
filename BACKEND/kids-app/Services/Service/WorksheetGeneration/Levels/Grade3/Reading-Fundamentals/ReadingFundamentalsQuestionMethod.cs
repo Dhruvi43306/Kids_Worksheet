@@ -5,7 +5,7 @@ namespace kids_app.Services
 {
     public partial class Grade3WorksheetGenerationService
     {
-        private GeneratedQuestion GenerateIdentifyUpperLowerCase(int questionNumber, int questionTypeId, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateIdentifyUpperLowerCase(int questionNumber,int questionTypeId,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
             {
@@ -14,7 +14,7 @@ namespace kids_app.Services
 
             int actualDifficulty = ResolveDifficulty(difficultyId);
 
-            var range = GetDifficultyRange(ReadingDifficultyConfig.IdentifyUpperLowerCaseByLevel, levelId, actualDifficulty);
+            var range = GetDifficultyRange(ReadingDifficultyConfig.IdentifyUpperLowerCaseByLevel,levelId,actualDifficulty);
 
             if (range.Min > range.Max)
             {
@@ -24,22 +24,22 @@ namespace kids_app.Services
             }
 
             // Generate uppercase alphabet candidates.
-            var candidates = (from letterCode in Enumerable.Range(range.Min, range.Max - range.Min + 1)
+            var candidates = (from letterCode in Enumerable.Range(range.Min,range.Max - range.Min + 1)
 
-                              from askUppercase in new[] { true, false }
+                from askUppercase in new[] { true, false }
 
-                              select new
-                              {
-                                  Letter = (char)letterCode,
-                                  AskUppercase = askUppercase
-                              }
+                select new
+                {
+                    Letter = (char)letterCode,
+                    AskUppercase = askUppercase
+                }
             ).ToList();
 
             string keyPrefix =
                 $"IDENTIFY_UPPER_LOWER:L{levelId}:D{actualDifficulty}";
 
             // Select an unused letter and question direction.
-            var selected = GetUnusedCandidate(candidates, keyPrefix, x => $"{x.Letter}:{x.AskUppercase}", usedGameCombinations);
+            var selected = GetUnusedCandidate(candidates,keyPrefix,x => $"{x.Letter}:{x.AskUppercase}",usedGameCombinations);
 
             // Determine target and correct answer.
             string targetLetter = selected.AskUppercase
@@ -103,10 +103,10 @@ namespace kids_app.Services
                 answerType = "letter"
             };
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, data, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
-        private GeneratedQuestion GenerateReadingFundamentalsQuestion(int questionNumber, int questionTypeId, string questionTypeCode, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateReadingFundamentalsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
             {
@@ -119,7 +119,7 @@ namespace kids_app.Services
 
             int actualDifficulty = ResolveDifficulty(difficultyId);
 
-            var range = GetDifficultyRange(ReadingDifficultyConfig.ReadingFundamentalsAlphabetByLevel, levelId, actualDifficulty);
+            var range = GetDifficultyRange(ReadingDifficultyConfig.ReadingFundamentalsAlphabetByLevel,levelId,actualDifficulty);
 
             if (range.Min > range.Max)
             {
@@ -256,17 +256,17 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "Matchuppercasewithlowercase",
-                            uppercaseLetters,
-                            lowercaseLetters,
-                            pairCount,
-                            selectionMode = "matching",
-                            answerType = "letterPairs"
+                           questionType = "Matchuppercasewithlowercase",
+                           uppercaseLetters,
+                           lowercaseLetters,
+                           pairCount,
+                           selectionMode = "matching",
+                           answerType = "letterPairs"
                         };
 
                         break;
                     }
-
+                    
 
                 case "FIND_THE_MISSING_LETTERS":
                     {
@@ -297,10 +297,10 @@ namespace kids_app.Services
                         ).ToList();
 
                         // Select an unused sequence and missing position.
-                        var selected = GetUnusedCandidate(candidates, keyPrefix, x => $"{x.Start}:{x.MissingIndex}", usedGameCombinations);
+                        var selected = GetUnusedCandidate(candidates,keyPrefix,x => $"{x.Start}:{x.MissingIndex}",usedGameCombinations);
 
                         // Generate complete alphabetical sequence.
-                        var completeSequence = Enumerable.Range(selected.Start, sequenceLength)
+                        var completeSequence = Enumerable.Range(selected.Start,sequenceLength)
                             .Select(x => (char)x)
                             .ToList();
 
@@ -328,7 +328,7 @@ namespace kids_app.Services
 
                         Shuffle(availableOptions);
 
-                        var options = new List<string> { correctLetter.ToString() };
+                        var options = new List<string>{correctLetter.ToString()};
 
                         options.AddRange(availableOptions.Take(itemCount - 1));
 
@@ -341,12 +341,12 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "Findthemissingletter",
-                            sequence,
-                            missingIndex = selected.MissingIndex,
-                            options,
-                            selectionMode = "single",
-                            answerType = "letter"
+                           questionType = "Findthemissingletter",
+                           sequence,
+                           missingIndex = selected.MissingIndex,
+                           options,
+                           selectionMode = "single",
+                           answerType = "letter"
                         };
 
                         break;
@@ -392,11 +392,11 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "Arrangelettersinalphabeticalorder",
-                            letters = shuffledLetters,
-                            letterCount,
-                            selectionMode = "reorder",
-                            answerType = "letterSequence"
+                           questionType = "Arrangelettersinalphabeticalorder",
+                           letters = shuffledLetters,
+                           letterCount,
+                           selectionMode = "reorder",
+                           answerType = "letterSequence"
                         };
 
                         break;
@@ -407,10 +407,10 @@ namespace kids_app.Services
                         $"Reading question type '{questionTypeCode}' is not supported.");
             }
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, data, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
-        private GeneratedQuestion GeneratePhonicsSoundsQuestion(int questionNumber, int questionTypeId, string questionTypeCode, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GeneratePhonicsSoundsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
             {
@@ -433,18 +433,18 @@ namespace kids_app.Services
             }
 
             // Difficulty settings.
-            int optionCount = actualDifficulty switch
+            if (!PhonicsDifficultyConfig.DifficultyByLevel.TryGetValue(
+        levelId, out var difficultySettings) ||
+        !difficultySettings.TryGetValue(
+            actualDifficulty, out var settings))
             {
-                1 => 3,
-                2 => 4,
-                3 => 5,
-                _ => throw new ArgumentOutOfRangeException(
-                    nameof(difficultyId),
-                    "Unsupported difficulty level.")
-            };
+                throw new InvalidOperationException(
+                    $"Phonics difficulty settings not found for Level {levelId}, " +
+                    $"Difficulty {actualDifficulty}.");
+            }
 
-            // Number of letter-sound pairs for matching.
-            int pairCount = optionCount;
+            int optionCount = settings.OptionCount;
+            int pairCount = settings.PairCount;
 
             string keyPrefix =
                 $"{questionTypeCode}:L{levelId}:D{actualDifficulty}";
@@ -551,7 +551,7 @@ namespace kids_app.Services
                     {
                         // Each word can be used only once
                         // in the same worksheet.
-                        var selected = GetUnusedCandidate(words, keyPrefix, x => x.Word, usedGameCombinations);
+                        var selected = GetUnusedCandidate(words,keyPrefix,x => x.Word,usedGameCombinations);
 
                         string correctSound = selected.BeginningSound;
 
@@ -564,12 +564,12 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "identifyBeginningSounds",
-                            targetWord = selected.Word,
-                            targetPosition = "beginning",
-                            options,
-                            selectionMode = "single",
-                            answerType = "sound"
+                           questionType = "identifyBeginningSounds",
+                           targetWord = selected.Word,
+                           targetPosition = "beginning",
+                           options,
+                           selectionMode = "single",
+                           answerType = "sound"
                         };
 
                         break;
@@ -580,7 +580,7 @@ namespace kids_app.Services
                     {
                         // Each word can be used only once
                         // in the same worksheet.
-                        var selected = GetUnusedCandidate(words, keyPrefix, x => x.Word, usedGameCombinations);
+                        var selected = GetUnusedCandidate(words,keyPrefix,x => x.Word,usedGameCombinations);
 
                         string correctSound = selected.EndingSound;
 
@@ -593,12 +593,12 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "identifyEndingSounds",
-                            targetWord = selected.Word,
-                            targetPosition = "ending",
-                            options,
-                            selectionMode = "single",
-                            answerType = "sound"
+                           questionType = "identifyEndingSounds",
+                           targetWord = selected.Word,
+                           targetPosition = "ending",
+                           options,
+                           selectionMode = "single",
+                           answerType = "sound"
                         };
                         break;
                     }
@@ -654,12 +654,12 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "matchLettersWithSounds",
-                            letters,
-                            sounds,
-                            pairCount,
-                            selectionMode = "matching",
-                            answerType = "soundPairs"
+                          questionType = "matchLettersWithSounds",
+                          letters,
+                          sounds,
+                          pairCount,
+                          selectionMode = "matching",
+                          answerType = "soundPairs"
                         };
 
                         break;
@@ -669,7 +669,7 @@ namespace kids_app.Services
                 case "CHOOSE_THE_CORRECT_SOUND":
                     {
                         // Select a unique letter-sound combination.
-                        var selected = GetUnusedCandidate(soundPairs, keyPrefix, x => $"{x.Grapheme}:{x.Sound}", usedGameCombinations);
+                        var selected = GetUnusedCandidate(soundPairs,keyPrefix,x => $"{x.Grapheme}:{x.Sound}",usedGameCombinations);
 
                         string correctSound = selected.Sound;
 
@@ -682,11 +682,11 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "chooseTheCorrectSound",
-                            targetLetter = selected.Grapheme,
-                            options,
-                            selectionMode = "single",
-                            answerType = "sound"
+                           questionType = "chooseTheCorrectSound",
+                           targetLetter = selected.Grapheme,
+                           options,
+                           selectionMode = "single",
+                           answerType = "sound"
                         };
 
                         break;
@@ -697,7 +697,7 @@ namespace kids_app.Services
                         $"Phonics question type '{questionTypeCode}' is not supported.");
             }
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, data, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
 
@@ -923,7 +923,12 @@ namespace kids_app.Services
                         $"Sight words question type '{questionTypeCode}' is not supported.");
             }
 
-            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer
+            return CreateQuestion(
+                questionNumber,
+                questionTypeId,
+                questionText,
+                data,
+                correctAnswer
             );
         }
 
@@ -931,9 +936,7 @@ namespace kids_app.Services
         private GeneratedQuestion GenerateRhymingWordsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
-            {
                 throw new ArgumentNullException(nameof(usedGameCombinations));
-            }
 
             questionTypeCode = (questionTypeCode ?? string.Empty)
                 .Trim()
@@ -941,62 +944,51 @@ namespace kids_app.Services
 
             int actualDifficulty = ResolveDifficulty(difficultyId);
 
-            // =====================================
-            // GET RHYMING WORDS BY LEVEL + DIFFICULTY
-            // =====================================
-
+            // 1. Get rhyme families for selected learning level and difficulty.
             if (!RhymingWordsDifficultyConfig.RhymingWordsByLevelAndDifficulty
-                .TryGetValue(levelId, out var difficultyFamilies) ||
-                !difficultyFamilies.TryGetValue(actualDifficulty, out var configuredFamilies))
+                .TryGetValue(levelId, out var difficulties) ||
+                !difficulties.TryGetValue(actualDifficulty, out var configuredFamilies))
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(levelId),
-                    $"Rhyming words are not configured for Level {levelId}, Difficulty {actualDifficulty}.");
+                    $"Rhyming words are not configured for level {levelId}, difficulty {actualDifficulty}.");
             }
 
-            // =====================================
-            // GET DIFFICULTY SETTINGS
-            // =====================================
-
+            // 2. Get difficulty settings.
             if (!RhymingWordsDifficultyConfig.DifficultySettingsByLevel
                 .TryGetValue(levelId, out var levelSettings) ||
                 !levelSettings.TryGetValue(actualDifficulty, out var settings))
             {
-                throw new ArgumentOutOfRangeException(
-                    nameof(difficultyId),
-                    $"Rhyming difficulty settings are missing for Level {levelId}, Difficulty {actualDifficulty}.");
+                throw new InvalidOperationException(
+                    $"Rhyming difficulty settings are missing for level {levelId}, difficulty {actualDifficulty}.");
             }
 
-            int optionCount = settings.OptionCount;
-            int rhymeGroupSize = settings.RhymeGroupSize;
-
-            // =====================================
-            // FILTER WORDS BY WORD LENGTH
-            // =====================================
-
+            // 3. Filter families according to configured word length.
             var families = configuredFamilies
+                .Where(family =>
+                    family.All(word =>
+                        word.Word.Length >= settings.MinimumWordLength &&
+                        word.Word.Length <= settings.MaximumWordLength))
                 .Select(family => family
-                    .Where(x =>
-                        x.Word.Length >= settings.MinimumWordLength &&
-                        x.Word.Length <= settings.MaximumWordLength)
+                    .Take(settings.RhymeGroupSize)
                     .ToArray())
-                .Where(family => family.Length >= rhymeGroupSize)
-                .ToList();
+                .Where(family => family.Length >= 2)
+                .ToArray();
 
-            if (families.Count < 2)
+            if (families.Length == 0)
             {
                 throw new InvalidOperationException(
-                    $"Not enough rhyme families for Level {levelId}, Difficulty {actualDifficulty}.");
+                    $"No suitable rhyme families found for level {levelId}, difficulty {actualDifficulty}.");
             }
 
+            // 4. Get unique words from the selected families.
             var allWords = families
-                .SelectMany(x => x)
+                .SelectMany(family => family)
+                .GroupBy(word => word.Word, StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First())
                 .ToList();
 
-            // =====================================
-            // CREATE CANDIDATES
-            // =====================================
-
+            // 5. Build target-word candidates.
             var candidates = new List<(
                 RhymingWordItem[] Family,
                 RhymingWordItem Target)>();
@@ -1009,10 +1001,8 @@ namespace kids_app.Services
                 }
             }
 
-            // Use one shared prefix so selected target words
-            // do not repeat across different rhyming activities
-            // in the same worksheet.
-
+            // Shared key prevents a target word from repeating between
+            // different rhyming question types in the same worksheet.
             string keyPrefix =
                 $"RHYMING_WORDS:L{levelId}:D{actualDifficulty}";
 
@@ -1020,8 +1010,7 @@ namespace kids_app.Services
                 candidates,
                 keyPrefix,
                 x => x.Target.Word.ToLowerInvariant(),
-                usedGameCombinations
-            );
+                usedGameCombinations);
 
             var familyWords = selected.Family;
             var target = selected.Target;
@@ -1030,71 +1019,55 @@ namespace kids_app.Services
             string correctAnswer;
             object data;
 
-            // =====================================
-            // BUILD OPTIONS
-            // =====================================
-
+            // 6. Build options with one correct answer.
             List<string> BuildOptions(
                 string correctWord,
-                IEnumerable<string> distractors)
+                IEnumerable<string> distractors,
+                int requiredOptionCount)
             {
                 var available = distractors
-                    .Where(x => !string.Equals(
-                        x,
+                    .Where(word => !string.Equals(
+                        word,
                         correctWord,
                         StringComparison.OrdinalIgnoreCase))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
-                if (available.Count < optionCount - 1)
-                {
-                    throw new InvalidOperationException(
-                        $"Not enough distractor words for {questionTypeCode}, " +
-                        $"Level {levelId}, Difficulty {actualDifficulty}.");
-                }
-
                 Shuffle(available);
 
-                var options = new List<string>
-        {
-            correctWord
-        };
+                if (available.Count < requiredOptionCount - 1)
+                {
+                    throw new InvalidOperationException(
+                        $"Not enough unique options for {questionTypeCode}, " +
+                        $"level {levelId}, difficulty {actualDifficulty}.");
+                }
 
-                options.AddRange(available.Take(optionCount - 1));
+                var options = new List<string> { correctWord };
+
+                options.AddRange(
+                    available.Take(requiredOptionCount - 1));
 
                 Shuffle(options);
 
                 return options;
             }
 
-            // Distractors must come from other rhyme families.
-            // This prevents multiple correct answers.
-
-            var otherFamilyWords = families
-                .Where(family => !ReferenceEquals(family, familyWords))
-                .SelectMany(family => family)
-                .Select(x => x.Word)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
-
-            // =====================================
-            // GENERATE QUESTION
-            // =====================================
-
             switch (questionTypeCode)
             {
-                // =====================================
-                // 1. FIND MATCHING RHYMING WORDS
-                // =====================================
-
+                // ==================================================
+                // FIND MATCHING RHYMING WORDS
+                // ==================================================
                 case "FIND_MATCHING_RHYMING_WORDS":
                     {
                         var matchingWords = familyWords
-                            .Where(x => !string.Equals(
-                                x.Word,
+                            .Where(word => !string.Equals(
+                                word.Word,
                                 target.Word,
                                 StringComparison.OrdinalIgnoreCase))
+                            .Select(word => word.Word)
                             .ToList();
+
+                        Shuffle(matchingWords);
 
                         if (matchingWords.Count == 0)
                         {
@@ -1102,19 +1075,17 @@ namespace kids_app.Services
                                 "No matching rhyming word is available.");
                         }
 
-                        Shuffle(matchingWords);
-
-                        var matchingWord = matchingWords.First();
+                        string matchingWord = matchingWords.First();
 
                         var options = BuildOptions(
-                            matchingWord.Word,
-                            otherFamilyWords
-                        );
+                            matchingWord,
+                            allWords.Select(word => word.Word),
+                            settings.OptionCount);
 
                         questionText =
                             $"Find the word that rhymes with {target.Word}.";
 
-                        correctAnswer = matchingWord.Word;
+                        correctAnswer = matchingWord;
 
                         data = new
                         {
@@ -1128,60 +1099,42 @@ namespace kids_app.Services
                         break;
                     }
 
-                // =====================================
-                // 2. CHOOSE THE ODD RHYMING WORD
-                // =====================================
-
+                // ==================================================
+                // CHOOSE THE ODD RHYMING WORD
+                // ==================================================
                 case "CHOOSE_THE_ODD_RHYMING_WORDS":
                     {
-                        // Select the required number of rhyming words.
-                        // The selected target is always included.
-
-                        var rhymingWords = new List<string>
-            {
-                target.Word
-            };
-
-                        var remainingRhymingWords = familyWords
-                            .Where(x => !string.Equals(
-                                x.Word,
-                                target.Word,
-                                StringComparison.OrdinalIgnoreCase))
-                            .Select(x => x.Word)
+                        // Use the selected rhyme group as the rhyming choices.
+                        var rhymingOptions = familyWords
+                            .Select(word => word.Word)
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
                             .ToList();
 
-                        Shuffle(remainingRhymingWords);
-
-                        rhymingWords.AddRange(
-                            remainingRhymingWords.Take(rhymeGroupSize - 1)
-                        );
-
-                        if (rhymingWords.Count != rhymeGroupSize)
-                        {
-                            throw new InvalidOperationException(
-                                "Not enough words in the selected rhyme family.");
-                        }
-
-                        // Select exactly one word from another family.
-                        // It should not rhyme with the selected group.
-
-                        var oddWords = otherFamilyWords
-                            .Where(x => !rhymingWords.Contains(
-                                x,
-                                StringComparer.OrdinalIgnoreCase))
+                        // One additional word must not rhyme with this group.
+                        var oddCandidates = allWords
+                            .Where(word => !familyWords.Any(familyWord =>
+                                string.Equals(
+                                    familyWord.Word,
+                                    word.Word,
+                                    StringComparison.OrdinalIgnoreCase)))
+                            .Select(word => word.Word)
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
                             .ToList();
 
-                        if (oddWords.Count == 0)
+                        Shuffle(oddCandidates);
+
+                        int oddOptionCount = rhymingOptions.Count + 1;
+
+                        if (oddCandidates.Count == 0)
                         {
                             throw new InvalidOperationException(
-                                "No unrelated word is available for the odd-rhyme question.");
+                                "No odd rhyming word is available.");
                         }
 
-                        Shuffle(oddWords);
+                        // Keep the number of options within the available group size.
+                        string oddWord = oddCandidates.First();
 
-                        string oddWord = oddWords.First();
-
-                        var options = rhymingWords
+                        var options = rhymingOptions
                             .Append(oddWord)
                             .ToList();
 
@@ -1195,7 +1148,6 @@ namespace kids_app.Services
                         data = new
                         {
                             questionType = "chooseTheOddRhymingWord",
-                            rhymingWords,
                             options,
                             selectionMode = "single",
                             answerType = "word"
@@ -1204,38 +1156,38 @@ namespace kids_app.Services
                         break;
                     }
 
-                // =====================================
-                // 3. COMPLETE RHYMING PAIRS
-                // =====================================
-
+                // ==================================================
+                // COMPLETE RHYMING PAIRS
+                // ==================================================
                 case "COMPLETE_RHYMING_PAIRS":
                     {
                         var matchingWords = familyWords
-                            .Where(x => !string.Equals(
-                                x.Word,
+                            .Where(word => !string.Equals(
+                                word.Word,
                                 target.Word,
                                 StringComparison.OrdinalIgnoreCase))
+                            .Select(word => word.Word)
                             .ToList();
+
+                        Shuffle(matchingWords);
 
                         if (matchingWords.Count == 0)
                         {
                             throw new InvalidOperationException(
-                                "No matching rhyming word is available.");
+                                "No matching word is available for the rhyming pair.");
                         }
 
-                        Shuffle(matchingWords);
-
-                        var matchingWord = matchingWords.First();
+                        string matchingWord = matchingWords.First();
 
                         var options = BuildOptions(
-                            matchingWord.Word,
-                            otherFamilyWords
-                        );
+                            matchingWord,
+                            allWords.Select(word => word.Word),
+                            settings.OptionCount);
 
                         questionText =
                             $"Complete the rhyming pair: {target.Word} - ____";
 
-                        correctAnswer = matchingWord.Word;
+                        correctAnswer = matchingWord;
 
                         data = new
                         {
@@ -1249,38 +1201,38 @@ namespace kids_app.Services
                         break;
                     }
 
-                // =====================================
-                // 4. MATCH PICTURES WITH RHYMING WORDS
-                // =====================================
-
+                // ==================================================
+                // MATCH PICTURES WITH RHYMING WORDS
+                // ==================================================
                 case "MATCH_PICTURES_WITH_RHYMING_WORDS":
                     {
                         var matchingWords = familyWords
-                            .Where(x => !string.Equals(
-                                x.Word,
+                            .Where(word => !string.Equals(
+                                word.Word,
                                 target.Word,
                                 StringComparison.OrdinalIgnoreCase))
+                            .Select(word => word.Word)
                             .ToList();
+
+                        Shuffle(matchingWords);
 
                         if (matchingWords.Count == 0)
                         {
                             throw new InvalidOperationException(
-                                "No matching rhyming word is available.");
+                                "No matching picture word is available.");
                         }
 
-                        Shuffle(matchingWords);
-
-                        var matchingWord = matchingWords.First();
+                        string matchingWord = matchingWords.First();
 
                         var options = BuildOptions(
-                            matchingWord.Word,
-                            otherFamilyWords
-                        );
+                            matchingWord,
+                            allWords.Select(word => word.Word),
+                            settings.OptionCount);
 
                         questionText =
                             "Look at the picture and choose the word that rhymes with it.";
 
-                        correctAnswer = matchingWord.Word;
+                        correctAnswer = matchingWord;
 
                         data = new
                         {
@@ -1302,16 +1254,10 @@ namespace kids_app.Services
                         $"Rhyming question type '{questionTypeCode}' is not supported.");
             }
 
-            return CreateQuestion(
-                questionNumber,
-                questionTypeId,
-                questionText,
-                data,
-                correctAnswer
-            );
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
-        private GeneratedQuestion GenerateVocabularyDevelopmentQuestion(int questionNumber, int questionTypeId, string questionTypeCode, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateVocabularyDevelopmentQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
                 throw new ArgumentNullException(nameof(usedGameCombinations));
@@ -1536,10 +1482,10 @@ namespace kids_app.Services
                         $"Vocabulary question type '{questionTypeCode}' is not supported.");
             }
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, data, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
-        private GeneratedQuestion GenerateSimpleSentencesQuestion(int questionNumber, int questionTypeId, string questionTypeCode, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateSimpleSentencesQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
                 throw new ArgumentNullException(nameof(usedGameCombinations));
@@ -1748,7 +1694,7 @@ namespace kids_app.Services
                         $"Unsupported simple sentences question type: {questionTypeCode}");
             }
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, questionData, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,questionData,correctAnswer);
         }
 
 

@@ -259,10 +259,10 @@ namespace kids_app.Services
                     "DIVISION_TWO_DIGIT_BY_ONE_DIGIT_HORIZONTAL" or  "DIVISION_TWO_DIGIT_BY_ONE_DIGIT_VERTICAL" =>
                         GenerateDivisionHorizontalVertical(questionNumber,questionType.QuestionTypeId,code,levelId,difficultyId,usedGameCombinations),
                     "IDENTIFY_UPPER_LOWER_CASE_LETTERS" =>
-                                               GenerateIdentifyUpperLowerCase(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
+                         GenerateIdentifyUpperLowerCase(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
 
                     "MATCH_UPPER_LOWER_CASE_LETTERS" or "FIND_THE_MISSING_LETTERS" or "ARRANGE_LETTERS_ALPHA_ORDER" =>
-                            GenerateReadingFundamentalsQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+                        GenerateReadingFundamentalsQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
 
                     "IDENTIFY_BEGINNING_SOUNDS" or "IDENTIFY_ENDING_SOUNDS" or "MATCH_LETTERS_WITH_SOUNDS" or "CHOOSE_THE_CORRECT_SOUND" =>
                         GeneratePhonicsSoundsQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
@@ -312,6 +312,39 @@ namespace kids_app.Services
 
                     "WRITE_GREETING_CARD" or "WRITE_SIMPLE_INVITATION" or "WRITE_SHORT_MESSAGE" or "WRITE_FEW_LINE_ABOUT_DAILY_ROUTINE"
                     => GenerateFunctionalWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+                    "OBSERVE_AND_ANSWER" or "FIND_HIDDEN_DETAILS" or "PICTURE_PREDICTION" =>
+                      GeneratePictureBasedReadingQuestion(questionNumber, questionType, levelId, difficultyId, visualStyleName, visualIcons, usedNumbers, usedGameCombinations),
+
+                    "CHARACTERFEELING" or "CHARACTER_FEELING" or "CHARACTERACTION" or "CHARACTER_ACTION" or "STORY_PROBLAM_AND_SOLUTION" or "STORY_PROBLEM_AND_SOLUTION" or "IDENTIFY_THE_MORAL"
+                        => GenerateStoryUnderstandingQuestion(questionNumber, questionType, levelId, difficultyId),
+
+                    "PREDICT_THE_ENDING" or "READ_BETWEENTHE_LINE" or "FIND_IMPLIED_MEANING" or "IDENTIFY_HIDDEN_CLUES" =>
+                        GenerateStoryInferenceQuestion(questionNumber, questionType, levelId, difficultyId, usedGameCombinations),
+
+                    "FIND_EVIDENCE_IN_TEXT" or "IDENTIFY_INCORRECT_INFO" or "FIND_SUPPORTING_SENTENCES" or "FACT_VERIFICATION" =>
+                   GenerateTextEvidenceQuestion(questionNumber, questionType, levelId, difficultyId, usedGameCombinations),
+
+                    "FIND_THE_HIDDEN_WORD" or "DECODE_WORD_CLUES" or "GUESS_THE_MYSTERY_WORD"
+                   => GenerateWordMysteryQuestion(questionNumber, questionType, levelId, difficultyId, usedGameCombinations),
+
+                    "WORD_ANALOGIES" or "COMPLETE_WORD_RELATIONSHIPS" or "IDENTIFY_RELATED_WORDS" =>
+                       GenerateWordRelationshipsQuestion(questionNumber, questionType, levelId, difficultyId, usedGameCombinations),
+                    "CHOOSE_THE_BEST_WORD" or "REPLACE_THE_UNDERLINED_WORD" or "GUESS_MEANING_FROM_CONTEXT" =>
+                    GenerateWordUsageQuestion(questionNumber, questionType, levelId, difficultyId, usedGameCombinations),
+
+                    "BUILD_WORDS_FROM_ROOTS" or "PREFIX_AND_SUFFIX_CHALLENGES" or "CREATE_NEW_WORDS" =>
+                    GenerateWordBuildingQuestiones(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
+
+                    "IDENTIFY_SOUND_DIFF" or "BLEND_PHONEMES" or "SEGMENT_PHONEMES" =>
+                         GeneratePhonemeQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code!, levelId, difficultyId, usedGameCombinations),
+
+                    "DECODE_NEW_WORDS" or "DECODE_PSEUDO_WORDS" =>
+                              GenerateWordDecodingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code!, levelId, difficultyId, usedGameCombinations),
+
+                    "COUNT_SYLLABLES" or "DIVIDE_WORDS_INTO_SYLLABLES" or "IDENTIFY_STRESS_PATTERNS" =>
+                            GenerateSyllableQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code!, levelId, difficultyId, usedGameCombinations),
+                    "ARRANGE_MIXED_UP_EVENTS" or "IDENTIFY_MISSING_EVENTS" or "COMPLETE_THE_STORY_TIMELINE" =>
+                            GenerateStorySequenceQuestion(questionNumber, questionType, levelId, difficultyId, usedGameCombinations),
 
 
                     _ => throw new ArgumentException(

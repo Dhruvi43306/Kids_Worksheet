@@ -5,7 +5,7 @@ namespace kids_app.Services
 {
     public partial class Grade1WorksheetGenerationService
     {
-        private GeneratedQuestion GenerateIdentifyUpperLowerCase(int questionNumber, int questionTypeId, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateIdentifyUpperLowerCase(int questionNumber,int questionTypeId,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
             {
@@ -14,7 +14,7 @@ namespace kids_app.Services
 
             int actualDifficulty = ResolveDifficulty(difficultyId);
 
-            var range = GetDifficultyRange(ReadingDifficultyConfig.IdentifyUpperLowerCaseByLevel, levelId, actualDifficulty);
+            var range = GetDifficultyRange(ReadingDifficultyConfig.IdentifyUpperLowerCaseByLevel,levelId,actualDifficulty);
 
             if (range.Min > range.Max)
             {
@@ -24,22 +24,22 @@ namespace kids_app.Services
             }
 
             // Generate uppercase alphabet candidates.
-            var candidates = (from letterCode in Enumerable.Range(range.Min, range.Max - range.Min + 1)
+            var candidates = (from letterCode in Enumerable.Range(range.Min,range.Max - range.Min + 1)
 
-                              from askUppercase in new[] { true, false }
+                from askUppercase in new[] { true, false }
 
-                              select new
-                              {
-                                  Letter = (char)letterCode,
-                                  AskUppercase = askUppercase
-                              }
+                select new
+                {
+                    Letter = (char)letterCode,
+                    AskUppercase = askUppercase
+                }
             ).ToList();
 
             string keyPrefix =
                 $"IDENTIFY_UPPER_LOWER:L{levelId}:D{actualDifficulty}";
 
             // Select an unused letter and question direction.
-            var selected = GetUnusedCandidate(candidates, keyPrefix, x => $"{x.Letter}:{x.AskUppercase}", usedGameCombinations);
+            var selected = GetUnusedCandidate(candidates,keyPrefix,x => $"{x.Letter}:{x.AskUppercase}",usedGameCombinations);
 
             // Determine target and correct answer.
             string targetLetter = selected.AskUppercase
@@ -103,10 +103,10 @@ namespace kids_app.Services
                 answerType = "letter"
             };
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, data, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
-        private GeneratedQuestion GenerateReadingFundamentalsQuestion(int questionNumber, int questionTypeId, string questionTypeCode, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateReadingFundamentalsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
             {
@@ -119,7 +119,7 @@ namespace kids_app.Services
 
             int actualDifficulty = ResolveDifficulty(difficultyId);
 
-            var range = GetDifficultyRange(ReadingDifficultyConfig.ReadingFundamentalsAlphabetByLevel, levelId, actualDifficulty);
+            var range = GetDifficultyRange(ReadingDifficultyConfig.ReadingFundamentalsAlphabetByLevel,levelId,actualDifficulty);
 
             if (range.Min > range.Max)
             {
@@ -256,17 +256,17 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "Matchuppercasewithlowercase",
-                            uppercaseLetters,
-                            lowercaseLetters,
-                            pairCount,
-                            selectionMode = "matching",
-                            answerType = "letterPairs"
+                           questionType = "Matchuppercasewithlowercase",
+                           uppercaseLetters,
+                           lowercaseLetters,
+                           pairCount,
+                           selectionMode = "matching",
+                           answerType = "letterPairs"
                         };
 
                         break;
                     }
-
+                    
 
                 case "FIND_THE_MISSING_LETTERS":
                     {
@@ -297,10 +297,10 @@ namespace kids_app.Services
                         ).ToList();
 
                         // Select an unused sequence and missing position.
-                        var selected = GetUnusedCandidate(candidates, keyPrefix, x => $"{x.Start}:{x.MissingIndex}", usedGameCombinations);
+                        var selected = GetUnusedCandidate(candidates,keyPrefix,x => $"{x.Start}:{x.MissingIndex}",usedGameCombinations);
 
                         // Generate complete alphabetical sequence.
-                        var completeSequence = Enumerable.Range(selected.Start, sequenceLength)
+                        var completeSequence = Enumerable.Range(selected.Start,sequenceLength)
                             .Select(x => (char)x)
                             .ToList();
 
@@ -328,7 +328,7 @@ namespace kids_app.Services
 
                         Shuffle(availableOptions);
 
-                        var options = new List<string> { correctLetter.ToString() };
+                        var options = new List<string>{correctLetter.ToString()};
 
                         options.AddRange(availableOptions.Take(itemCount - 1));
 
@@ -341,12 +341,12 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "Findthemissingletter",
-                            sequence,
-                            missingIndex = selected.MissingIndex,
-                            options,
-                            selectionMode = "single",
-                            answerType = "letter"
+                           questionType = "Findthemissingletter",
+                           sequence,
+                           missingIndex = selected.MissingIndex,
+                           options,
+                           selectionMode = "single",
+                           answerType = "letter"
                         };
 
                         break;
@@ -392,11 +392,11 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "Arrangelettersinalphabeticalorder",
-                            letters = shuffledLetters,
-                            letterCount,
-                            selectionMode = "reorder",
-                            answerType = "letterSequence"
+                           questionType = "Arrangelettersinalphabeticalorder",
+                           letters = shuffledLetters,
+                           letterCount,
+                           selectionMode = "reorder",
+                           answerType = "letterSequence"
                         };
 
                         break;
@@ -407,10 +407,10 @@ namespace kids_app.Services
                         $"Reading question type '{questionTypeCode}' is not supported.");
             }
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, data, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
-        private GeneratedQuestion GeneratePhonicsSoundsQuestion(int questionNumber, int questionTypeId, string questionTypeCode, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GeneratePhonicsSoundsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
             {
@@ -551,7 +551,7 @@ namespace kids_app.Services
                     {
                         // Each word can be used only once
                         // in the same worksheet.
-                        var selected = GetUnusedCandidate(words, keyPrefix, x => x.Word, usedGameCombinations);
+                        var selected = GetUnusedCandidate(words,keyPrefix,x => x.Word,usedGameCombinations);
 
                         string correctSound = selected.BeginningSound;
 
@@ -564,12 +564,12 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "identifyBeginningSounds",
-                            targetWord = selected.Word,
-                            targetPosition = "beginning",
-                            options,
-                            selectionMode = "single",
-                            answerType = "sound"
+                           questionType = "identifyBeginningSounds",
+                           targetWord = selected.Word,
+                           targetPosition = "beginning",
+                           options,
+                           selectionMode = "single",
+                           answerType = "sound"
                         };
 
                         break;
@@ -580,7 +580,7 @@ namespace kids_app.Services
                     {
                         // Each word can be used only once
                         // in the same worksheet.
-                        var selected = GetUnusedCandidate(words, keyPrefix, x => x.Word, usedGameCombinations);
+                        var selected = GetUnusedCandidate(words,keyPrefix,x => x.Word,usedGameCombinations);
 
                         string correctSound = selected.EndingSound;
 
@@ -593,12 +593,12 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "identifyEndingSounds",
-                            targetWord = selected.Word,
-                            targetPosition = "ending",
-                            options,
-                            selectionMode = "single",
-                            answerType = "sound"
+                           questionType = "identifyEndingSounds",
+                           targetWord = selected.Word,
+                           targetPosition = "ending",
+                           options,
+                           selectionMode = "single",
+                           answerType = "sound"
                         };
                         break;
                     }
@@ -654,12 +654,12 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "matchLettersWithSounds",
-                            letters,
-                            sounds,
-                            pairCount,
-                            selectionMode = "matching",
-                            answerType = "soundPairs"
+                          questionType = "matchLettersWithSounds",
+                          letters,
+                          sounds,
+                          pairCount,
+                          selectionMode = "matching",
+                          answerType = "soundPairs"
                         };
 
                         break;
@@ -669,7 +669,7 @@ namespace kids_app.Services
                 case "CHOOSE_THE_CORRECT_SOUND":
                     {
                         // Select a unique letter-sound combination.
-                        var selected = GetUnusedCandidate(soundPairs, keyPrefix, x => $"{x.Grapheme}:{x.Sound}", usedGameCombinations);
+                        var selected = GetUnusedCandidate(soundPairs,keyPrefix,x => $"{x.Grapheme}:{x.Sound}",usedGameCombinations);
 
                         string correctSound = selected.Sound;
 
@@ -682,11 +682,11 @@ namespace kids_app.Services
 
                         data = new
                         {
-                            questionType = "chooseTheCorrectSound",
-                            targetLetter = selected.Grapheme,
-                            options,
-                            selectionMode = "single",
-                            answerType = "sound"
+                           questionType = "chooseTheCorrectSound",
+                           targetLetter = selected.Grapheme,
+                           options,
+                           selectionMode = "single",
+                           answerType = "sound"
                         };
 
                         break;
@@ -697,17 +697,11 @@ namespace kids_app.Services
                         $"Phonics question type '{questionTypeCode}' is not supported.");
             }
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, data, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
 
-        private GeneratedQuestion GenerateSightWordsQuestion(
-            int questionNumber,
-            int questionTypeId,
-            string questionTypeCode,
-            int levelId,
-            int difficultyId,
-            HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateSightWordsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
             {
@@ -939,7 +933,7 @@ namespace kids_app.Services
         }
 
 
-        private GeneratedQuestion GenerateRhymingWordsQuestion(int questionNumber, int questionTypeId, string questionTypeCode, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateRhymingWordsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
                 throw new ArgumentNullException(nameof(usedGameCombinations));
@@ -1260,10 +1254,10 @@ namespace kids_app.Services
                         $"Rhyming question type '{questionTypeCode}' is not supported.");
             }
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, data, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
-        private GeneratedQuestion GenerateVocabularyDevelopmentQuestion(int questionNumber, int questionTypeId, string questionTypeCode, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateVocabularyDevelopmentQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
                 throw new ArgumentNullException(nameof(usedGameCombinations));
@@ -1488,10 +1482,10 @@ namespace kids_app.Services
                         $"Vocabulary question type '{questionTypeCode}' is not supported.");
             }
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, data, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
 
-        private GeneratedQuestion GenerateSimpleSentencesQuestion(int questionNumber, int questionTypeId, string questionTypeCode, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateSimpleSentencesQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
                 throw new ArgumentNullException(nameof(usedGameCombinations));
@@ -1700,7 +1694,7 @@ namespace kids_app.Services
                         $"Unsupported simple sentences question type: {questionTypeCode}");
             }
 
-            return CreateQuestion(questionNumber, questionTypeId, questionText, questionData, correctAnswer);
+            return CreateQuestion(questionNumber,questionTypeId,questionText,questionData,correctAnswer);
         }
 
 
