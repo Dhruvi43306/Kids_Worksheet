@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -134,7 +135,7 @@ interface Props {
   selectedCategoryId: number | null;
   onCategorySelect: (categoryId: number) => void;
   selectedQuestionTypeIds: number[];
-  onToggle: (questionTypeId: number) => void;
+  onToggle: (categoryId: number, questionTypeId: number) => void;
   onSetQuestionTypeIds: (categoryId: number, ids: number[]) => void;
 }
 
@@ -144,9 +145,8 @@ interface CategoryCardProps {
   selectedCategoryId: number | null;
   selectedQuestionTypeIds: number[];
   onCategorySelect: (categoryId: number) => void;
-  onToggle: (id: number) => void;
+  onToggle: (categoryId: number, id: number) => void;
   onSetQuestionTypeIds: (categoryId: number, ids: number[]) => void;
-  allSelectedIds: number[];
 }
 
 function CategoryCard({
@@ -157,31 +157,37 @@ function CategoryCard({
   onCategorySelect,
   onToggle,
   onSetQuestionTypeIds,
-  allSelectedIds,
 }: CategoryCardProps) {
   const [open, setOpen] = useState(false);
+
   const icon = getCategoryIcon(cat.code, catIndex);
-  const catQtIds = (cat.questionTypes ?? []).map((qt) => qt.questionTypeId);
-  const selectedInCat = catQtIds.filter((id) =>
-    selectedQuestionTypeIds.includes(id),
+
+  const categorySelected =
+    selectedCategoryId === cat.worksheetCategoryId;
+
+  const catQtIds = (cat.questionTypes ?? []).map(
+    (qt) => qt.questionTypeId,
   );
+
+  // Only display selections belonging to the currently selected category.
+  const selectedInCat = categorySelected
+    ? catQtIds.filter((id) => selectedQuestionTypeIds.includes(id))
+    : [];
+
   const selCount = selectedInCat.length;
-  const allSelected = selCount === catQtIds.length && catQtIds.length > 0;
+
+  const allSelected =
+    catQtIds.length > 0 && selCount === catQtIds.length;
+
   const hasSelection = selCount > 0;
-  const categorySelected = selectedCategoryId === cat.worksheetCategoryId;
 
   function handleSelectAll() {
-    if (allSelected) {
-      const next = allSelectedIds.filter((id) => !catQtIds.includes(id));
-
-      onSetQuestionTypeIds(cat.worksheetCategoryId, next);
-
-      return;
-    }
-
-    const next = Array.from(new Set([...allSelectedIds, ...catQtIds]));
-
-    onSetQuestionTypeIds(cat.worksheetCategoryId, next);
+    // Selecting all replaces the previous category selection.
+    // Deselecting all clears the current category selection.
+    onSetQuestionTypeIds(
+      cat.worksheetCategoryId,
+      allSelected ? [] : catQtIds,
+    );
   }
 
   return (
@@ -289,9 +295,9 @@ function CategoryCard({
 
               {/* QUESTION TYPE LIST */}
               {cat.questionTypes.map((qt, qtIndex) => {
-                const selected = selectedQuestionTypeIds.includes(
-                  qt.questionTypeId,
-                );
+                const selected =
+                  categorySelected &&
+                  selectedQuestionTypeIds.includes(qt.questionTypeId);
 
                 const qtIcon = getQtIcon(qtIndex);
 
@@ -303,9 +309,10 @@ function CategoryCard({
                       selected ? " lcs__qt-card--selected" : ""
                     }`}
                     onClick={() => {
-                      onCategorySelect(cat.worksheetCategoryId);
-
-                      onToggle(qt.questionTypeId);
+                      onToggle(
+                        cat.worksheetCategoryId,
+                        qt.questionTypeId,
+                      );
                     }}
                     aria-pressed={selected}
                     initial={{
@@ -611,7 +618,6 @@ export default function LevelCategorySection({
                 selectedQuestionTypeIds={selectedQuestionTypeIds}
                 onToggle={onToggle}
                 onSetQuestionTypeIds={onSetQuestionTypeIds}
-                allSelectedIds={selectedQuestionTypeIds}
               />
             ))}
           </div>

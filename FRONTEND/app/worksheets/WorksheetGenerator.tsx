@@ -1,18 +1,24 @@
+
 "use client";
+
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Sparkles } from "lucide-react";
+
 import "@/app/index.css";
 import "@/app/worksheets/worksheet-generator.css";
+
 import DifficultySection from "@/app/worksheets/DifficultySection";
 import QuestionCountSection from "@/app/worksheets/QuestionCountSection";
 import VisualStyleSection from "@/app/worksheets/VisualStyleSection";
 import LoadingDots from "@/app/worksheets/LoadingDots";
+
 import LevelCategorySection, {
   SummaryCategoryList,
 } from "@/app/worksheets/LevelCategorySection";
+
 import type {
   Difficulty,
   LearningLevel,
@@ -27,7 +33,9 @@ import type {
 interface WorksheetGeneratorProps {
   topic: WorksheetTopic;
 }
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
 const WORKSHEET_OPTIONS_URL = `${API_URL}/api/WorksheetGeneratorOptions`;
 const LEARNING_LEVEL_URL = `${API_URL}/api/LearningLevel`;
 const WORKSHEET_CATEGORY_URL = `${API_URL}/api/WorksheetCategory`;
@@ -38,6 +46,7 @@ const difficultyUI = [
   { icon: "💪", color: "#F59E0B" },
   { icon: "🎲", color: "#10B981" },
 ];
+
 const exploreCards = [
   {
     icon: "🖼️",
@@ -55,6 +64,7 @@ const exploreCards = [
     desc: "Fill in the missing number to complete each addition equation.",
   },
 ];
+
 const STEPS = [
   { label: "Level" },
   { label: "Practice" },
@@ -62,24 +72,39 @@ const STEPS = [
   { label: "Questions" },
   { label: "Style" },
 ];
+
 function getArrayData<T>(result: unknown): T[] {
   if (Array.isArray(result)) return result;
-  if (Array.isArray((result as { data?: unknown })?.data))
+
+  if (Array.isArray((result as { data?: unknown })?.data)) {
     return (result as { data: T[] }).data;
+  }
+
   return [];
 }
 
 function fadeUpTransition(delay = 0) {
-  return { duration: 0.45, delay, ease: "easeOut" as const };
+  return {
+    duration: 0.45,
+    delay,
+    ease: "easeOut" as const,
+  };
 }
-export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
+
+export default function WorksheetGenerator({
+  topic,
+}: WorksheetGeneratorProps) {
   const router = useRouter();
+
   const eyebrow = "Fun & Easy Learning";
   const heroNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
   const [difficulty, setDifficulty] = useState<Difficulty[]>([]);
   const [visualStyle, setVisualStyle] = useState<VisualStyle[]>([]);
   const [questionTypes, setQuestionTypes] = useState<QuestionType[]>([]);
-  const [questionCount, setQuestionCount] = useState<QuestionCountOption[]>([]);
+  const [questionCount, setQuestionCount] = useState<QuestionCountOption[]>(
+    [],
+  );
 
   const [config, setConfig] = useState<WorksheetConfig>({
     topicId: topic.topicId,
@@ -92,26 +117,38 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
   });
 
   const [configurationId, setConfigurationId] = useState<number | null>(null);
+
   const [loadingOptions, setLoadingOptions] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
   const [levels, setLevels] = useState<LearningLevel[]>([]);
   const [loadingLevels, setLoadingLevels] = useState(false);
+
   const [rawCategories, setRawCategories] = useState<WorksheetCategory[]>([]);
   const [loadingCategories, setLoadingCategories] = useState(false);
+
   const [groupedCategories, setGroupedCategories] = useState<
     WorksheetCategory[]
   >([]);
+
+  // ============================================================
+  // LOAD WORKSHEET OPTIONS
+  // ============================================================
+
   const loadWorksheetOptions = useCallback(
     async (topicId: number, levelId: number) => {
       try {
         setLoadingOptions(true);
         setError(null);
+
         setDifficulty([]);
         setVisualStyle([]);
         setQuestionTypes([]);
         setQuestionCount([]);
+
         setConfigurationId(null);
+
         setConfig((prev) => ({
           ...prev,
           topicId,
@@ -150,6 +187,7 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
         setQuestionCount(data.questionCounts ?? []);
       } catch (err) {
         console.error("Error loading worksheet options:", err);
+
         setError("Unable to load worksheet options. Please try again.");
       } finally {
         setLoadingOptions(false);
@@ -158,39 +196,71 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
     [],
   );
 
+  // ============================================================
+  // CATEGORY SELECTION
+  // ============================================================
+
   const handleCategorySelect = useCallback((categoryId: number) => {
-    setConfig((prev) => ({
-      ...prev,
-      categoryId,
-      // questionTypeIds: [],
-    }));
+    setConfig((prev) => {
+      if (prev.categoryId === categoryId) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        categoryId,
+        questionTypeIds: [],
+      };
+    });
   }, []);
+
+  // ============================================================
+  // LOAD LEARNING LEVELS
+  // ============================================================
 
   useEffect(() => {
     let cancelled = false;
+
     async function fetchLevels() {
       setLoadingLevels(true);
+
       try {
         const res = await fetch(LEARNING_LEVEL_URL);
-        if (!res.ok) throw new Error("Failed to fetch learning levels");
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch learning levels");
+        }
+
         const data = await res.json();
+
         if (!cancelled) {
           const sorted = getArrayData<LearningLevel>(data)
-            .filter((l) => l.isActive === undefined || l.isActive)
-            .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+            .filter((level) => level.isActive === undefined || level.isActive)
+            .sort(
+              (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
+            );
+
           setLevels(sorted);
         }
       } catch (err) {
         console.error("Error fetching learning levels:", err);
       } finally {
-        if (!cancelled) setLoadingLevels(false);
+        if (!cancelled) {
+          setLoadingLevels(false);
+        }
       }
     }
+
     void fetchLevels();
+
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // ============================================================
+  // LOAD WORKSHEET CATEGORIES
+  // ============================================================
 
   useEffect(() => {
     let cancelled = false;
@@ -254,113 +324,222 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
       cancelled = true;
     };
   }, [topic.topicId, config.levelId]);
+
+  // ============================================================
+  // INITIAL WORKSHEET OPTIONS
+  // ============================================================
+
   useEffect(() => {
     loadWorksheetOptions(topic.topicId, 1);
   }, [topic.topicId, loadWorksheetOptions]);
 
+  // ============================================================
+  // LEVEL SELECTION
+  // ============================================================
+
   const handleLevelSelect = useCallback(
     (levelId: number) => {
+      if (levelId === config.levelId) {
+        return;
+      }
+
       loadWorksheetOptions(topic.topicId, levelId);
     },
-    [topic.topicId, loadWorksheetOptions],
+    [topic.topicId, config.levelId, loadWorksheetOptions],
   );
 
-  const handleDifficultySelect = (difficultyId: number) =>
-    setConfig((prev) => ({ ...prev, difficultyId }));
+  // ============================================================
+  // DIFFICULTY / STYLE / QUESTION COUNT
+  // ============================================================
 
-  const handleVisualStyleSelect = (visualStyleId: number) =>
-    setConfig((prev) => ({ ...prev, visualStyleId }));
+  const handleDifficultySelect = (difficultyId: number) => {
+    setConfig((prev) => ({
+      ...prev,
+      difficultyId,
+    }));
+  };
 
-  const handleQuestionCountSelect = (questionCountOptionId: number) =>
-    setConfig((prev) => ({ ...prev, questionCountOptionId }));
-  const toggleQuestionType = useCallback((questionTypeId: number) => {
-    setConfig((prev) => {
-      const exists = prev.questionTypeIds.includes(questionTypeId);
+  const handleVisualStyleSelect = (visualStyleId: number) => {
+    setConfig((prev) => ({
+      ...prev,
+      visualStyleId,
+    }));
+  };
 
-      return {
-        ...prev,
-        questionTypeIds: exists
-          ? prev.questionTypeIds.filter((id) => id !== questionTypeId)
-          : [...prev.questionTypeIds, questionTypeId],
-      };
-    });
-  }, []);
+  const handleQuestionCountSelect = (questionCountOptionId: number) => {
+    setConfig((prev) => ({
+      ...prev,
+      questionCountOptionId,
+    }));
+  };
+
+  // ============================================================
+  // CATEGORY-AWARE QUESTION TYPE SELECTION
+  // ============================================================
+
+  const toggleQuestionType = useCallback(
+    (categoryId: number, questionTypeId: number) => {
+      setConfig((prev) => {
+        // Do not mix question types from different categories.
+        const currentIds =
+          prev.categoryId === categoryId ? prev.questionTypeIds : [];
+
+        const exists = currentIds.includes(questionTypeId);
+
+        return {
+          ...prev,
+          categoryId,
+          questionTypeIds: exists
+            ? currentIds.filter((id) => id !== questionTypeId)
+            : [...currentIds, questionTypeId],
+        };
+      });
+    },
+    [],
+  );
+
+  // ============================================================
+  // CATEGORY-AWARE SELECT ALL / DESELECT ALL
+  // ============================================================
+
   const setQuestionTypeIds = useCallback(
     (categoryId: number, ids: number[]) => {
       setConfig((prev) => ({
         ...prev,
         categoryId,
-        questionTypeIds: ids,
+        questionTypeIds: [...new Set(ids)],
       }));
     },
     [],
   );
+
+  // ============================================================
+  // GENERATE WORKSHEET
+  // ============================================================
+
   const handleGenerate = async () => {
     if (!config.levelId) {
       alert("Please select a level.");
       return;
     }
+
     if (!configurationId) {
       alert("No worksheet configuration found for this level.");
       return;
     }
+
     if (!config.difficultyId) {
       alert("Please select a difficulty.");
       return;
     }
+
     if (!config.questionCountOptionId) {
       alert("Please select number of questions.");
       return;
     }
-    if (config.questionTypeIds.length === 0) {
-      alert("Please select at least one question type.");
-      return;
-    }
+
     if (!config.categoryId) {
       alert("Please select a category.");
       return;
     }
-    setGenerating(true);
-    await new Promise((resolve) => setTimeout(resolve, 700));
 
-    const selectedCount = questionCount.find(
-      (item) => item.questionCountOptionId === config.questionCountOptionId,
+    if (config.questionTypeIds.length === 0) {
+      alert("Please select at least one question type.");
+      return;
+    }
+
+    // Verify every selected question type belongs to the selected category.
+    const selectedCategory = groupedCategories.find(
+      (category) => category.worksheetCategoryId === config.categoryId,
     );
 
-    const params = new URLSearchParams({
-      topicId: String(config.topicId),
-      levelId: String(config.levelId),
-      worksheetCategoryId: String(config.categoryId),
-      configurationId: String(configurationId),
-      difficultyId: String(config.difficultyId),
-      questionCountOptionId: String(config.questionCountOptionId),
-      questionCount: String(selectedCount?.questionCount ?? 0),
-      visualStyleId: String(config.visualStyleId ?? ""),
-      questionTypeIds: config.questionTypeIds.join(","),
-    });
-    console.log({
-      topicId: config.topicId,
-      levelId: config.levelId,
-      worksheetCategoryId: config.categoryId,
-      configurationId,
-      difficultyId: config.difficultyId,
-      questionCount: selectedCount?.questionCount,
-      visualStyleId: config.visualStyleId,
-      questionTypeIds: config.questionTypeIds,
-    });
-    router.push(`/worksheet?${params.toString()}`);
+    if (!selectedCategory) {
+      alert("The selected category could not be found. Please select it again.");
+      return;
+    }
+
+    const validQuestionTypeIds = new Set(
+      (selectedCategory.questionTypes ?? []).map(
+        (questionType) => questionType.questionTypeId,
+      ),
+    );
+
+    const invalidQuestionTypeIds = config.questionTypeIds.filter(
+      (id) => !validQuestionTypeIds.has(id),
+    );
+
+    if (invalidQuestionTypeIds.length > 0) {
+      alert(
+        "Some selected question types do not belong to this category. Please select your question types again.",
+      );
+      return;
+    }
+
+    const selectedCount = questionCount.find(
+      (item) =>
+        item.questionCountOptionId === config.questionCountOptionId,
+    );
+
+    if (!selectedCount || selectedCount.questionCount <= 0) {
+      alert("The selected question count is invalid.");
+      return;
+    }
+
+    setGenerating(true);
+
+    try {
+      const params = new URLSearchParams({
+        topicId: String(config.topicId),
+        levelId: String(config.levelId),
+        worksheetCategoryId: String(config.categoryId),
+        configurationId: String(configurationId),
+        difficultyId: String(config.difficultyId),
+        questionCountOptionId: String(config.questionCountOptionId),
+        questionCount: String(selectedCount.questionCount),
+        visualStyleId: String(config.visualStyleId ?? ""),
+        questionTypeIds: config.questionTypeIds.join(","),
+      });
+
+      console.log("Generating worksheet with:", {
+        topicId: config.topicId,
+        levelId: config.levelId,
+        worksheetCategoryId: config.categoryId,
+        configurationId,
+        difficultyId: config.difficultyId,
+        questionCount: selectedCount.questionCount,
+        visualStyleId: config.visualStyleId,
+        questionTypeIds: config.questionTypeIds,
+      });
+
+      router.push(`/worksheet?${params.toString()}`);
+    } catch (err) {
+      console.error("Error navigating to worksheet:", err);
+
+      setGenerating(false);
+
+      alert("Unable to open the worksheet. Please try again.");
+    }
   };
+
+  // ============================================================
+  // SELECTED VALUES
+  // ============================================================
 
   const selectedDifficulty = difficulty.find(
     (d) => d.difficultyId === config.difficultyId,
   );
+
   const selectedCount = questionCount.find(
     (c) => c.questionCountOptionId === config.questionCountOptionId,
   );
+
   const selectedStyle = visualStyle.find(
     (v) => v.visualStyleId === config.visualStyleId,
   );
-  const selectedLevel = levels.find((l) => l.levelId === config.levelId);
+
+  const selectedLevel = levels.find(
+    (l) => l.levelId === config.levelId,
+  );
 
   const stepsDone = [
     config.levelId > 0,
@@ -369,18 +548,19 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
     config.questionCountOptionId !== null,
     config.visualStyleId !== null,
   ];
+
   const currentStep = stepsDone.findIndex((done) => !done);
-  const activeMobileStep = currentStep === -1 ? STEPS.length : currentStep + 1;
+
+  const activeMobileStep =
+    currentStep === -1 ? STEPS.length : currentStep + 1;
 
   return (
     <main className="wg">
-      {/* ════════════════════════════════════════════════════
-          HERO
-      ════════════════════════════════════════════════════ */}
+      {/* HERO */}
       <section className="wg__hero">
         <div className="wg__hero-bg" />
+
         <div className="wg__hero-inner">
-          {/* Back button */}
           <motion.div
             initial={{ opacity: 0, x: -14 }}
             animate={{ opacity: 1, x: 0 }}
@@ -393,7 +573,6 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
           </motion.div>
 
           <div className="wg__hero-layout">
-            {/* Text column */}
             <div className="wg__hero-text">
               <motion.span
                 className="wg__eyebrow"
@@ -429,14 +608,16 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                 transition={fadeUpTransition(0.24)}
               >
                 {selectedLevel && (
-                  <span className="wg__pill">🎓 {selectedLevel.levelName}</span>
+                  <span className="wg__pill">
+                    🎓 {selectedLevel.levelName}
+                  </span>
                 )}
+
                 <span className="wg__pill">📄 {topic.topicName}</span>
                 <span className="wg__pill">🖨️ Printable</span>
               </motion.div>
             </div>
 
-            {/* Decorative number cloud */}
             <div className="wg__deco" aria-hidden="true">
               {heroNumbers.map((n, i) => (
                 <motion.span
@@ -484,9 +665,7 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════
-          BUILDER CARD
-      ════════════════════════════════════════════════════ */}
+      {/* BUILDER CARD */}
       <section className="wg__builder">
         <div className="wg__builder-inner">
           <motion.div
@@ -495,22 +674,25 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
           >
-            {/* ── Card header ──────────────────────────── */}
             <div className="wg__card-header">
               <h2 className="wg__card-title">
-                <Sparkles size={22} style={{ color: "var(--wg-primary)" }} />
+                <Sparkles
+                  size={22}
+                  style={{ color: "var(--wg-primary)" }}
+                />
                 Build Your Worksheet
               </h2>
+
               <p className="wg__card-sub">
                 Choose your level, pick practice activities, and create a
                 worksheet that&apos;s perfect for your learner.
               </p>
 
-              {/* Desktop 5-step progress */}
               <div className="wg__progress" role="list">
                 {STEPS.map((step, i) => {
                   const done = stepsDone[i];
                   const active = !done && (i === 0 || stepsDone[i - 1]);
+
                   return (
                     <div
                       key={step.label}
@@ -518,17 +700,28 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                     >
                       <motion.div
                         role="listitem"
-                        className={`wg__progress-step${done ? " wg__progress-step--done" : active ? " wg__progress-step--active" : ""}`}
+                        className={`wg__progress-step${
+                          done
+                            ? " wg__progress-step--done"
+                            : active
+                              ? " wg__progress-step--active"
+                              : ""
+                        }`}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.25 }}
                       >
                         <span className="wg__progress-num">
                           {done ? "✓" : String(i + 1).padStart(2, "0")}
                         </span>
+
                         {step.label}
                       </motion.div>
+
                       {i < STEPS.length - 1 && (
-                        <span className="wg__progress-arrow" aria-hidden="true">
+                        <span
+                          className="wg__progress-arrow"
+                          aria-hidden="true"
+                        >
                           ›
                         </span>
                       )}
@@ -537,7 +730,6 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                 })}
               </div>
 
-              {/* Mobile progress */}
               <div className="wg__progress-mobile" aria-live="polite">
                 Step{" "}
                 <strong>
@@ -548,9 +740,7 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
               </div>
             </div>
 
-            {/* ── Card body ────────────────────────────── */}
             <div className="wg__card-body">
-              {/* Top-level error banner */}
               {error && (
                 <motion.div
                   className="wg__error"
@@ -563,7 +753,7 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                 </motion.div>
               )}
 
-              {/* ── Step 1+2: Level selector + Categories ── */}
+              {/* LEVEL + CATEGORY + QUESTION TYPES */}
               <LevelCategorySection
                 levels={levels}
                 selectedLevelId={config.levelId}
@@ -579,7 +769,7 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                 onSetQuestionTypeIds={setQuestionTypeIds}
               />
 
-              {/* ── Step 3: Difficulty ──────────────────── */}
+              {/* DIFFICULTY */}
               <DifficultySection
                 difficulty={difficulty}
                 selectedId={config.difficultyId}
@@ -588,14 +778,14 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                 onSelect={handleDifficultySelect}
               />
 
-              {/* ── Step 4: Question Count ──────────────── */}
+              {/* QUESTION COUNT */}
               <QuestionCountSection
                 questionCount={questionCount}
                 selectedId={config.questionCountOptionId}
                 onSelect={handleQuestionCountSelect}
               />
 
-              {/* ── Step 5: Visual Style ────────────────── */}
+              {/* VISUAL STYLE */}
               <VisualStyleSection
                 visualStyles={visualStyle}
                 selectedId={config.visualStyleId}
@@ -603,7 +793,7 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                 onSelect={handleVisualStyleSelect}
               />
 
-              {/* ── Summary + CTA ───────────────────────── */}
+              {/* SUMMARY + CTA */}
               <div
                 className="wg__section"
                 style={{
@@ -621,10 +811,11 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                     Your Worksheet
                   </div>
 
-                  <div className="wg__summary-topic">{topic.topicName}</div>
+                  <div className="wg__summary-topic">
+                    {topic.topicName}
+                  </div>
 
                   <div className="wg__summary-chips">
-                    {/* Level */}
                     {selectedLevel ? (
                       <span className="wg__summary-chip">
                         🎓 {selectedLevel.levelName}
@@ -635,7 +826,6 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                       </span>
                     )}
 
-                    {/* Difficulty */}
                     {selectedDifficulty ? (
                       <span className="wg__summary-chip">
                         🎯 {selectedDifficulty.name}
@@ -646,7 +836,6 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                       </span>
                     )}
 
-                    {/* Question count */}
                     {selectedCount ? (
                       <span className="wg__summary-chip">
                         📝 {selectedCount.questionCount} Questions
@@ -657,7 +846,6 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                       </span>
                     )}
 
-                    {/* Visual style */}
                     {selectedStyle ? (
                       <span className="wg__summary-chip">
                         🎨 {selectedStyle.name}
@@ -668,7 +856,6 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                       </span>
                     )}
 
-                    {/* Question types */}
                     {config.questionTypeIds.length > 0 ? (
                       <span className="wg__summary-chip">
                         🧩 {config.questionTypeIds.length} Type
@@ -681,7 +868,6 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                     )}
                   </div>
 
-                  {/* Practice areas derived from selected question types */}
                   {groupedCategories.length > 0 &&
                     config.questionTypeIds.length > 0 && (
                       <SummaryCategoryList
@@ -694,7 +880,9 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                     className="wg__cta"
                     style={{ marginTop: 20 }}
                     onClick={handleGenerate}
-                    disabled={generating || loadingOptions || !configurationId}
+                    disabled={
+                      generating || loadingOptions || !configurationId
+                    }
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
@@ -727,6 +915,8 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
           </motion.div>
         </div>
       </section>
+
+      {/* EXPLORE MORE */}
       <section className="wg__explore">
         <div className="wg__explore-inner">
           <motion.div
@@ -736,7 +926,9 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
             transition={{ duration: 0.45 }}
           >
             <p className="wg__explore-eyebrow">Keep Learning</p>
-            <h2 className="wg__explore-title">Explore More Worksheets</h2>
+            <h2 className="wg__explore-title">
+              Explore More Worksheets
+            </h2>
           </motion.div>
 
           <div className="wg__explore-grid">
@@ -753,9 +945,18 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                 transition={{ duration: 0.4, delay: i * 0.08 }}
                 whileHover={{ y: -3, scale: 1.01 }}
               >
-                <span className="wg__explore-card-icon">{card.icon}</span>
-                <div className="wg__explore-card-title">{card.title}</div>
-                <div className="wg__explore-card-desc">{card.desc}</div>
+                <span className="wg__explore-card-icon">
+                  {card.icon}
+                </span>
+
+                <div className="wg__explore-card-title">
+                  {card.title}
+                </div>
+
+                <div className="wg__explore-card-desc">
+                  {card.desc}
+                </div>
+
                 <div className="wg__explore-card-arrow">→</div>
               </motion.div>
             ))}
@@ -763,6 +964,7 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
         </div>
       </section>
 
+      {/* GENERATING OVERLAY */}
       <AnimatePresence>
         {generating && (
           <motion.div
@@ -777,13 +979,20 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
               initial={{ scale: 0.88, y: 32 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.88, y: 32 }}
-              transition={{ type: "spring", stiffness: 300, damping: 24 }}
+              transition={{
+                type: "spring",
+                stiffness: 300,
+                damping: 24,
+              }}
             >
               <div className="wg__overlay-floats" aria-hidden="true">
                 {["⭐", "✏️", "🔢", "🧩", "🌟"].map((icon, i) => (
                   <motion.span
                     key={i}
-                    animate={{ y: [0, -14, 0], opacity: [0.6, 1, 0.6] }}
+                    animate={{
+                      y: [0, -14, 0],
+                      opacity: [0.6, 1, 0.6],
+                    }}
                     transition={{
                       duration: 1.6,
                       delay: i * 0.18,
@@ -800,7 +1009,10 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                 <span className="wg__overlay-spark">✨</span>
               </div>
 
-              <h2 className="wg__overlay-title">Creating your worksheet</h2>
+              <h2 className="wg__overlay-title">
+                Creating your worksheet
+              </h2>
+
               <p className="wg__overlay-sub">
                 We&apos;re putting together something fun for you…
               </p>
@@ -810,7 +1022,9 @@ export default function WorksheetGenerator({ topic }: WorksheetGeneratorProps) {
                   <motion.span
                     key={i}
                     className="wg__overlay-dot"
-                    animate={{ opacity: [0.3, 1, 0.3] }}
+                    animate={{
+                      opacity: [0.3, 1, 0.3],
+                    }}
                     transition={{
                       duration: 0.9,
                       delay: i * 0.22,

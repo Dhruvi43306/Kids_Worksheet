@@ -64,16 +64,17 @@ interface OddEvenMultiplePatternQuestion {
 }
 
 interface OddEvenMultiplePatternProps {
-  question?: OddEvenMultiplePatternQuestion | null;
+  question: OddEvenMultiplePatternQuestion;
 
-  correctAnswer?: unknown;
+  data?: unknown;
 
-  value?: string | null;
+  showAnswers: boolean;
 
-  onAnswerChange?: (answer: string) => void;
+  userAnswer: any;
 
-  // Existing navbar Show/Hide Evaluation state.
-  showAnswers?: boolean;
+  onAnswerChange: (value: any) => void;
+
+  correctAnswers: string[];
 }
 
 interface AnswerOption {
@@ -228,7 +229,7 @@ function getAnswerOptions(
 ): AnswerOption[] {
   // Shape question uses shapeOptions instead of options.
   if (
-    questionType === "ODD_EVEN_3D_SHAPE_EDGE_PARITY"
+    questionType === "ODD_EVEN_THREED_SHAPE_EDGE_PARITY"
   ) {
     if (!Array.isArray(data.shapeOptions)) {
       return [];
@@ -393,7 +394,7 @@ function calculateCorrectAnswer(
     // Find the shape with an odd edge count.
     // -----------------------------------------------------
 
-    case "ODD_EVEN_3D_SHAPE_EDGE_PARITY": {
+    case "ODD_EVEN_THREED_SHAPE_EDGE_PARITY": {
       const correctShape = options.find((option) => {
         const edgeCount =
           SHAPE_EDGE_COUNTS[
@@ -668,18 +669,19 @@ function ShapeIllustration({
 
 export default function OddEvenMultiplePattern({
   question,
-  correctAnswer,
-  value,
+  data: rendererData,
+  showAnswers,
+  userAnswer,
   onAnswerChange,
-  showAnswers = false,
+  correctAnswers,
 }: OddEvenMultiplePatternProps) {
   const data = useMemo(
-    () =>
-      parseQuestionData(
-        question?.questionDataJson
-      ),
-    [question?.questionDataJson]
-  );
+  () =>
+    parseQuestionData(
+      rendererData ?? question?.questionDataJson
+    ),
+  [rendererData, question?.questionDataJson]
+);
 
   const questionType = String(
     data.questionType ??
@@ -692,34 +694,32 @@ export default function OddEvenMultiplePattern({
   const [internalAnswer, setInternalAnswer] =
     useState("");
 
-  const selectedAnswer =
-    value !== undefined && value !== null
-      ? value
-      : internalAnswer;
-
+ const selectedAnswer =
+  userAnswer !== undefined && userAnswer !== null
+    ? normalizeAnswer(userAnswer)
+    : internalAnswer;
   const options = useMemo(
     () => getAnswerOptions(data, questionType),
     [data, questionType]
   );
 
-  const expectedAnswer = useMemo(
-    () =>
-      resolveCorrectAnswer(
-        question,
-        correctAnswer,
-        data,
-        questionType,
-        options
-      ),
-    [
+ const expectedAnswer = useMemo(
+  () =>
+    resolveCorrectAnswer(
       question,
-      correctAnswer,
+      correctAnswers,
       data,
       questionType,
-      options,
-    ]
-  );
-
+      options
+    ),
+  [
+    question,
+    correctAnswers,
+    data,
+    questionType,
+    options,
+  ]
+);
   // Reset internally stored answer when a new question loads.
   const questionKey = [
     question?.questionNumber ?? "",
@@ -736,15 +736,12 @@ export default function OddEvenMultiplePattern({
 
   // Select answer.
   function handleAnswerSelect(answer: string) {
-    if (
-      value === undefined ||
-      value === null
-    ) {
-      setInternalAnswer(answer);
-    }
-
-    onAnswerChange?.(answer);
+  if (userAnswer === undefined || userAnswer === null) {
+    setInternalAnswer(answer);
   }
+
+  onAnswerChange(answer);
+}
 
   // =========================================================
   // 1. TRIANGULAR DOT PATTERN
@@ -1152,7 +1149,7 @@ export default function OddEvenMultiplePattern({
       case "ODD_EVEN_REPEATED_PATTERN_PARITY":
         return renderRepeatedPattern();
 
-      case "ODD_EVEN_3D_SHAPE_EDGE_PARITY":
+      case "ODD_EVEN_THREED_SHAPE_EDGE_PARITY":
         return renderShapeOptions();
 
       default:
@@ -1187,7 +1184,7 @@ export default function OddEvenMultiplePattern({
       {/* ANSWER OPTIONS */}
 
       {options.length > 0 &&
-        questionType !== "ODD_EVEN_3D_SHAPE_EDGE_PARITY" && (
+        questionType !== "ODD_EVEN_THREED_SHAPE_EDGE_PARITY" && (
           <div
             className="oemp-answer-options"
             role="group"
@@ -1228,7 +1225,7 @@ export default function OddEvenMultiplePattern({
 
       {/* SHAPE ANSWER OPTIONS */}
 
-      {questionType === "ODD_EVEN_3D_SHAPE_EDGE_PARITY" &&
+      {questionType === "ODD_EVEN_THREED_SHAPE_EDGE_PARITY" &&
         options.length > 0 && (
           <div
             className="oemp-answer-options oemp-answer-options--shapes"
