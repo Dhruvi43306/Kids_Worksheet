@@ -701,13 +701,7 @@ namespace kids_app.Services
         }
 
 
-        private GeneratedQuestion GenerateSightWordsQuestion(
-            int questionNumber,
-            int questionTypeId,
-            string questionTypeCode,
-            int levelId,
-            int difficultyId,
-            HashSet<string> usedGameCombinations)
+        private GeneratedQuestion GenerateSightWordsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
             {

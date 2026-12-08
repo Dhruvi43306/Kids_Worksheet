@@ -3,6 +3,7 @@ using kids_app.Dto.GenratedWorkSheet;
 using kids_app.Models;
 using kids_app.Services.Configurations;
 using kids_app.Services.Configurations.Addition;
+using kids_app.Services.Shared;
 using Microsoft.Extensions.Options;
 using Org.BouncyCastle.Asn1.Cmp;
 using System.Configuration;
@@ -38,6 +39,7 @@ namespace kids_app.Services
             visualIcons ??= new List<string>();
 
             string code = questionType.Code?.Trim().ToUpperInvariant() ?? string.Empty;
+
 
             if (!string.IsNullOrWhiteSpace(code))
             {
@@ -332,6 +334,13 @@ namespace kids_app.Services
                     "WRITE_GREETING_CARD" or "WRITE_SIMPLE_INVITATION" or "WRITE_SHORT_MESSAGE" or "WRITE_FEW_LINE_ABOUT_DAILY_ROUTINE"
                     => GenerateFunctionalWritingQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code, levelId, difficultyId, usedGameCombinations),
 
+                    "ODD_EVEN_SHAPE_CORNER_PARITY" =>
+                        GenerateShapeCornerParity(
+                            questionNumber,
+                            questionType.QuestionTypeId,
+                            levelId,
+                            difficultyId,
+                            usedGameCombinations),
                     _ => throw new ArgumentException(
                    $"Question type '{questionType.TypeName}' " +
                    $"with code '{questionType.Code}' " +
@@ -341,5 +350,6 @@ namespace kids_app.Services
             throw new ArgumentException($"Question type '{questionType.TypeName}' has an empty or null code.");
 
         }
+
     }
 }

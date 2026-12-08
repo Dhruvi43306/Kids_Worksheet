@@ -356,10 +356,25 @@ namespace kids_app.Services.Configurations.OddEven
                 }
             }
             };
-      
-            // ODD_EVEN_RECTANGLE_PERIMETER_REASONING
-            // Range represents whole-number side lengths in centimeters.
-            public static readonly Dictionary<int, DifficultyRange[]>
+        // ODD_EVEN_SHAPE_CORNER_PARITY
+        // Range represents the number of shapes in the activity.
+        public static readonly Dictionary<int, DifficultyRange[]>
+            ShapeCornerParityByLevel = new()
+        {
+    {
+        3,
+        new[]
+        {
+            new DifficultyRange(2, 3), // Easy
+            new DifficultyRange(3, 4), // Medium
+            new DifficultyRange(4, 5)  // Hard
+        }
+    }
+        };
+
+        // ODD_EVEN_RECTANGLE_PERIMETER_REASONING
+        // Range represents whole-number side lengths in centimeters.
+        public static readonly Dictionary<int, DifficultyRange[]>
                 RectanglePerimeterByLevel = new()
             {
             {
@@ -398,9 +413,9 @@ namespace kids_app.Services.Configurations.OddEven
                 4,
                 new[]
                 {
-                    new DifficultyRange(3, 4),   // Easy
-                    new DifficultyRange(5, 6),   // Medium
-                    new DifficultyRange(7, 10)   // Hard
+                    new DifficultyRange(3, 8),   // Easy
+                    new DifficultyRange(5, 15),   // Medium
+                    new DifficultyRange(7, 25)   // Hard
                 }
             }
             };
@@ -470,6 +485,7 @@ namespace kids_app.Services.Configurations.OddEven
                 }
             }
             };
+
         }
     }
 }

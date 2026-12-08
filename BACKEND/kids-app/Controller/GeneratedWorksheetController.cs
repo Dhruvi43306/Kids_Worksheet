@@ -275,32 +275,80 @@ namespace kids_app.Controllers
                     });
                 }
 
+
+                // 3. Load all selected question types
                 // 3. Load all selected question types
 
-                var questionTypes = await _context.QuestionTypes
+                var questionTypesFromDatabase = await _context.QuestionTypes
                     .AsNoTracking()
-                    .Where(x =>
-                        selectedQuestionTypeIds.Contains(x.QuestionTypeId) &&
-                        x.WorksheetCategoryId == request.WorksheetCategoryId)
+                    .Where(x => selectedQuestionTypeIds.Contains(x.QuestionTypeId))
                     .ToListAsync();
 
-                var foundIds = questionTypes
+                // Log the actual database records for debugging.
+                var diagnosticRows = questionTypesFromDatabase.Select(x => new
+                {
+                    x.QuestionTypeId,
+                    x.Code,
+                    x.TypeName,
+                    x.WorksheetCategoryId,
+                    x.IsActive,
+                    x.GenerationMode,
+                    x.RendererKey
+                }).ToList();
+
+                _logger.LogInformation(
+                    "QuestionType validation: CategoryId={CategoryId}, SelectedIds={SelectedIds}, DatabaseRows={DatabaseRows}",
+                    request.WorksheetCategoryId,
+                    string.Join(",", selectedQuestionTypeIds),
+                    System.Text.Json.JsonSerializer.Serialize(diagnosticRows)
+                );
+
+                // Check whether the selected IDs exist in the database.
+                var foundIds = questionTypesFromDatabase
                     .Select(x => x.QuestionTypeId)
                     .ToHashSet();
 
-                var missingIds = selectedQuestionTypeIds
+                var nonexistentIds = selectedQuestionTypeIds
                     .Where(id => !foundIds.Contains(id))
                     .ToList();
 
-                if (missingIds.Count > 0)
+                if (nonexistentIds.Count > 0)
                 {
                     return BadRequest(new
                     {
-                        message = "Some selected question types do not exist or do not belong to this category.",
-                        missingQuestionTypeIds = missingIds
+                        message = "One or more selected question types do not exist.",
+                        nonexistentQuestionTypeIds = nonexistentIds
                     });
                 }
 
+                // Check whether all selected question types belong to the selected category.
+                var questionTypes = questionTypesFromDatabase
+                    .Where(x => x.WorksheetCategoryId == request.WorksheetCategoryId)
+                    .ToList();
+
+                var mismatchedTypes = questionTypesFromDatabase
+                    .Where(x => x.WorksheetCategoryId != request.WorksheetCategoryId)
+                    .Select(x => new
+                    {
+                        x.QuestionTypeId,
+                        x.TypeName,
+                        x.Code,
+                        actualCategoryId = x.WorksheetCategoryId,
+                        requestedCategoryId = request.WorksheetCategoryId
+                    })
+                    .ToList();
+
+                if (mismatchedTypes.Count > 0)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Some selected question types belong to a different category.",
+                        requestedCategoryId = request.WorksheetCategoryId,
+                        mismatchedQuestionTypes = mismatchedTypes
+                    });
+                }
+
+                // Check inactive question types.
                 var inactiveTypes = questionTypes
                     .Where(x => !x.IsActive)
                     .Select(x => new
@@ -728,7 +776,6 @@ namespace kids_app.Controllers
                                 questionTypeCode = qt?.Code,
                                 questionTypeName = qt?.TypeName,
                                 rendererKey = qt?.RendererKey,
-                                cssClass = ResolveCssClass(qt),
                                 questionText = x.QuestionText,
                                 questionDataJson = x.QuestionDataJson,
                                 correctAnswer = x.CorrectAnswer,

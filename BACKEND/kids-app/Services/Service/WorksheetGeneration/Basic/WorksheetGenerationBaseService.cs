@@ -743,5 +743,54 @@ namespace kids_app.Services
 
             return visualItem?.Icon ?? "📝";
         }
+
+
+        protected static List<List<ShapeDefinition>> GenerateShapeCombinations(List<ShapeDefinition> shapes,int count)
+        {
+            var results = new List<List<ShapeDefinition>>();
+
+            void Generate(int start, List<ShapeDefinition> current)
+            {
+                if (current.Count == count)
+                {
+                    results.Add(new List<ShapeDefinition>(current));
+                    return;
+                }
+
+                for (int i = start; i < shapes.Count; i++)
+                {
+                    current.Add(shapes[i]);
+
+                    // Use i instead of i + 1.
+                    // This allows the same shape to appear multiple times.
+                    Generate(i, current);
+
+                    current.RemoveAt(current.Count - 1);
+                }
+            }
+
+            Generate(0, new List<ShapeDefinition>());
+
+            return results;
+        }
+
+        protected sealed class ShapeDefinition
+        {
+            public string Name { get; set; } = string.Empty;
+
+            public string ShapeType { get; set; } = string.Empty;
+
+            public int Corners { get; set; }
+        }
+
+        protected sealed class ShapeCornerCandidate
+        {
+            public List<ShapeDefinition> Shapes { get; set; } = new();
+
+            public int TotalCorners { get; set; }
+
+            public string UniqueKey { get; set; } = string.Empty;
+        }
+
     }
 }

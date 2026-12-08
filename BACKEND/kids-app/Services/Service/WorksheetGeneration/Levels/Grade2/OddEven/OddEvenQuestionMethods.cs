@@ -3,6 +3,7 @@ using kids_app.Dto.GenratedWorkSheet;
 using kids_app.Models;
 using kids_app.Services.Configurations;
 using kids_app.Services.Configurations.Addition;
+using kids_app.Services.Configurations.OddEven;
 using Microsoft.Extensions.Options;
 using Org.BouncyCastle.Asn1.Cmp;
 using System.Configuration;
@@ -423,6 +424,103 @@ namespace kids_app.Services
             };
 
             return CreateQuestion(questionNumber, questionTypeId, questionText, data, answer);
+        }
+
+        private GeneratedQuestion GenerateShapeCornerParity(int questionNumber,int questionTypeId,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
+        {
+            if (levelId != 3)
+            {
+                throw new InvalidOperationException(
+                    "Shape Corner Parity is currently supported for Grade 2 only.");
+            }
+
+            var range = GetDifficultyRange(
+                OddEvenDifficultyConfig.ShapeCornerParityByLevel,
+                levelId,
+                difficultyId);
+
+            var shapes = new List<ShapeDefinition>
+    {
+        new() { Name = "Triangle", ShapeType = "triangle", Corners = 3 },
+        new() { Name = "Square", ShapeType = "square", Corners = 4 },
+        new() { Name = "Rectangle", ShapeType = "rectangle", Corners = 4 },
+        new() { Name = "Pentagon", ShapeType = "pentagon", Corners = 5 },
+        new() { Name = "Hexagon", ShapeType = "hexagon", Corners = 6 }
+    };
+
+            var candidates = new List<ShapeCornerCandidate>();
+
+            for (int count = range.Min; count <= range.Max; count++)
+            {
+                var combinations = GenerateShapeCombinations(shapes, count);
+
+                foreach (var combination in combinations)
+                {
+                    int totalCorners = combination.Sum(x => x.Corners);
+
+                    string uniqueKey =
+                        $"ODD_EVEN_SHAPE_CORNER_PARITY:L{levelId}:D{difficultyId}:" +
+                        string.Join("-", combination.Select(x => x.ShapeType));
+
+                    candidates.Add(new ShapeCornerCandidate
+                    {
+                        Shapes = combination,
+                        TotalCorners = totalCorners,
+                        UniqueKey = uniqueKey
+                    });
+                }
+            }
+
+            var available = candidates
+                .Where(x => !usedGameCombinations.Contains(x.UniqueKey))
+                .ToList();
+
+            if (available.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    "No unused Shape Corner Parity combinations remain for this difficulty.");
+            }
+
+            var selected = available[_random.Next(available.Count)];
+
+            usedGameCombinations.Add(selected.UniqueKey);
+
+            string answer =
+                selected.TotalCorners % 2 == 0 ? "Even" : "Odd";
+
+            // Send shape information to the frontend.
+            // The frontend will draw the shapes using CSS.
+            var shapeData = selected.Shapes.Select(shape => new
+            {
+                name = shape.Name,
+                shapeType = shape.ShapeType
+            }).ToArray();
+
+            string questionText =
+                "Count all the corners of the shapes. Is the total number of corners odd or even?";
+
+            var data = new
+            {
+                renderKey = "OddEvenLittleObjectWithParity",
+                questionType = "ODD_EVEN_SHAPE_CORNER_PARITY",
+                title = "Shape Corner Parity",
+                shapes = shapeData,
+                shapeCount = shapeData.Length,
+                options = new[]
+                {
+            "Odd",
+            "Even"
+        },
+                answerMode = "choice",
+                answerType = "parity"
+            };
+
+            return CreateQuestion(
+                questionNumber,
+                questionTypeId,
+                questionText,
+                data,
+                answer);
         }
     }
 }

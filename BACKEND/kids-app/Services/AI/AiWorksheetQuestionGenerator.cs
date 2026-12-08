@@ -65,12 +65,20 @@ namespace kids_app.Services.AI
                     "AI:Model is not configured.");
 
             // Safety: Never allow a paid model.
-            if (!model.EndsWith(
-                ":free",
-                StringComparison.OrdinalIgnoreCase))
+            // Safety: Allow only explicitly free model routes.
+            bool isFreeModel =
+                model.Equals(
+                    "openrouter/free",
+                    StringComparison.OrdinalIgnoreCase)
+                ||
+                model.EndsWith(
+                    ":free",
+                    StringComparison.OrdinalIgnoreCase);
+
+            if (!isFreeModel)
             {
                 throw new InvalidOperationException(
-                    "Only OpenRouter free models ending in ':free' are allowed.");
+                    "Only OpenRouter free models are allowed.");
             }
 
             int maxRetries = Math.Clamp(

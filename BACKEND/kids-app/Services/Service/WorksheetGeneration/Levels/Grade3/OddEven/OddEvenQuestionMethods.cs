@@ -298,41 +298,50 @@ namespace kids_app.Services
             string keyPrefix =
                 $"{code}:L{levelId}:D{actualDifficulty}";
 
+
             if (code == "ODD_EVEN_TRIANGULAR_DOT_PARITY")
             {
-                var candidates = Enumerable.Range(
-                    range.Min,
-                    range.Max - range.Min + 1)
-                    .Select(rows => new
+                var candidates = (
+                    from rows in Enumerable.Range(
+                        range.Min,
+                        range.Max - range.Min + 1)
+                    from patternCount in Enumerable.Range(1, 9)
+                    select new
                     {
-                        Rows = rows
-                    })
-                    .ToList();
+                        Rows = rows,
+                        PatternCount = patternCount
+                    }
+                ).ToList();
 
                 var selected = GetUnusedCandidate(
                     candidates,
                     keyPrefix,
-                    x => x.Rows.ToString(),
+                    x => $"{x.Rows}:{x.PatternCount}",
                     usedGameCombinations);
 
-                int totalDots =
+                int dotsPerPattern =
                     selected.Rows * (selected.Rows + 1) / 2;
+
+                int totalDots =
+                    dotsPerPattern * selected.PatternCount;
 
                 string answer =
                     totalDots % 2 == 0 ? "Even" : "Odd";
 
                 string questionText =
-                    $"A triangular pattern contains {selected.Rows} rows " +
-                    "of dots. Is the total number of dots odd or even?";
+                    $"There are {selected.PatternCount} identical triangular dot patterns. " +
+                    $"Each pattern has {selected.Rows} rows. " +
+                    "Is the total number of dots odd or even?";
 
                 var data = new
                 {
                     renderKey = "OddEvenMultiplePattern",
                     questionType = code,
-                    title = "Triangular Dot Pattern",
-                    questionText,
+                    title = "Triangular Dot Pattern Parity",
 
                     rowCount = selected.Rows,
+                    patternCount = selected.PatternCount,
+                    dotsPerPattern = dotsPerPattern,
                     patternType = "triangle",
                     dotIcon = "🔵",
 
