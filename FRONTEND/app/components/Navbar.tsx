@@ -51,14 +51,14 @@ const NAVBAR_GROUPS = [
         icon: PenTool,
         number: "02",
       },
-      {
-        label: "General Knowledge",
-        href: "/generalknowledge",
-        desc: "Trivia, geography and the world around us",
-        // detail: "Discover interesting facts about our world.",
-        icon: Globe,
-        number: "03",
-      },
+      // {
+      //   label: "General Knowledge",
+      //   href: "/generalknowledge",
+      //   desc: "Trivia, geography and the world around us",
+      //   // detail: "Discover interesting facts about our world.",
+      //   icon: Globe,
+      //   number: "03",
+      // },
     ],
   },
   {
@@ -76,8 +76,8 @@ const NAVBAR_GROUPS = [
         number: "01",
       },
       {
-        label: "Learning Games",
-        href: "/learning-games",
+        label: "Feedback",
+        href: "/Feedback",
         desc: "Interactive games for learning and practice",
         detail: "Practice new skills through play.",
         icon: Gamepad2,

@@ -13,18 +13,18 @@ const subjectLinks = [
   { label: "Arts & Creativity", href: "/arts" },
 ];
 
-const infoLinks = [
-  { label: "For Teachers", href: "/teachers" },
-  { label: "For Parents",  href: "/parents" },
-  { label: "About",        href: "/about" },
-  { label: "Contact",      href: "/contact" },
-  { label: "Help",         href: "/help" },
-];
+// const infoLinks = [
+//   { label: "For Teachers", href: "/teachers" },
+//   { label: "For Parents",  href: "/parents" },
+//   { label: "About",        href: "/about" },
+//   { label: "Contact",      href: "/contact" },
+//   { label: "Help",         href: "/help" },
+// ];
 
-const legalLinks = [
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms of Use",   href: "/terms" },
-];
+// const legalLinks = [
+//   { label: "Privacy Policy", href: "/privacy" },
+//   { label: "Terms of Use",   href: "/terms" },
+// ];
 
 export default function Footer() {
   return (
@@ -67,7 +67,7 @@ export default function Footer() {
         </div>
 
         {/* Info */}
-        <div className="footer__col">
+        {/* <div className="footer__col">
           <h3 className="footer__col-title">Information</h3>
           <ul className="footer__col-list">
             {infoLinks.map((l) => (
@@ -76,7 +76,7 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </div> */}
 
         {/* Grade levels */}
         <div className="footer__col">
@@ -96,13 +96,13 @@ export default function Footer() {
       <div className="footer__bottom">
         <div className="footer__bottom-inner container">
           <p className="footer__copyright">© 2026 LearnSpark. Crafted with ❤️ for young learners worldwide.</p>
-          <div className="footer__legal">
+          {/* <div className="footer__legal">
             {legalLinks.map((l) => (
               <Link key={l.href} href={l.href} className="footer__legal-link">
                 {l.label}
               </Link>
             ))}
-          </div>
+          </div> */}
         </div>
       </div>
     </footer>

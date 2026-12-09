@@ -107,9 +107,9 @@ export default function QuestionCountSection({
             animate="open"
             exit="closed"
           >
-            <p className="wg__section-hint">
+            {/* <p className="wg__section-hint">
               How much practice do you need?
-            </p>
+            </p> */}
 
             <div className="wg__count-content">
               {/* Loading state */}

@@ -793,8 +793,6 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
   const [matchedPairs, setMatchedPairs] = useState<number[]>([]);
   const [memoryLocked, setMemoryLocked] = useState(false);
 
-  const [dailyMissionClaimed, setDailyMissionClaimed] = useState(false);
-
   const storageKey = `brain-challenges-child-${childId || "local-profile"}`;
 
   // Load this child's own progress.
@@ -1056,7 +1054,6 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
     setGameFinished(true);
     setShowFeedback(false);
     setSelectedAnswer(null);
-    setDailyMissionClaimed(true);
   };
 
   const handleAnswer = (answer: string) => {
@@ -1146,355 +1143,335 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
 
   if (!isLoaded) {
     return (
-      <div className="bc-page">
-        <div className="bc-loading">
-          <span>🧠</span>
-          <p>Getting your brain games ready...</p>
+      <main className="bcx-page">
+        <div className="bcx-loading">
+          <span className="bcx-loading-icon">🧠</span>
+          <p>Getting your brain break ready...</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <main className="bc-page">
-      {/* HERO */}
-      <section className="bc-hero">
-        <div className="bc-hero-content">
-          <div className="bc-hero-badge">
-            ✨ YOUR PERSONAL BRAIN PLAYGROUND
-          </div>
+    <main className="bcx-page">
+      <div className="bcx-shell">
+        {/* INTRO: Brain Challenges is a short break alongside worksheet learning. */}
+        <section className="bcx-hero">
+          <div className="bcx-hero-copy">
+            <div className="bcx-kicker">
+              <span className="bcx-kicker-dot" />
+              A LITTLE PLAY BETWEEN WORKSHEETS
+            </div>
 
-          <h1 className="bc-hero-title">
-            Hello, {progress.childName}! 👋
-            <br />
-            Ready to train your brain?
-          </h1>
+            <h1>
+              Take a <span>brain break</span>, {progress.childName}!
+            </h1>
 
-          <p className="bc-hero-text">
-            Every little challenge helps your brain grow stronger.
-            Play, explore, learn and celebrate your progress!
-          </p>
+            <p>
+              Finished a worksheet? Give your mind a fun little refresh with
+              quick puzzles, patterns and playful challenges.
+            </p>
 
-          <div className="bc-hero-actions">
-            <button
-              className="bc-primary-btn"
-              onClick={() => startGame(recommendedGame.id)}
-            >
-              🚀 Start My Challenge
-            </button>
-
-            <span className="bc-hero-note">
-              🎯 Your challenges adjust as you improve
-            </span>
-          </div>
-        </div>
-
-        <div className="bc-hero-illustration" aria-hidden="true">
-          <div className="bc-hero-orbit bc-orbit-one">⭐</div>
-          <div className="bc-hero-orbit bc-orbit-two">💡</div>
-          <div className="bc-hero-orbit bc-orbit-three">🧩</div>
-          <div className="bc-hero-brain">🧠</div>
-          <div className="bc-hero-sparkle">✨</div>
-        </div>
-      </section>
-
-      {/* PERSONAL STATS */}
-      <section className="bc-stats">
-        <div className="bc-stat-card">
-          <span className="bc-stat-icon">🏆</span>
-          <div>
-            <strong>{progress.totalStars}</strong>
-            <span>Stars earned</span>
-          </div>
-        </div>
-
-        <div className="bc-stat-card">
-          <span className="bc-stat-icon">🎮</span>
-          <div>
-            <strong>{progress.totalGames}</strong>
-            <span>Games completed</span>
-          </div>
-        </div>
-
-        <div className="bc-stat-card">
-          <span className="bc-stat-icon">🔥</span>
-          <div>
-            <strong>{progress.currentStreak}</strong>
-            <span>Day streak</span>
-          </div>
-        </div>
-
-        <div className="bc-stat-card">
-          <span className="bc-stat-icon">🎯</span>
-          <div>
-            <strong>{averageAccuracy}%</strong>
-            <span>Answer accuracy</span>
-          </div>
-        </div>
-      </section>
-
-      {/* DAILY MISSION */}
-      <section className="bc-daily-mission">
-        <div className="bc-daily-icon">🌟</div>
-
-        <div className="bc-daily-content">
-          <span className="bc-section-eyebrow">TODAY'S LITTLE MISSION</span>
-          <h2>Complete one brain challenge today!</h2>
-          <p>
-            A little practice every day helps your thinking skills grow.
-          </p>
-        </div>
-
-        <div className="bc-daily-status">
-          {todayCompleted ? (
-            <span className="bc-mission-complete">
-              <span>✓</span> Mission complete
-            </span>
-          ) : (
-            <button
-              className="bc-secondary-btn"
-              onClick={() => startGame(recommendedGame.id)}
-            >
-              Play now →
-            </button>
-          )}
-        </div>
-      </section>
-
-      {/* RECOMMENDED GAME */}
-      <section className="bc-section">
-        <div className="bc-section-heading">
-          <div>
-            <span className="bc-section-eyebrow">PICKED FOR YOU</span>
-            <h2>Your next brain adventure</h2>
-            <p>A challenge selected from your personal learning progress.</p>
-          </div>
-        </div>
-
-        <div className="bc-recommended-card">
-          <div className={`bc-recommended-icon bc-${recommendedGame.color}`}>
-            {recommendedGame.icon}
-          </div>
-
-          <div className="bc-recommended-content">
-            <span className="bc-recommended-label">
-              ✨ RECOMMENDED CHALLENGE
-            </span>
-            <h3>{recommendedGame.title}</h3>
-            <p>{recommendedGame.description}</p>
-            <div className="bc-recommended-meta">
-              <span>⏱ {recommendedGame.estimatedMinutes} min</span>
-              <span>
-                {getDifficultyLabel(
-                  getGameProgress(progress, recommendedGame.id).difficulty
-                )}
+            <div className="bcx-hero-actions">
+              <button
+                className="bcx-button bcx-button-primary"
+                onClick={() => startGame(recommendedGame.id)}
+              >
+                <span>✨</span> Try a quick challenge
+                <span className="bcx-button-arrow">→</span>
+              </button>
+              <span className="bcx-hero-caption">
+                Just a few minutes. No pressure. Just play.
               </span>
             </div>
-          </div>
 
-          <button
-            className="bc-primary-btn"
-            onClick={() => startGame(recommendedGame.id)}
-          >
-            Play challenge →
-          </button>
-        </div>
-      </section>
-
-      {/* SKILL PROGRESS */}
-      <section className="bc-section">
-        <div className="bc-section-heading">
-          <div>
-            <span className="bc-section-eyebrow">MY LEARNING JOURNEY</span>
-            <h2>My brain skills</h2>
-            <p>Watch your skills grow as you complete more challenges.</p>
-          </div>
-        </div>
-
-        <div className="bc-skill-grid">
-          {skillGroups.map((skill) => (
-            <div className="bc-skill-card" key={skill.name}>
-              <div className="bc-skill-top">
-                <span className="bc-skill-icon">{skill.icon}</span>
-                <div>
-                  <h3>{skill.name}</h3>
-                  <p>{skill.attempts} challenges completed</p>
-                </div>
+            <div className="bcx-hero-mini-stats">
+              <div>
+                <strong>{progress.totalStars}</strong>
+                <span>stars collected</span>
               </div>
-
-              <div className="bc-skill-progress">
-                <div
-                  className="bc-skill-progress-fill"
-                  style={{ width: `${skill.percentage}%` }}
-                />
+              <i />
+              <div>
+                <strong>{progress.totalGames}</strong>
+                <span>brain breaks played</span>
               </div>
-
-              <div className="bc-skill-bottom">
-                <span>{skill.percentage}% journey</span>
-                <span>⭐ {skill.stars}</span>
+              <i />
+              <div>
+                <strong>{progress.currentStreak}</strong>
+                <span>day streak 🔥</span>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* GAME LIBRARY */}
-      <section className="bc-section">
-        <div className="bc-section-heading bc-games-heading">
-          <div>
-            <span className="bc-section-eyebrow">EXPLORE AND PLAY</span>
-            <h2>Choose your brain challenge</h2>
-            <p>Different games help you practise different thinking skills.</p>
           </div>
 
-          <span className="bc-game-count">
-            {completedGameCount} / {GAMES.length} explored
-          </span>
-        </div>
+          <div className="bcx-hero-art" aria-hidden="true">
+            <div className="bcx-art-orbit bcx-art-orbit-one">✦</div>
+            <div className="bcx-art-orbit bcx-art-orbit-two">＋</div>
+            <div className="bcx-art-orbit bcx-art-orbit-three">?</div>
+            <div className="bcx-art-card bcx-art-card-back">🧩</div>
+            <div className="bcx-art-card bcx-art-card-front">
+              <span>🧠</span>
+              <small>READY TO PLAY?</small>
+            </div>
+            <span className="bcx-art-spark bcx-art-spark-one">✧</span>
+            <span className="bcx-art-spark bcx-art-spark-two">✦</span>
+          </div>
+          <span className="bcx-hero-decoration bcx-hero-decoration-one">○</span>
+          <span className="bcx-hero-decoration bcx-hero-decoration-two">✳</span>
+        </section>
 
-        <div className="bc-game-grid">
-          {GAMES.map((game) => {
-            const gameProgress = getGameProgress(progress, game.id);
-            const isPlayed = gameProgress.attempts > 0;
-
-            return (
-              <article
-                className={`bc-game-card bc-game-${game.color}`}
-                key={game.id}
+        {/* DAILY BRAIN SPARK */}
+        <section className="bcx-daily">
+          <div className="bcx-daily-symbol">☀️</div>
+          <div className="bcx-daily-copy">
+            <span className="bcx-eyebrow">TODAY'S BRAIN SPARK</span>
+            <h2>
+              {todayCompleted
+                ? "Your brain break is complete!"
+                : "One tiny challenge. One bright idea."}
+            </h2>
+            <p>
+              {todayCompleted
+                ? "Lovely work. You made time for a little thinking today."
+                : `Try ${recommendedGame.title.toLowerCase()} and collect a few stars while you play.`}
+            </p>
+          </div>
+          <div className="bcx-daily-action">
+            {todayCompleted ? (
+              <span className="bcx-complete-pill">✓ Done for today</span>
+            ) : (
+              <button
+                className="bcx-button bcx-button-dark"
+                onClick={() => startGame(recommendedGame.id)}
               >
-                <div className="bc-game-card-top">
-                  <div className="bc-game-icon">{game.icon}</div>
+                Start today's spark <span>→</span>
+              </button>
+            )}
+          </div>
+        </section>
 
-                  {isPlayed ? (
-                    <span className="bc-played-badge">✓ Played</span>
-                  ) : (
-                    <span className="bc-new-badge">NEW</span>
-                  )}
-                </div>
+        {/* ACTIVITY LIBRARY */}
+        <section className="bcx-section" id="bcx-activities">
+          <div className="bcx-section-heading">
+            <div>
+              <span className="bcx-eyebrow">PICK YOUR PLAY</span>
+              <h2>What sounds fun right now?</h2>
+              <p>Choose a short activity. You can always come back to your worksheets.</p>
+            </div>
+            <div className="bcx-library-count">
+              <strong>{completedGameCount}<span>/8</span></strong>
+              <small>activities explored</small>
+            </div>
+          </div>
 
-                <div className="bc-game-card-content">
-                  <span className="bc-game-category">{game.category}</span>
-                  <h3>{game.title}</h3>
-                  <p>{game.description}</p>
-                </div>
+          <div className="bcx-game-grid">
+            {GAMES.map((game, index) => {
+              const gameProgress = getGameProgress(progress, game.id);
+              const isPlayed = gameProgress.attempts > 0;
+              const paletteClass = `bcx-tone-${game.color}`;
 
-                <div className="bc-game-card-meta">
-                  <span>⏱ {game.estimatedMinutes} min</span>
-                  <span>
-                    {getDifficultyLabel(gameProgress.difficulty)}
-                  </span>
-                </div>
-
-                <div className="bc-game-card-footer">
-                  <div className="bc-game-stars">
-                    {"⭐".repeat(Math.min(gameProgress.stars, 5))}
-                    {gameProgress.stars === 0 && (
-                      <span>Not started yet</span>
-                    )}
+              return (
+                <article className={`bcx-game-card ${paletteClass}`} key={game.id}>
+                  <div className="bcx-game-card-top">
+                    <div className="bcx-game-icon">{game.icon}</div>
+                    <span className="bcx-game-index">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                   </div>
 
-                  <button
-                    className="bc-play-btn"
-                    onClick={() => startGame(game.id)}
-                  >
-                    {isPlayed ? "Play again" : "Play now"} →
-                  </button>
+                  <span className="bcx-game-category">{game.category}</span>
+                  <h3>{game.title}</h3>
+                  <p className="bcx-game-description">{game.description}</p>
+
+                  <div className="bcx-game-meta">
+                    <span>◷ {game.estimatedMinutes} min</span>
+                    <span>{getDifficultyLabel(gameProgress.difficulty)}</span>
+                  </div>
+
+                  <div className="bcx-game-card-bottom">
+                    <span className={isPlayed ? "bcx-played" : "bcx-not-played"}>
+                      {isPlayed ? `★ ${gameProgress.stars} stars` : "A fresh challenge"}
+                    </span>
+                    <button
+                      className="bcx-play-button"
+                      onClick={() => startGame(game.id)}
+                      aria-label={`${isPlayed ? "Play again" : "Play"} ${game.title}`}
+                    >
+                      {isPlayed ? "Play again" : "Play"} <span>↗</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* PROGRESS: intentionally lightweight so this remains a worksheet companion. */}
+        <section className="bcx-lower-grid">
+          <div className="bcx-progress-panel">
+            <div className="bcx-panel-heading">
+              <div>
+                <span className="bcx-eyebrow">LITTLE WINS ADD UP</span>
+                <h2>Your play progress</h2>
+              </div>
+              <span className="bcx-panel-emoji">🌱</span>
+            </div>
+
+            <div className="bcx-progress-summary">
+              <div className="bcx-progress-number">
+                <strong>{averageAccuracy}%</strong>
+                <span>answer accuracy</span>
+              </div>
+              <div className="bcx-progress-number">
+                <strong>{progress.totalStars}</strong>
+                <span>stars earned</span>
+              </div>
+            </div>
+
+            <div className="bcx-skill-list">
+              {skillGroups.map((skill) => (
+                <div className="bcx-skill-row" key={skill.name}>
+                  <div className="bcx-skill-row-heading">
+                    <span>{skill.icon} {skill.name}</span>
+                    <strong>{skill.percentage}%</strong>
+                  </div>
+                  <div className="bcx-skill-track">
+                    <span style={{ width: `${skill.percentage}%` }} />
+                  </div>
                 </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ACHIEVEMENTS */}
-      <section className="bc-section">
-        <div className="bc-section-heading">
-          <div>
-            <span className="bc-section-eyebrow">LITTLE WINS MATTER</span>
-            <h2>My achievements</h2>
-            <p>Every challenge is a chance to earn a new achievement.</p>
-          </div>
-        </div>
-
-        <div className="bc-achievement-grid">
-          <div
-            className={`bc-achievement-card ${
-              progress.totalGames >= 1 ? "bc-achievement-unlocked" : ""
-            }`}
-          >
-            <span>🌱</span>
-            <h3>First Step</h3>
-            <p>Complete your first challenge.</p>
-            <small>{progress.totalGames >= 1 ? "Unlocked ✓" : "Locked"}</small>
+              ))}
+            </div>
           </div>
 
-          <div
-            className={`bc-achievement-card ${
-              progress.totalGames >= 5 ? "bc-achievement-unlocked" : ""
-            }`}
-          >
-            <span>🚀</span>
-            <h3>Brain Explorer</h3>
-            <p>Complete 5 challenges.</p>
-            <small>{progress.totalGames >= 5 ? "Unlocked ✓" : "Locked"}</small>
+          <div className="bcx-worksheet-note">
+            <div className="bcx-note-top">
+              <span className="bcx-note-icon">📚</span>
+              <span className="bcx-note-label">THE LEARNSPARK WAY</span>
+            </div>
+            <h2>Play a little. Learn a lot.</h2>
+            <p>
+              Brain Challenges are here for a quick change of pace. Your
+              worksheets are still the main learning activity — use these
+              mini-games as a fun break in between.
+            </p>
+            <div className="bcx-note-footer">
+              <span>✏️</span>
+              <span>Back to learning whenever you're ready.</span>
+            </div>
+          </div>
+        </section>
+
+        {/* OPTIONAL EXTERNAL LEARNING LINKS */}
+        <section className="bcx-resources">
+          <div className="bcx-section-heading bcx-resources-heading">
+            <div>
+              <span className="bcx-eyebrow">MORE TO EXPLORE</span>
+              <h2>Curious minds can wander</h2>
+              <p>A few trusted places for extra puzzles and learning ideas.</p>
+            </div>
+            <span className="bcx-external-note">External websites ↗</span>
           </div>
 
-          <div
-            className={`bc-achievement-card ${
-              progress.totalStars >= 10 ? "bc-achievement-unlocked" : ""
-            }`}
-          >
-            <span>⭐</span>
-            <h3>Star Collector</h3>
-            <p>Collect 10 stars.</p>
-            <small>{progress.totalStars >= 10 ? "Unlocked ✓" : "Locked"}</small>
-          </div>
+          <div className="bcx-resource-grid">
+            <a
+              className="bcx-resource-card bcx-resource-purple"
+              href="https://nrich.maths.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="bcx-resource-icon">🔢</span>
+              <span className="bcx-resource-content">
+                <strong>NRICH Maths</strong>
+                <small>Interesting maths problems and activities.</small>
+              </span>
+              <span className="bcx-resource-arrow">↗</span>
+            </a>
 
-          <div
-            className={`bc-achievement-card ${
-              progress.currentStreak >= 3 ? "bc-achievement-unlocked" : ""
-            }`}
-          >
-            <span>🔥</span>
-            <h3>Super Streak</h3>
-            <p>Play on 3 days in a row.</p>
-            <small>
-              {progress.currentStreak >= 3 ? "Unlocked ✓" : "Locked"}
-            </small>
-          </div>
-        </div>
-      </section>
+            <a
+              className="bcx-resource-card bcx-resource-orange"
+              href="https://www.topmarks.co.uk/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="bcx-resource-icon">🎯</span>
+              <span className="bcx-resource-content">
+                <strong>Topmarks</strong>
+                <small>Educational games for children.</small>
+              </span>
+              <span className="bcx-resource-arrow">↗</span>
+            </a>
 
-      {/* GAME MODAL */}
+            <a
+              className="bcx-resource-card bcx-resource-blue"
+              href="https://www.mathplayground.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="bcx-resource-icon">🧩</span>
+              <span className="bcx-resource-content">
+                <strong>Math Playground</strong>
+                <small>Maths games, logic puzzles and activities.</small>
+              </span>
+              <span className="bcx-resource-arrow">↗</span>
+            </a>
+
+            <a
+              className="bcx-resource-card bcx-resource-green"
+              href="https://learnenglishkids.britishcouncil.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="bcx-resource-icon">🔤</span>
+              <span className="bcx-resource-content">
+                <strong>LearnEnglish Kids</strong>
+                <small>Words, stories, games and language practice.</small>
+              </span>
+              <span className="bcx-resource-arrow">↗</span>
+            </a>
+          </div>
+          <p className="bcx-resource-disclaimer">
+            These links open third-party websites. Their content and privacy
+            practices are managed by those websites.
+          </p>
+        </section>
+
+        <footer className="bcx-footer">
+          <span>✦</span>
+          A little brain break, then back to big ideas.
+          <span>✦</span>
+        </footer>
+      </div>
+
+      {/* GAME MODAL — existing question and memory-game functionality retained. */}
       {activeGame && currentGame && (
         <div
-          className="bc-modal-overlay"
+          className="bcx-modal-overlay"
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeGame();
           }}
         >
           <section
-            className="bc-modal"
+            className="bcx-modal"
             role="dialog"
             aria-modal="true"
             aria-label={`${currentGame.title} game`}
           >
-            <div className="bc-modal-header">
-              <div className="bc-modal-title">
-                <span>{currentGame.icon}</span>
+            <div className="bcx-modal-header">
+              <div className="bcx-modal-title">
+                <span className="bcx-modal-game-icon">{currentGame.icon}</span>
                 <div>
+                  <span className="bcx-eyebrow">BRAIN BREAK</span>
                   <h2>{currentGame.title}</h2>
                   <p>
                     {activeGame === "memory"
                       ? "Find all matching pairs."
-                      : `${currentDifficulty} level · Adaptive challenge`}
+                      : `${currentDifficulty} level · Just have fun!`}
                   </p>
                 </div>
               </div>
 
               <button
-                className="bc-modal-close"
+                className="bcx-modal-close"
                 onClick={closeGame}
                 aria-label="Close game"
               >
@@ -1503,20 +1480,18 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
             </div>
 
             {!gameFinished && (
-              <div className="bc-modal-progress">
-                <div className="bc-progress-label">
+              <div className="bcx-modal-progress">
+                <div className="bcx-progress-label">
                   <span>
                     {activeGame === "memory"
                       ? `${matchedPairs.length} of ${MEMORY_SYMBOLS.length} pairs`
                       : `Question ${questionIndex + 1} of ${currentQuestions.length}`}
                   </span>
-
                   <span>⭐ {score}</span>
                 </div>
-
-                <div className="bc-progress-track">
+                <div className="bcx-progress-track">
                   <div
-                    className="bc-progress-fill"
+                    className="bcx-progress-fill"
                     style={{
                       width:
                         activeGame === "memory"
@@ -1529,28 +1504,32 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
             )}
 
             {gameFinished ? (
-              <div className="bc-result">
-                <div className="bc-result-emoji">
-                  {getStars(score, activeGame === "memory" ? MEMORY_SYMBOLS.length : currentQuestions.length) >= 2
+              <div className="bcx-result">
+                <div className="bcx-result-emoji">
+                  {getStars(
+                    score,
+                    activeGame === "memory"
+                      ? MEMORY_SYMBOLS.length
+                      : currentQuestions.length
+                  ) >= 2
                     ? "🏆"
                     : "🌟"}
                 </div>
+                <span className="bcx-eyebrow">CHALLENGE COMPLETE</span>
+                <h2>Lovely work, {progress.childName}!</h2>
+                <p>You finished the {currentGame.title} brain break.</p>
 
-                <h2>Wonderful work, {progress.childName}!</h2>
-
-                <p>You completed the {currentGame.title} challenge.</p>
-
-                <div className="bc-result-score">
+                <div className="bcx-result-score">
                   <strong>
                     {score}/
                     {activeGame === "memory"
                       ? MEMORY_SYMBOLS.length
                       : currentQuestions.length}
                   </strong>
-                  <span>Correct answers</span>
+                  <span>correct answers / matching pairs</span>
                 </div>
 
-                <div className="bc-result-stars">
+                <div className="bcx-result-stars">
                   {Array.from(
                     {
                       length: getStars(
@@ -1560,56 +1539,47 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
                           : currentQuestions.length
                       ),
                     },
-                    (_, index) => (
-                      <span key={index}>⭐</span>
-                    )
+                    (_, index) => <span key={index}>⭐</span>
                   )}
                 </div>
 
-                <div className="bc-adaptive-message">
-                  <span>🧠</span>
-                  <p>
-                    Your next challenge will adjust based on how you did.
-                    Keep practising!
-                  </p>
-                </div>
+                <p className="bcx-result-message">
+                  Your next challenge will adjust as you keep practising.
+                  Every try is progress!
+                </p>
 
-                <div className="bc-result-actions">
+                <div className="bcx-result-actions">
                   <button
-                    className="bc-secondary-btn"
+                    className="bcx-button bcx-button-light"
                     onClick={closeGame}
                   >
-                    Back to challenges
+                    Back to Brain Breaks
                   </button>
-
                   <button
-                    className="bc-primary-btn"
+                    className="bcx-button bcx-button-primary"
                     onClick={() => startGame(activeGame)}
                   >
-                    Play again ↻
+                    Play again <span>↻</span>
                   </button>
                 </div>
               </div>
             ) : activeGame === "memory" ? (
-              <div className="bc-memory-game">
-                <div className="bc-game-instruction">
-                  Find the matching pairs. Remember where each picture is!
+              <div className="bcx-memory-game">
+                <div className="bcx-game-instruction">
+                  Remember the pictures and find all matching pairs.
                 </div>
-
-                <div className="bc-memory-grid">
+                <div className="bcx-memory-grid">
                   {memoryDeck.map((card) => {
                     const isFlipped = flippedCards.includes(card.id);
                     const isMatched = matchedPairs.includes(card.pairId);
 
                     return (
                       <button
-                        className={`bc-memory-card ${
-                          isFlipped || isMatched ? "bc-memory-flipped" : ""
-                        } ${isMatched ? "bc-memory-matched" : ""}`}
+                        className={`bcx-memory-card ${
+                          isFlipped || isMatched ? "bcx-memory-flipped" : ""
+                        } ${isMatched ? "bcx-memory-matched" : ""}`}
                         key={card.id}
-                        onClick={() =>
-                          handleMemoryCard(card.id, card.pairId)
-                        }
+                        onClick={() => handleMemoryCard(card.id, card.pairId)}
                         disabled={isMatched || memoryLocked}
                         aria-label={
                           isFlipped || isMatched
@@ -1622,60 +1592,50 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
                     );
                   })}
                 </div>
-
-                <div className="bc-memory-footer">
+                <div className="bcx-memory-footer">
                   <span>Matched pairs: {matchedPairs.length}</span>
-                  <span>Keep looking! 💜</span>
+                  <span>Take your time ✨</span>
                 </div>
               </div>
             ) : (
-              <div className="bc-quiz-game">
+              <div className="bcx-quiz-game">
                 {currentQuestion && (
                   <>
-                    <div className="bc-question">
-                      <span className="bc-question-number">
-                        CHALLENGE {questionIndex + 1}
+                    <div className="bcx-question">
+                      <span className="bcx-question-number">
+                        QUESTION {questionIndex + 1}
                       </span>
-
                       <h3>{currentQuestion.question}</h3>
                     </div>
 
-                    <div className="bc-options">
+                    <div className="bcx-options">
                       {currentQuestion.options.map((option, index) => {
                         const isSelected = selectedAnswer === option;
                         const isCorrect = option === currentQuestion.answer;
-
                         let optionClass = "";
 
                         if (showFeedback && isCorrect) {
-                          optionClass = "bc-option-correct";
-                        } else if (
-                          showFeedback &&
-                          isSelected &&
-                          !isCorrect
-                        ) {
-                          optionClass = "bc-option-wrong";
+                          optionClass = "bcx-option-correct";
+                        } else if (showFeedback && isSelected && !isCorrect) {
+                          optionClass = "bcx-option-wrong";
                         }
 
                         return (
                           <button
                             key={`${option}-${index}`}
-                            className={`bc-option ${optionClass}`}
+                            className={`bcx-option ${optionClass}`}
                             onClick={() => handleAnswer(option)}
                             disabled={showFeedback}
                           >
-                            <span className="bc-option-letter">
+                            <span className="bcx-option-letter">
                               {String.fromCharCode(65 + index)}
                             </span>
-
                             <span>{option}</span>
-
                             {showFeedback && isCorrect && (
-                              <span className="bc-option-result">✓</span>
+                              <span className="bcx-option-result">✓</span>
                             )}
-
                             {showFeedback && isSelected && !isCorrect && (
-                              <span className="bc-option-result">×</span>
+                              <span className="bcx-option-result">×</span>
                             )}
                           </button>
                         );
@@ -1683,16 +1643,15 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
                     </div>
 
                     {!showFeedback && (
-                      <div className="bc-hint-area">
+                      <div className="bcx-hint-area">
                         <button
-                          className="bc-hint-btn"
+                          className="bcx-hint-button"
                           onClick={() => setShowHint((previous) => !previous)}
                         >
                           💡 {showHint ? "Hide hint" : "Need a hint?"}
                         </button>
-
                         {showHint && (
-                          <div className="bc-hint-box">
+                          <div className="bcx-hint-box">
                             {currentQuestion.hint}
                           </div>
                         )}
@@ -1700,22 +1659,27 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
                     )}
 
                     {showFeedback && (
-                      <div className={`bc-feedback ${getFeedbackClass()}`}>
-                        <div className="bc-feedback-heading">
+                      <div
+                        className={`bcx-feedback ${
+                          selectedAnswer === currentQuestion.answer
+                            ? "bcx-feedback-correct"
+                            : "bcx-feedback-wrong"
+                        }`}
+                      >
+                        <strong className="bcx-feedback-heading">
                           {selectedAnswer === currentQuestion.answer
                             ? "🎉 Brilliant! That's correct!"
                             : "💜 Good try! Keep learning!"}
-                        </div>
-
+                        </strong>
                         <p>{currentQuestion.explanation}</p>
-
                         <button
-                          className="bc-primary-btn"
+                          className="bcx-button bcx-button-primary bcx-next-button"
                           onClick={nextQuestion}
                         >
                           {questionIndex + 1 === currentQuestions.length
-                            ? "See my result →"
-                            : "Next question →"}
+                            ? "See my result"
+                            : "Next question"}{" "}
+                          <span>→</span>
                         </button>
                       </div>
                     )}
@@ -1731,3 +1695,4 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
 };
 
 export default BrainChallenges;
+

@@ -106,9 +106,9 @@ export default function DifficultySection({
             animate="open"
             exit="closed"
           >
-            <p className="wg__section-hint">
+            {/* <p className="wg__section-hint">
               Choose the level that feels right.
-            </p>
+            </p> */}
 
             <div className="wg__difficulty-content">
               {/* Loading state */}

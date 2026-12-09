@@ -427,9 +427,9 @@ export default function LevelCategorySection({
                 animate="open"
                 exit="closed"
               >
-                <p className="lcs__section-hint">
+                {/* <p className="lcs__section-hint">
                   Choose the grade or level that matches your learner.
-                </p>
+                </p> */}
 
                 {loadingLevels && <LevelSkeleton />}
 

@@ -72,9 +72,9 @@ export default function VisualStyleSection({
           </span>
         </div>
 
-        <p className="wg__section-hint">
+        {/* <p className="wg__section-hint">
           Choose how your worksheet looks.
-        </p>
+        </p> */}
       </div>
 
       {/* Scrollable options area */}
