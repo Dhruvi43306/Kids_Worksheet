@@ -83,7 +83,7 @@ export default function QuestionCountSection({
           {selectedItem && (
             <span className="wg__acc-value">
               {selectedItem.questionCount}{" "}
-              {selectedItem.questionCount === 1 ? "question" : "questions"}
+              {/* {selectedItem.questionCount === 1 ? "question" : "questions"} */}
             </span>
           )}
         </span>
