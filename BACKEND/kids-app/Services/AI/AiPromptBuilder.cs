@@ -1101,56 +1101,103 @@ namespace kids_app.Services.AI
                         - Follow the overall question count, learning level and difficulty provided in the main prompt.
                         """;
 
+
                 case "COMPLETE_ENV_CONSERVATION_WORKSHEET":
                     return """
-                        Generate a child-friendly environmental conservation worksheet.
+        Generate a child-friendly environmental conservation worksheet.
 
-                        QUESTION DATA RULES:
-                        - Provide a short instruction.
-                        - Include exactly 5 fill-in-the-blank sentences.
-                        - Each sentence must have exactly one missing word.
-                        - Use simple sentences about protecting the environment.
-                        - Cover topics such as saving water, saving electricity, planting trees,
-                          reducing waste and keeping surroundings clean.
-                        - Include a helpful word bank containing the correct answers.
-                        - The word bank must contain exactly 5 words.
-                        - Shuffle the word bank so answers are not in sentence order.
-                        - Do not use the same answer more than once.
+        IMPORTANT:
+        You are generating multiple independent worksheet questions.
+        Every question MUST contain its own complete and different activity.
+        Never return only the instruction object.
 
-                        QUESTION DATA FORMAT:
-                        {
-                          "instruction": "Complete each sentence using a word from the word bank.",
-                          "wordBank": [
-                            "trees",
-                            "water",
-                            "electricity",
-                            "dustbin",
-                            "reuse"
-                          ],
-                          "sentences": [
-                            "We should save ______ every day.",
-                            "We should plant more ______.",
-                            "We should switch off lights to save ______.",
-                            "We should put waste in a ______.",
-                            "We should ______ old materials instead of throwing them away."
-                          ]
-                        }
+        QUESTION DATA RULES:
 
-                        CORRECT ANSWER RULES:
-                        - Return a JSON array of exactly 5 strings.
-                        - Answers must follow the same order as sentences.
-                        - Each answer must exactly fill its corresponding blank.
-                        - Every answer must appear in the word bank.
-                        - Use lowercase words unless the sentence requires otherwise.
+        1. Every question must contain exactly 5 fill-in-the-blank sentences.
+        2. Every question must contain its own wordBank with exactly 5 words.
+        3. Each sentence must have exactly one missing word represented by ______.
+        4. Every wordBank word must be used exactly once.
+        5. Every sentence must have a meaningful environmental conservation context.
+        6. Use topics such as:
+           - Saving water
+           - Saving electricity
+           - Planting trees
+           - Recycling waste
+           - Reusing materials
+           - Protecting animals
+           - Reducing plastic
+           - Keeping surroundings clean
+           - Protecting forests
+           - Preventing pollution
+        7. Generate different sentences in every question.
+        8. Generate different word combinations in every question.
+        9. Do not reuse the same set of sentences from another question.
+        10. Do not reuse the same wordBank combination from another question.
+        11. Do not return questionData containing only instruction.
+        12. Do not return empty sentences or wordBank arrays.
+        13. Keep language suitable for the selected learning level.
+        14. Adjust vocabulary and sentence complexity according to difficulty.
 
-                        CORRECT ANSWER EXAMPLE:
-                        ["water", "trees", "electricity", "dustbin", "reuse"]
+        REQUIRED QUESTION DATA FORMAT:
 
-                        IMPORTANT:
-                        - Return valid JSON only.
-                        - Do not include explanations outside the JSON.
-                        - Follow the overall question count, learning level and difficulty provided in the main prompt.
-                        """;
+        {
+          "instruction": "Complete each sentence using a word from the word bank.",
+          "wordBank": [
+            "rainwater",
+            "recycle",
+            "electricity",
+            "trees",
+            "dustbin"
+          ],
+          "sentences": [
+            "We should collect ______ to water our plants.",
+            "We should ______ paper instead of throwing it away.",
+            "Switch off lights to save ______.",
+            "Birds build nests in ______.",
+            "Put waste into a ______."
+          ]
+        }
+
+        UNIQUENESS REQUIREMENTS:
+
+        For every question in the same response:
+
+        - Use different sentence wording.
+        - Use different environmental situations.
+        - Use a different combination of correct words.
+        - Do not simply change the wordBank order.
+        - Do not copy the example above.
+        - Do not repeat any sentence from another question.
+        - The actual sentences and wordBank must be different,
+          not just the instruction.
+
+        CORRECT ANSWER RULES:
+
+        1. Return a JSON array containing exactly 5 strings.
+        2. Answers must follow the exact same order as sentences.
+        3. Each answer must correctly complete its corresponding sentence.
+        4. Every answer must appear in that question's wordBank.
+        5. Every wordBank word must be used exactly once.
+        6. Do not include explanations in correctAnswer.
+
+        CORRECT ANSWER EXAMPLE:
+
+        ["rainwater", "recycle", "electricity", "trees", "dustbin"]
+
+        FINAL VALIDATION BEFORE RETURNING:
+
+        - Every question has questionText.
+        - Every question has questionData.
+        - questionData has instruction.
+        - questionData has exactly 5 sentences.
+        - questionData has exactly 5 wordBank words.
+        - correctAnswer has exactly 5 answers.
+        - No two questions have identical sentences.
+        - No two questions have identical questionData.
+        - All answers match their sentences and wordBank.
+
+        Return valid JSON only.
+        """;
 
                 case "IDENTIFY_INTERNAL_ORGANS_FROM_THEIR_FUNC":
                     return """

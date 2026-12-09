@@ -57,7 +57,7 @@ namespace kids_app
             builder.Services.AddScoped<IPreGeneratedWorksheetService,PreGeneratedWorksheetService>();            
             builder.Services.AddScoped<WorksheetQuestionGenerator>();
             builder.Services.AddScoped<IVisualStyleService, VisualStyleService>();
-
+            builder.Services.AddScoped<IUserFeedbackService, UserFeedbackService>();
             builder.Services.AddScoped<EarlyLevelWorksheetGenerationService>();
             builder.Services.AddScoped<Grade1WorksheetGenerationService>();
             builder.Services.AddScoped<Grade2WorksheetGenerationService>();

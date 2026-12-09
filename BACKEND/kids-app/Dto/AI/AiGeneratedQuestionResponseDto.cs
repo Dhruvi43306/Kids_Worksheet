@@ -1,4 +1,8 @@
-﻿namespace kids_app.Dto.AI
+﻿
+using System.Text.Json;
+using kids_app.Models;
+
+namespace kids_app.Dto.AI
 {
     public class AiGeneratedQuestionResponseDto
     {
@@ -9,9 +13,9 @@
     {
         public string QuestionText { get; set; } = string.Empty;
 
-        public object? QuestionData { get; set; }
+        public JsonElement? QuestionData { get; set; }
 
-        public string CorrectAnswer { get; set; } = string.Empty;
+        public JsonElement? CorrectAnswer { get; set; }
 
         public int Marks { get; set; } = 1;
     }

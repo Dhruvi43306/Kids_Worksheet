@@ -38,6 +38,10 @@ namespace kids_app.Services.AI
             _logger = logger;
         }
 
+        // ============================================================
+        // GENERATE QUESTIONS
+        // ============================================================
+
         public async Task<List<GeneratedQuestion>> GenerateQuestionsAsync(
             WorksheetTopics topic,
             WorksheetCategory category,
@@ -47,25 +51,27 @@ namespace kids_app.Services.AI
             int questionCount)
         {
             if (questionCount <= 0 || questionCount > 50)
+            {
                 throw new ArgumentException(
                     "Question count must be between 1 and 50.");
+            }
 
-            string? apiKey =
-                _configuration["OpenRouter:ApiKey"];
-
-            string? model =
-                _configuration["AI:Model"];
+            string? apiKey = _configuration["OpenRouter:ApiKey"];
+            string? model = _configuration["AI:Model"];
 
             if (string.IsNullOrWhiteSpace(apiKey))
+            {
                 throw new InvalidOperationException(
                     "OpenRouter:ApiKey is not configured.");
+            }
 
             if (string.IsNullOrWhiteSpace(model))
+            {
                 throw new InvalidOperationException(
                     "AI:Model is not configured.");
+            }
 
-            // Safety: Never allow a paid model.
-            // Safety: Allow only explicitly free model routes.
+            // Only free models are allowed.
             bool isFreeModel =
                 model.Equals(
                     "openrouter/free",
@@ -83,50 +89,357 @@ namespace kids_app.Services.AI
 
             int maxRetries = Math.Clamp(
                 _configuration.GetValue<int?>("AI:MaxRetries") ?? 2,
-                0, 3);
+                0,
+                3);
 
             int timeoutSeconds = Math.Clamp(
                 _configuration.GetValue<int?>(
-                    "AI:RequestTimeoutSeconds") ?? 120,
-                15, 300);
+                    "AI:RequestTimeoutSeconds") ?? 180,
+                15,
+                300);
 
-            string prompt = _promptBuilder.BuildPrompt(
-                topic,
-                category,
-                questionType,
-                level,
-                difficulty,
-                questionCount);
+            int batchSize = Math.Clamp(
+                _configuration.GetValue<int?>(
+                    "AI:QuestionsPerRequest") ?? 3,
+                1,
+                5);
+
+            int maxOutputTokens = Math.Clamp(
+                _configuration.GetValue<int?>(
+                    "AI:MaxOutputTokens") ?? 8192,
+                2048,
+                16384);
 
             _logger.LogInformation(
-                "Generating {Count} questions using OpenRouter model {Model}. QuestionTypeId: {QuestionTypeId}",
-                questionCount,
-                model,
-                questionType.QuestionTypeId);
+                "Configured OpenRouter model: {Model}",
+                model);
 
-            string outputText = await CallOpenRouterAsync(
-                apiKey,
-                model,
-                prompt,
-                maxRetries,
-                timeoutSeconds);
-
-            return ParseAndValidateQuestions(
-                outputText,
+            _logger.LogInformation(
+                "Starting AI worksheet generation. " +
+                "QuestionTypeId: {QuestionTypeId}, " +
+                "QuestionTypeCode: {QuestionTypeCode}, " +
+                "QuestionCount: {QuestionCount}, BatchSize: {BatchSize}",
+                questionType.QuestionTypeId,
+                questionType.Code,
                 questionCount,
-                questionType.QuestionTypeId);
+                batchSize);
+
+            var allQuestions = new List<GeneratedQuestion>();
+
+            var globallyUniqueQuestions =
+                new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            int batchNumber = 0;
+
+            while (allQuestions.Count < questionCount)
+            {
+                batchNumber++;
+
+                int remainingQuestions =
+                    questionCount - allQuestions.Count;
+
+                int currentBatchSize =
+                    Math.Min(batchSize, remainingQuestions);
+
+                string originalPrompt = _promptBuilder.BuildPrompt(
+                    topic,
+                    category,
+                    questionType,
+                    level,
+                    difficulty,
+                    currentBatchSize);
+
+                Exception? lastError = null;
+
+                bool batchCompleted = false;
+
+                for (int attempt = 0; attempt <= maxRetries; attempt++)
+                {
+                    try
+                    {
+                        string currentPrompt = originalPrompt;
+
+                        if (allQuestions.Count > 0)
+                        {
+                            currentPrompt += BuildPreviousQuestionsContext(
+                                allQuestions,
+                                questionType.Code);
+                        }
+
+                        if (attempt > 0)
+                        {
+                            currentPrompt += """
+
+REGENERATION REQUIREMENTS:
+
+Your previous response was incomplete, invalid, or contained duplicate questions.
+
+Previous attempt error:
+""" + (lastError?.Message ?? "Unknown generation error") + """
+
+Generate a completely new response.
+
+1. Return the requested number of questions whenever possible.
+2. Return only one valid JSON object.
+3. Do not return reasoning or explanations.
+4. Do not return Markdown.
+5. Close every JSON object and array.
+6. Every question must contain questionText.
+7. Every question must contain questionData as an object.
+8. Every question must contain correctAnswer.
+9. Every question must contain marks.
+10. Keep the response compact.
+11. Do not repeat any previously generated question.
+12. Do not reuse the same question data or examples from previous batches.
+13. For classification activities, use different combinations of items.
+14. Ensure the new questions are genuinely different, not just reworded instructions.
+
+Return the complete JSON response.
+""";
+                        }
+
+                        _logger.LogInformation(
+                            "Generating batch {BatchNumber}. " +
+                            "Attempt {Attempt}/{MaxAttempts}. " +
+                            "QuestionTypeId: {QuestionTypeId}. " +
+                            "RequestedBatchCount: {BatchCount}. " +
+                            "PreviouslyGenerated: {PreviousCount}",
+                            batchNumber,
+                            attempt + 1,
+                            maxRetries + 1,
+                            questionType.QuestionTypeId,
+                            currentBatchSize,
+                            allQuestions.Count);
+
+                        string outputText = await CallOpenRouterAsync(
+                            apiKey,
+                            model,
+                            currentPrompt,
+                            1,
+                            timeoutSeconds,
+                            maxOutputTokens);
+
+                        List<GeneratedQuestion> batchQuestions =
+                            ParseAndValidateQuestions(
+                                outputText,
+                                currentBatchSize,
+                                questionType.QuestionTypeId);
+
+                        // ====================================================
+                        // DUPLICATE VALIDATION
+                        // ====================================================
+
+                        var batchUniqueQuestions =
+                            new HashSet<string>(
+                                StringComparer.OrdinalIgnoreCase);
+
+                        var batchSignatures = new List<string>();
+
+                        foreach (var question in batchQuestions)
+                        {
+                            string normalized = NormalizeQuestion(
+                                question.QuestionText,
+                                question.QuestionDataJson);
+
+                            if (globallyUniqueQuestions.Contains(normalized))
+                            {
+                                throw new InvalidOperationException(
+                                    "Duplicate question detected across batches. " +
+                                    "QuestionText: " + question.QuestionText +
+                                    ". QuestionData: " +
+                                    LimitError(
+                                        question.QuestionDataJson ?? string.Empty));
+                            }
+
+                            if (!batchUniqueQuestions.Add(normalized))
+                            {
+                                throw new InvalidOperationException(
+                                    "Duplicate question detected within the current batch. " +
+                                    "QuestionText: " + question.QuestionText +
+                                    ". QuestionData: " +
+                                    LimitError(
+                                        question.QuestionDataJson ?? string.Empty));
+                            }
+
+                            batchSignatures.Add(normalized);
+                        }
+
+                        // Commit only after the complete batch passes validation.
+                        foreach (string signature in batchSignatures)
+                        {
+                            globallyUniqueQuestions.Add(signature);
+                        }
+
+                        foreach (var question in batchQuestions)
+                        {
+                            question.QuestionNumber =
+                                allQuestions.Count + 1;
+
+                            allQuestions.Add(question);
+                        }
+
+                        batchCompleted = true;
+
+                        _logger.LogInformation(
+                            "Batch {BatchNumber} completed successfully. " +
+                            "BatchGenerated: {BatchGenerated}/{BatchRequested}. " +
+                            "TotalGenerated: {GeneratedCount}/{TotalCount}",
+                            batchNumber,
+                            batchQuestions.Count,
+                            currentBatchSize,
+                            allQuestions.Count,
+                            questionCount);
+
+                        break;
+                    }
+                    catch (InvalidOperationException ex)
+                        when (IsRetryableGenerationError(ex.Message))
+                    {
+                        lastError = ex;
+
+                        _logger.LogWarning(
+                            "AI generation failed for batch {BatchNumber}. " +
+                            "Attempt: {Attempt}. Error: {Error}",
+                            batchNumber,
+                            attempt + 1,
+                            ex.Message);
+
+                        if (attempt >= maxRetries)
+                        {
+                            break;
+                        }
+
+                        await Task.Delay(GetRetryDelay(attempt, null));
+                    }
+                }
+
+                if (!batchCompleted)
+                {
+                    throw new InvalidOperationException(
+                        $"AI failed to generate batch {batchNumber} " +
+                        $"for QuestionTypeId {questionType.QuestionTypeId}. " +
+                        $"Generated {allQuestions.Count}/{questionCount} questions. " +
+                        $"Last error: {lastError?.Message}",
+                        lastError);
+                }
+            }
+
+            if (allQuestions.Count != questionCount)
+            {
+                throw new InvalidOperationException(
+                    $"Expected {questionCount} questions, " +
+                    $"but generated {allQuestions.Count}.");
+            }
+
+            _logger.LogInformation(
+                "AI worksheet generation completed successfully. " +
+                "QuestionTypeId: {QuestionTypeId}, TotalQuestions: {Count}",
+                questionType.QuestionTypeId,
+                allQuestions.Count);
+
+            return allQuestions;
         }
 
-        // -----------------------------------------
+        // ============================================================
+        // PREVIOUS QUESTION CONTEXT
+        // ============================================================
+
+        private static string BuildPreviousQuestionsContext(
+            List<GeneratedQuestion> previousQuestions,
+            string? questionTypeCode)
+        {
+            var builder = new StringBuilder();
+
+            builder.AppendLine();
+            builder.AppendLine();
+            builder.AppendLine("PREVIOUSLY GENERATED QUESTIONS:");
+            builder.AppendLine();
+
+            builder.AppendLine(
+                "The following questions have already been generated successfully.");
+
+            builder.AppendLine(
+                "Use their actual question data to avoid generating duplicates.");
+
+            foreach (var question in previousQuestions)
+            {
+                builder.AppendLine();
+                builder.AppendLine(
+                    $"Question {question.QuestionNumber}:");
+
+                builder.AppendLine(
+                    "QuestionText: " + question.QuestionText);
+
+                builder.AppendLine(
+                    "QuestionData: " +
+                    (question.QuestionDataJson ?? "{}"));
+            }
+
+            builder.AppendLine();
+            builder.AppendLine("IMPORTANT UNIQUENESS RULES:");
+
+            builder.AppendLine(
+                "1. Do not repeat any previous question.");
+
+            builder.AppendLine(
+                "2. Do not repeat the same question data with only a changed answer.");
+
+            builder.AppendLine(
+                "3. Do not generate the same examples or combinations again.");
+
+            builder.AppendLine(
+                "4. A common instruction may be reused when the activity type requires it.");
+
+            builder.AppendLine(
+                "5. Make the actual question content different.");
+
+            builder.AppendLine(
+                "6. For classification activities, generate different item combinations.");
+
+            builder.AppendLine(
+                "7. Do not copy the previous question data.");
+
+            if (string.Equals(
+                questionTypeCode,
+                "CLASSIFY_ANIMALS_BY_FOOD_HABITS",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                builder.AppendLine();
+                builder.AppendLine(
+                    "SPECIAL RULE FOR CLASSIFY ANIMALS BY FOOD HABITS:");
+
+                builder.AppendLine(
+                    "The instruction 'Classify each animal according to what it eats' " +
+                    "may be reused because it describes the activity.");
+
+                builder.AppendLine(
+                    "However, every new question must contain a different combination " +
+                    "of five animals from all previous questions.");
+
+                builder.AppendLine(
+                    "Do not copy any previous animals array.");
+
+                builder.AppendLine(
+                    "Use scientifically accurate Herbivore, Carnivore and Omnivore answers.");
+
+                builder.AppendLine(
+                    "Keep the correct answer order identical to the new animals array.");
+            }
+
+            return builder.ToString();
+        }
+
+        // ============================================================
         // OPENROUTER API CALL
-        // -----------------------------------------
+        // ============================================================
 
         private async Task<string> CallOpenRouterAsync(
             string apiKey,
             string model,
             string prompt,
             int maxRetries,
-            int timeoutSeconds)
+            int timeoutSeconds,
+            int maxOutputTokens)
         {
             var requestBody = new
             {
@@ -138,8 +451,11 @@ namespace kids_app.Services.AI
                     {
                         role = "system",
                         content =
-                            "You are an educational worksheet generator. " +
-                            "Return only valid JSON. Do not use Markdown fences."
+                            "You are a children's educational worksheet generator. " +
+                            "Generate accurate educational questions. " +
+                            "Return only complete valid JSON. " +
+                            "Never return Markdown, explanations or reasoning. " +
+                            "Never stop before completing the JSON response."
                     },
                     new
                     {
@@ -148,8 +464,14 @@ namespace kids_app.Services.AI
                     }
                 },
 
-                temperature = 0.7,
-                max_tokens = 8192,
+                temperature = 0.2,
+
+                max_tokens = maxOutputTokens,
+
+                reasoning = new
+                {
+                    effort = "none"
+                },
 
                 response_format = new
                 {
@@ -167,8 +489,7 @@ namespace kids_app.Services.AI
                     new AuthenticationHeaderValue("Bearer", apiKey);
 
                 request.Headers.Accept.Add(
-                    new MediaTypeWithQualityHeaderValue(
-                        "application/json"));
+                    new MediaTypeWithQualityHeaderValue("application/json"));
 
                 request.Headers.Add(
                     "X-Title",
@@ -194,16 +515,51 @@ namespace kids_app.Services.AI
                     if (response.IsSuccessStatusCode)
                     {
                         return ExtractOpenRouterOutput(
-                            responseBody);
+                            responseBody,
+                            model);
                     }
 
-                    // Do not retry daily quota or account-credit errors.
+                    // ====================================================
+                    // IMPORTANT: DAILY FREE-MODEL LIMIT
+                    // ====================================================
+
+                    // OpenRouter returns HTTP 429 for its daily free-model
+                    // limit. This is NOT a temporary rate limit.
+                    // Retrying cannot fix it, so stop immediately.
+                    if (IsDailyFreeModelLimit(responseBody))
+                    {
+                        string resetInformation = string.Empty;
+
+                        if (response.Headers.TryGetValues(
+                            "X-RateLimit-Reset",
+                            out var resetValues))
+                        {
+                            resetInformation =
+                                " Rate limit reset timestamp (Unix milliseconds): " +
+                                resetValues.FirstOrDefault();
+                        }
+
+                        _logger.LogError(
+                            "OpenRouter daily free-model limit exhausted. " +
+                            "No retries will be attempted. Response: {Response}",
+                            LimitError(responseBody));
+
+                        throw new InvalidOperationException(
+                            "OPENROUTER_DAILY_FREE_LIMIT: " +
+                            "The daily OpenRouter free-model request limit " +
+                            "has been exhausted. Wait until the provider resets " +
+                            "the limit or add credits to your OpenRouter account." +
+                            resetInformation);
+                    }
+
+                    // Other quota/account restrictions also stop immediately.
                     if (response.StatusCode ==
                             HttpStatusCode.PaymentRequired ||
                         IsQuotaExhausted(responseBody))
                     {
                         throw new InvalidOperationException(
-                            "OpenRouter free model limit or account restriction: " +
+                            "OPENROUTER_QUOTA_EXHAUSTED: " +
+                            "OpenRouter account quota or credits are insufficient. " +
                             LimitError(responseBody));
                     }
 
@@ -267,64 +623,198 @@ namespace kids_app.Services.AI
                 "OpenRouter request failed after all retries.");
         }
 
-        // -----------------------------------------
-        // READ OPENROUTER RESPONSE
-        // -----------------------------------------
+        // ============================================================
+        // EXTRACT OPENROUTER RESPONSE
+        // ============================================================
 
-        private static string ExtractOpenRouterOutput(
-            string responseBody)
+        private string ExtractOpenRouterOutput(
+            string responseBody,
+            string requestedModel)
         {
+            if (string.IsNullOrWhiteSpace(responseBody))
+            {
+                throw new InvalidOperationException(
+                    "OpenRouter returned an empty response body.");
+            }
+
             using JsonDocument document =
                 JsonDocument.Parse(responseBody);
 
             JsonElement root = document.RootElement;
 
-            if (!root.TryGetProperty("choices", out var choices) ||
+            string actualModel = "Unknown";
+
+            if (root.TryGetProperty(
+                "model",
+                out JsonElement modelElement))
+            {
+                actualModel = modelElement.GetString() ?? "Unknown";
+            }
+
+            _logger.LogInformation(
+                "OpenRouter model routing. Requested: {RequestedModel}, " +
+                "Actual: {ActualModel}",
+                requestedModel,
+                actualModel);
+
+            if (!root.TryGetProperty(
+                    "choices",
+                    out JsonElement choices) ||
                 choices.ValueKind != JsonValueKind.Array ||
                 choices.GetArrayLength() == 0)
             {
                 throw new InvalidOperationException(
-                    "OpenRouter returned no choices.");
+                    "OpenRouter returned no choices. Response: " +
+                    LimitError(responseBody));
             }
 
-            JsonElement message =
-                choices[0].GetProperty("message");
+            JsonElement choice = choices[0];
 
-            if (!message.TryGetProperty("content", out var content))
+            string finishReason = "unknown";
+
+            if (choice.TryGetProperty(
+                "finish_reason",
+                out JsonElement finishElement))
+            {
+                finishReason = finishElement.ToString();
+            }
+
+            if (string.Equals(
+                finishReason,
+                "length",
+                StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException(
-                    "OpenRouter returned no message content.");
+                    "AI output token limit reached. " +
+                    "The model stopped before completing the JSON response. " +
+                    "Actual model: " + actualModel);
+            }
+
+            if (!choice.TryGetProperty(
+                    "message",
+                    out JsonElement message) ||
+                message.ValueKind != JsonValueKind.Object)
+            {
+                throw new InvalidOperationException(
+                    "OpenRouter response does not contain a valid message.");
+            }
+
+            if (!message.TryGetProperty(
+                "content",
+                out JsonElement content))
+            {
+                throw new InvalidOperationException(
+                    "OpenRouter message does not contain content.");
             }
 
             if (content.ValueKind == JsonValueKind.String)
             {
-                return content.GetString() ?? string.Empty;
+                string? result = content.GetString();
+
+                if (!string.IsNullOrWhiteSpace(result))
+                    return result;
+
+                throw new InvalidOperationException(
+                    "OpenRouter returned empty text content.");
             }
 
-            // Also support array-style text content.
             if (content.ValueKind == JsonValueKind.Array)
             {
                 var builder = new StringBuilder();
 
-                foreach (var item in content.EnumerateArray())
+                foreach (JsonElement item in content.EnumerateArray())
                 {
-                    if (item.TryGetProperty("text", out var text) &&
-                        text.ValueKind == JsonValueKind.String)
+                    if (item.ValueKind == JsonValueKind.String)
                     {
-                        builder.Append(text.GetString());
+                        builder.Append(item.GetString());
+                        continue;
+                    }
+
+                    if (item.ValueKind != JsonValueKind.Object)
+                        continue;
+
+                    if (item.TryGetProperty(
+                            "text",
+                            out JsonElement textElement) &&
+                        textElement.ValueKind == JsonValueKind.String)
+                    {
+                        builder.Append(textElement.GetString());
+                    }
+                    else if (item.TryGetProperty(
+                                "content",
+                                out JsonElement contentElement) &&
+                             contentElement.ValueKind == JsonValueKind.String)
+                    {
+                        builder.Append(contentElement.GetString());
                     }
                 }
 
-                return builder.ToString();
+                string result = builder.ToString();
+
+                if (!string.IsNullOrWhiteSpace(result))
+                    return result;
+
+                throw new InvalidOperationException(
+                    "OpenRouter returned an array without readable text.");
+            }
+
+            if (content.ValueKind == JsonValueKind.Object)
+            {
+                if (content.TryGetProperty(
+                        "text",
+                        out JsonElement textElement) &&
+                    textElement.ValueKind == JsonValueKind.String)
+                {
+                    string? result = textElement.GetString();
+
+                    if (!string.IsNullOrWhiteSpace(result))
+                        return result;
+                }
+
+                if (content.TryGetProperty(
+                        "content",
+                        out JsonElement nestedContent) &&
+                    nestedContent.ValueKind == JsonValueKind.String)
+                {
+                    string? result = nestedContent.GetString();
+
+                    if (!string.IsNullOrWhiteSpace(result))
+                        return result;
+                }
+            }
+
+            string refusal = string.Empty;
+
+            if (message.TryGetProperty(
+                "refusal",
+                out JsonElement refusalElement))
+            {
+                refusal = refusalElement.ToString();
+            }
+
+            string reasoningInfo = string.Empty;
+
+            if (message.TryGetProperty(
+                "reasoning",
+                out JsonElement reasoningElement) &&
+                reasoningElement.ValueKind == JsonValueKind.String)
+            {
+                reasoningInfo =
+                    $"Reasoning characters: {reasoningElement.GetString()?.Length ?? 0}";
             }
 
             throw new InvalidOperationException(
-                "OpenRouter returned an unsupported content format.");
+                "OpenRouter returned no readable text content. " +
+                "Content format: " + content.ValueKind +
+                ". Finish reason: " + finishReason +
+                ". Actual model: " + actualModel +
+                ". " + reasoningInfo +
+                ". Refusal: " + refusal);
         }
 
-        // -----------------------------------------
+        // ============================================================
         // QUESTION VALIDATION
-        // -----------------------------------------
+        // ============================================================
 
         private static List<GeneratedQuestion>
             ParseAndValidateQuestions(
@@ -333,8 +823,10 @@ namespace kids_app.Services.AI
                 int questionTypeId)
         {
             if (string.IsNullOrWhiteSpace(outputText))
+            {
                 throw new InvalidOperationException(
                     "AI returned an empty response.");
+            }
 
             string jsonText = ExtractJson(outputText);
 
@@ -351,24 +843,35 @@ namespace kids_app.Services.AI
             catch (JsonException ex)
             {
                 throw new InvalidOperationException(
-                    "AI returned invalid question JSON.",
+                    $"AI returned invalid question JSON: {ex.Message}",
                     ex);
             }
 
             if (result?.Questions == null)
+            {
                 throw new InvalidOperationException(
                     "AI response does not contain a questions array.");
+            }
 
-            if (result.Questions.Count != questionCount)
+            if (result.Questions.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    "AI returned zero questions. Please regenerate the batch.");
+            }
+
+            if (result.Questions.Count > questionCount)
+            {
                 throw new InvalidOperationException(
                     $"AI returned {result.Questions.Count} questions, " +
-                    $"but {questionCount} were requested.");
+                    $"but only {questionCount} were requested.");
+            }
 
             var generatedQuestions =
                 new List<GeneratedQuestion>();
 
-            var uniqueQuestions = new HashSet<string>(
-                StringComparer.OrdinalIgnoreCase);
+            var uniqueQuestions =
+                new HashSet<string>(
+                    StringComparer.OrdinalIgnoreCase);
 
             for (int i = 0; i < result.Questions.Count; i++)
             {
@@ -376,30 +879,42 @@ namespace kids_app.Services.AI
 
                 if (item == null ||
                     string.IsNullOrWhiteSpace(item.QuestionText) ||
-                    string.IsNullOrWhiteSpace(item.CorrectAnswer) ||
                     item.QuestionData == null ||
+                    item.QuestionData.Value.ValueKind != JsonValueKind.Object ||
+                    item.CorrectAnswer == null ||
+                    item.CorrectAnswer.Value.ValueKind == JsonValueKind.Null ||
+                    item.CorrectAnswer.Value.ValueKind == JsonValueKind.Undefined ||
                     item.Marks <= 0)
                 {
                     throw new InvalidOperationException(
                         $"Invalid AI question at position {i + 1}.");
                 }
 
-                string questionData = JsonSerializer.Serialize(item.QuestionData);
+                string correctAnswer =
+                    item.CorrectAnswer.Value.ValueKind ==
+                        JsonValueKind.String
+                        ? item.CorrectAnswer.Value.GetString() ?? string.Empty
+                        : item.CorrectAnswer.Value.GetRawText();
 
-                string combinedQuestion =
-                    item.QuestionText + " " +
-                    questionData + " " +
-                    item.CorrectAnswer;
+                if (string.IsNullOrWhiteSpace(correctAnswer))
+                {
+                    throw new InvalidOperationException(
+                        $"Missing correct answer at position {i + 1}.");
+                }
 
-                string normalized = Regex.Replace(
-                    combinedQuestion.ToLowerInvariant(),
-                    @"[^\p{L}\p{N}]",
-                    "");
+                string questionData =
+                    item.QuestionData.Value.GetRawText();
+
+                string normalized = NormalizeQuestion(
+                    item.QuestionText,
+                    questionData);
 
                 if (!uniqueQuestions.Add(normalized))
                 {
                     throw new InvalidOperationException(
-                        $"Exact duplicate question detected at position {i + 1}.");
+                        $"Exact duplicate question detected at position {i + 1}. " +
+                        $"QuestionText: {item.QuestionText}. " +
+                        $"QuestionData: {LimitError(questionData)}");
                 }
 
                 generatedQuestions.Add(new GeneratedQuestion
@@ -407,9 +922,8 @@ namespace kids_app.Services.AI
                     QuestionNumber = i + 1,
                     QuestionTypeId = questionTypeId,
                     QuestionText = item.QuestionText.Trim(),
-                    QuestionDataJson = JsonSerializer.Serialize(
-                        item.QuestionData),
-                    CorrectAnswer = item.CorrectAnswer.Trim(),
+                    QuestionDataJson = questionData,
+                    CorrectAnswer = correctAnswer.Trim(),
                     Marks = item.Marks
                 });
             }
@@ -417,9 +931,27 @@ namespace kids_app.Services.AI
             return generatedQuestions;
         }
 
-        // -----------------------------------------
-        // HELPERS
-        // -----------------------------------------
+        // ============================================================
+        // DUPLICATE CHECK
+        // ============================================================
+
+        private static string NormalizeQuestion(
+            string questionText,
+            string? questionData)
+        {
+            string combined =
+                (questionText ?? string.Empty) + " " +
+                (questionData ?? string.Empty);
+
+            return Regex.Replace(
+                combined.ToLowerInvariant(),
+                @"[^\p{L}\p{N}]",
+                "");
+        }
+
+        // ============================================================
+        // EXTRACT JSON
+        // ============================================================
 
         private static string ExtractJson(string output)
         {
@@ -449,6 +981,65 @@ namespace kids_app.Services.AI
             return cleaned;
         }
 
+        // ============================================================
+        // RETRYABLE GENERATION ERRORS
+        // ============================================================
+
+        private static bool IsRetryableGenerationError(string message)
+        {
+            // Provider quota errors must never enter the outer retry loop.
+            if (message.Contains(
+                    "OPENROUTER_DAILY_FREE_LIMIT",
+                    StringComparison.OrdinalIgnoreCase) ||
+                message.Contains(
+                    "OPENROUTER_QUOTA_EXHAUSTED",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            string[] retryableErrors =
+            {
+                "invalid question JSON",
+                "does not contain a questions array",
+                "output token limit reached",
+                "no readable text content",
+                "empty text content",
+                "empty response body",
+                "without readable text",
+                "does not contain content",
+                "does not contain a valid message",
+                "returned no choices",
+                "invalid AI question",
+                "missing correct answer",
+                "duplicate question detected",
+                "exact duplicate question",
+                "returned zero questions"
+            };
+
+            return retryableErrors.Any(error =>
+                message.Contains(
+                    error,
+                    StringComparison.OrdinalIgnoreCase));
+        }
+
+        // ============================================================
+        // HTTP HELPERS
+        // ============================================================
+
+        private static bool IsDailyFreeModelLimit(string responseBody)
+        {
+            if (string.IsNullOrWhiteSpace(responseBody))
+                return false;
+
+            string message = responseBody.ToLowerInvariant();
+
+            return message.Contains("free-models-per-day") ||
+                   message.Contains("openrouter_free_tier_daily") ||
+                   message.Contains("free model daily limit") ||
+                   message.Contains("free-model daily limit");
+        }
+
         private static bool IsTransientStatusCode(
             HttpStatusCode statusCode)
         {
@@ -462,12 +1053,17 @@ namespace kids_app.Services.AI
 
         private static bool IsQuotaExhausted(string responseBody)
         {
+            if (string.IsNullOrWhiteSpace(responseBody))
+                return false;
+
             string message = responseBody.ToLowerInvariant();
 
             return message.Contains("daily limit") ||
                    message.Contains("daily quota") ||
                    message.Contains("insufficient credits") ||
-                   message.Contains("free model limit exceeded");
+                   message.Contains("free model limit exceeded") ||
+                   message.Contains("free-models-per-day") ||
+                   message.Contains("openrouter_free_tier_daily");
         }
 
         private static TimeSpan GetRetryDelay(
@@ -479,7 +1075,8 @@ namespace kids_app.Services.AI
                 return TimeSpan.FromSeconds(
                     Math.Clamp(
                         retryAfter.Delta.Value.TotalSeconds,
-                        1, 30));
+                        1,
+                        30));
             }
 
             if (retryAfter?.Date != null)

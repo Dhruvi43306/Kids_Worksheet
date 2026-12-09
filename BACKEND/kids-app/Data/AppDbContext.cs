@@ -25,6 +25,8 @@ namespace kids_app.Data
         public DbSet<VisualStyleItem> VisualStyleItems { get; set; }
         public DbSet<PreGeneratedWorksheet> PreGeneratedWorksheets { get; set; }
 
+        public DbSet<UserFeedback> UserFeedbacks { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -303,6 +305,43 @@ namespace kids_app.Data
             {
                 entity.ToTable("generatedquestions");
                 entity.HasKey(x => x.GeneratedQuestionId);
+            });
+
+            modelBuilder.Entity<UserFeedback>(entity =>
+            {
+                entity.ToTable("userfeedbacks");
+
+                entity.HasKey(x => x.FeedbackId);
+
+                entity.Property(x => x.Name)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(x => x.Email)
+                    .IsRequired()
+                    .HasMaxLength(150);
+
+                entity.Property(x => x.UserRole)
+                    .IsRequired()
+                    .HasMaxLength(30);
+
+                entity.Property(x => x.Rating)
+                    .IsRequired();
+
+                entity.Property(x => x.FeedbackCategory)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(x => x.Message)
+                    .IsRequired()
+                    .HasMaxLength(2000);
+
+                entity.Property(x => x.Status)
+                    .IsRequired()
+                    .HasMaxLength(20);
+
+                entity.Property(x => x.CreatedAt)
+                    .IsRequired();
             });
 
         }

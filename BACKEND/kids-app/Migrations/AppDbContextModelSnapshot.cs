@@ -40,7 +40,7 @@ namespace kids_app.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Difficulties");
+                    b.ToTable("difficulties", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.GeneratedQuestion", b =>
@@ -78,7 +78,7 @@ namespace kids_app.Migrations
 
                     b.HasIndex("QuestionTypeId");
 
-                    b.ToTable("GeneratedQuestions");
+                    b.ToTable("generatedquestions", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.GeneratedWorksheet", b =>
@@ -134,7 +134,7 @@ namespace kids_app.Migrations
 
                     b.HasIndex("VisualStyleId");
 
-                    b.ToTable("GeneratedWorksheets");
+                    b.ToTable("generatedworksheets", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.LearningLevel", b =>
@@ -167,7 +167,7 @@ namespace kids_app.Migrations
                     b.HasIndex("LevelName")
                         .IsUnique();
 
-                    b.ToTable("LearningLevels");
+                    b.ToTable("learninglevels", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.PreGeneratedWorksheet", b =>
@@ -226,7 +226,7 @@ namespace kids_app.Migrations
 
                     b.HasIndex("TopicLevelConfigurationId", "DifficultyId", "WorksheetCategoryId");
 
-                    b.ToTable("PreGeneratedWorksheets");
+                    b.ToTable("pregeneratedworksheets", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.QuestionCountOption", b =>
@@ -249,7 +249,7 @@ namespace kids_app.Migrations
                     b.HasIndex("TopicLevelConfigurationId", "QuestionCount")
                         .IsUnique();
 
-                    b.ToTable("QuestionCountOptions");
+                    b.ToTable("questioncountoptions", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.QuestionTemplate", b =>
@@ -295,6 +295,10 @@ namespace kids_app.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("longtext");
 
+                    b.Property<string>("GenerationMode")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
 
@@ -315,7 +319,7 @@ namespace kids_app.Migrations
 
                     b.HasIndex("WorksheetCategoryId");
 
-                    b.ToTable("QuestionTypes");
+                    b.ToTable("questiontypes", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.Subject", b =>
@@ -340,7 +344,7 @@ namespace kids_app.Migrations
                     b.HasIndex("slug")
                         .IsUnique();
 
-                    b.ToTable("Subjects");
+                    b.ToTable("subjects", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.TopicLevelConfiguration", b =>
@@ -371,7 +375,7 @@ namespace kids_app.Migrations
                     b.HasIndex("TopicId", "LevelId")
                         .IsUnique();
 
-                    b.ToTable("TopicLevelConfigurations");
+                    b.ToTable("topiclevelconfigurations", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.TopicLevelDifficulty", b =>
@@ -386,7 +390,7 @@ namespace kids_app.Migrations
 
                     b.HasIndex("DifficultyId");
 
-                    b.ToTable("TopicLevelDifficulties");
+                    b.ToTable("topicleveldifficulties", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.TopicLevelQuestionType", b =>
@@ -401,7 +405,7 @@ namespace kids_app.Migrations
 
                     b.HasIndex("QuestionTypeId");
 
-                    b.ToTable("TopicLevelQuestionTypes");
+                    b.ToTable("topiclevelquestiontypes", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.TopicLevelVisualStyle", b =>
@@ -416,7 +420,54 @@ namespace kids_app.Migrations
 
                     b.HasIndex("VisualStyleId");
 
-                    b.ToTable("TopicLevelVisualStyles");
+                    b.ToTable("topiclevelvisualstyles", (string)null);
+                });
+
+            modelBuilder.Entity("kids_app.Models.UserFeedback", b =>
+                {
+                    b.Property<int>("FeedbackId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("FeedbackCategory")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("UserRole")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.HasKey("FeedbackId");
+
+                    b.ToTable("userfeedbacks", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.VisualStyle", b =>
@@ -443,7 +494,7 @@ namespace kids_app.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("VisualStyles");
+                    b.ToTable("visualstyles", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.VisualStyleItem", b =>
@@ -474,7 +525,7 @@ namespace kids_app.Migrations
                     b.HasIndex("VisualStyleId", "ItemName")
                         .IsUnique();
 
-                    b.ToTable("VisualStyleItems");
+                    b.ToTable("visualstyleitems", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.WorksheetCategory", b =>
@@ -509,7 +560,7 @@ namespace kids_app.Migrations
                     b.HasIndex("TopicId", "code")
                         .IsUnique();
 
-                    b.ToTable("worksheetCategories");
+                    b.ToTable("worksheetcategories", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.WorksheetTopics", b =>
@@ -540,7 +591,7 @@ namespace kids_app.Migrations
                     b.HasIndex("SubjectId", "Slug")
                         .IsUnique();
 
-                    b.ToTable("WorksheetTopics");
+                    b.ToTable("worksheettopics", (string)null);
                 });
 
             modelBuilder.Entity("kids_app.Models.GeneratedQuestion", b =>
@@ -600,8 +651,7 @@ namespace kids_app.Migrations
                     b.HasOne("kids_app.Models.WorksheetCategory", "WorksheetCategory")
                         .WithMany()
                         .HasForeignKey("WorksheetCategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("kids_app.Models.TopicLevelDifficulty", "TopicLevelDifficulty")
                         .WithMany()
