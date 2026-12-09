@@ -374,104 +374,147 @@ export default function LevelCategorySection({
   onToggle,
   onSetQuestionTypeIds,
 }: Props) {
+  const [levelsOpen, setLevelsOpen] = useState(true);
   const totalSelected = selectedQuestionTypeIds.length;
 
   const showLevels = view === "levels" || view === "both";
   const showCategories = view === "categories" || view === "both";
 
+  const selectedLevelObj = levels.find((l) => l.levelId === selectedLevelId);
+
   return (
     <>
       {showLevels && (
         <div className="lcs__level-wrap">
-          <div className="lcs__section-head">
-            <h3 className="lcs__section-title">Learning Level</h3>
+          <div
+            role="button"
+            tabIndex={0}
+            className="wg__acc-trigger"
+            onClick={() => setLevelsOpen((prev) => !prev)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setLevelsOpen((prev) => !prev);
+              }
+            }}
+            aria-expanded={levelsOpen}
+            aria-controls="wg-level-panel"
+          >
+            <span className="wg__acc-left">
+              <span className="lcs__section-title">Learning Level</span>
+              {selectedLevelObj && (
+                <span className="wg__acc-value">
+                  {selectedLevelObj.levelName}
+                </span>
+              )}
+            </span>
+
+            <span
+              className={`wg__acc-chevron${levelsOpen ? " wg__acc-chevron--open" : ""}`}
+              aria-hidden="true"
+            >
+              ▾
+            </span>
           </div>
 
-          <p className="lcs__section-hint">
-            Choose the grade or level that matches your learner.
-          </p>
+          <AnimatePresence initial={false}>
+            {levelsOpen && (
+              <motion.div
+                id="wg-level-panel"
+                className="wg__acc-body"
+                variants={collapseVariants}
+                initial="closed"
+                animate="open"
+                exit="closed"
+              >
+                <p className="lcs__section-hint">
+                  Choose the grade or level that matches your learner.
+                </p>
 
-          {loadingLevels && <LevelSkeleton />}
+                {loadingLevels && <LevelSkeleton />}
 
-          {!loadingLevels && levels.length === 0 && (
-            <p className="lcs__section-hint">No levels available.</p>
-          )}
+                {!loadingLevels && levels.length === 0 && (
+                  <p className="lcs__section-hint">No levels available.</p>
+                )}
 
-          {!loadingLevels && levels.length > 0 && (
-            <div className="lcs__level-grid">
-              {levels.map((level, i) => {
-                const ui = LEVEL_UI[i % LEVEL_UI.length];
-                const selected = selectedLevelId === level.levelId;
+                {!loadingLevels && levels.length > 0 && (
+                  <div className="lcs__level-grid">
+                    {levels.map((level, i) => {
+                      const ui = LEVEL_UI[i % LEVEL_UI.length];
+                      const selected = selectedLevelId === level.levelId;
 
-                const ageLabel =
-                  level.minAge != null && level.maxAge != null
-                    ? `Ages ${level.minAge}–${level.maxAge}`
-                    : null;
+                      const ageLabel =
+                        level.minAge != null && level.maxAge != null
+                          ? `Ages ${level.minAge}–${level.maxAge}`
+                          : null;
 
-                return (
-                  <motion.button
-                    key={level.levelId}
-                    type="button"
-                    className={`lcs__level-card${
-                      selected ? " lcs__level-card--selected" : ""
-                    }`}
-                    style={
-                      {
-                        "--lc-color": ui.color,
-                      } as CSSProperties
-                    }
-                    onClick={() => onLevelSelect(level.levelId)}
-                    aria-pressed={selected}
-                    custom={i}
-                    variants={cardVariants}
-                    initial="hidden"
-                    animate="visible"
-                    whileHover={{
-                      y: -3,
-                      transition: { duration: 0.16 },
-                    }}
-                    whileTap={{ scale: 0.97 }}
-                  >
-                    <span className="lcs__level-icon" aria-hidden="true">
-                      {ui.icon}
-                    </span>
-
-                    <span className="lcs__level-name">
-                      {level.levelName}
-                    </span>
-
-                    {ageLabel && (
-                      <span className="lcs__level-age">{ageLabel}</span>
-                    )}
-
-                    <AnimatePresence>
-                      {selected && (
-                        <motion.span
-                          className="lcs__level-check"
-                          initial={{ scale: 0, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0, opacity: 0 }}
-                          transition={{
-                            type: "spring",
-                            stiffness: 400,
-                            damping: 18,
+                      return (
+                        <motion.button
+                          key={level.levelId}
+                          type="button"
+                          className={`lcs__level-card${
+                            selected ? " lcs__level-card--selected" : ""
+                          }`}
+                          style={
+                            {
+                              "--lc-color": ui.color,
+                            } as CSSProperties
+                          }
+                          onClick={() => onLevelSelect(level.levelId)}
+                          aria-pressed={selected}
+                          custom={i}
+                          variants={cardVariants}
+                          initial="hidden"
+                          animate="visible"
+                          whileHover={{
+                            x: 2,
+                            transition: { duration: 0.14 },
                           }}
-                          aria-hidden="true"
+                          whileTap={{ scale: 0.98 }}
                         >
-                          ✓
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
+                          <span className="lcs__level-icon" aria-hidden="true">
+                            {ui.icon}
+                          </span>
 
-                    <span
-                      className="lcs__level-stripe"
-                      aria-hidden="true"
-                    />
-                  </motion.button>
-                );
-              })}
-            </div>
-          )}
+                          <span className="lcs__level-name">
+                            {level.levelName}
+                          </span>
+
+                          {ageLabel && (
+                            <span className="lcs__level-age">{ageLabel}</span>
+                          )}
+
+                          <AnimatePresence>
+                            {selected && (
+                              <motion.span
+                                className="lcs__level-check"
+                                initial={{ scale: 0, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0, opacity: 0 }}
+                                transition={{
+                                  type: "spring",
+                                  stiffness: 400,
+                                  damping: 18,
+                                }}
+                                aria-hidden="true"
+                              >
+                                ✓
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
+
+                          <span
+                            className="lcs__level-stripe"
+                            aria-hidden="true"
+                          />
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
 

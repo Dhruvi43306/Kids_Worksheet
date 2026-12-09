@@ -5,7 +5,12 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sparkles,
+} from "lucide-react";
 
 import "@/app/index.css";
 import "@/app/worksheets/worksheet-generator.css";
@@ -124,6 +129,7 @@ export default function WorksheetGenerator({
   const [loadingOptions, setLoadingOptions] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
 
   // ============================================================
   // LEARNING LEVEL STATE
@@ -719,63 +725,83 @@ export default function WorksheetGenerator({
                 </p>
               </div>
 
-              <div className="wg__progress" role="list">
-                {STEPS.map((step, i) => {
-                  const done = stepsDone[i];
-                  const active =
-                    !done && (i === 0 || stepsDone[i - 1]);
-
-                  return (
-                    <div
-                      key={step.label}
-                      style={{ display: "flex", alignItems: "center" }}
+              <div className="wg__card-header-right">
+                <AnimatePresence>
+                  {!isLeftSidebarOpen && (
+                    <motion.button
+                      type="button"
+                      className="wg__sidebar-reopen"
+                      onClick={() => setIsLeftSidebarOpen(true)}
+                      aria-label="Open worksheet options sidebar"
+                      initial={{ opacity: 0, scale: 0.94, x: -8 }}
+                      animate={{ opacity: 1, scale: 1, x: 0 }}
+                      exit={{ opacity: 0, scale: 0.94, x: -8 }}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
                     >
-                      <motion.div
-                        role="listitem"
-                        className={`wg__progress-step${
-                          done
-                            ? " wg__progress-step--done"
-                            : active
-                              ? " wg__progress-step--active"
-                              : ""
-                        }`}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.25 }}
+                      <PanelLeftOpen size={16} aria-hidden="true" />
+                      <span>Show Options</span>
+                    </motion.button>
+                  )}
+                </AnimatePresence>
+
+                <div className="wg__progress" role="list">
+                  {STEPS.map((step, i) => {
+                    const done = stepsDone[i];
+                    const active =
+                      !done && (i === 0 || stepsDone[i - 1]);
+
+                    return (
+                      <div
+                        key={step.label}
+                        style={{ display: "flex", alignItems: "center" }}
                       >
-                        <span className="wg__progress-num">
-                          {done
-                            ? "✓"
-                            : String(i + 1).padStart(2, "0")}
-                        </span>
-
-                        {step.label}
-                      </motion.div>
-
-                      {i < STEPS.length - 1 && (
-                        <span
-                          className="wg__progress-arrow"
-                          aria-hidden="true"
+                        <motion.div
+                          role="listitem"
+                          className={`wg__progress-step${
+                            done
+                              ? " wg__progress-step--done"
+                              : active
+                                ? " wg__progress-step--active"
+                                : ""
+                          }`}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.25 }}
                         >
-                          ›
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                          <span className="wg__progress-num">
+                            {done
+                              ? "✓"
+                              : String(i + 1).padStart(2, "0")}
+                          </span>
 
-              <div className="wg__progress-mobile" aria-live="polite">
-                Step{" "}
-                <strong>
-                  {Math.min(activeMobileStep, STEPS.length)} of{" "}
-                  {STEPS.length}
-                </strong>
-                {" — "}
-                {
-                  STEPS[
-                    Math.min(activeMobileStep - 1, STEPS.length - 1)
-                  ]?.label
-                }
+                          {step.label}
+                        </motion.div>
+
+                        {i < STEPS.length - 1 && (
+                          <span
+                            className="wg__progress-arrow"
+                            aria-hidden="true"
+                          >
+                            ›
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="wg__progress-mobile" aria-live="polite">
+                  Step{" "}
+                  <strong>
+                    {Math.min(activeMobileStep, STEPS.length)} of{" "}
+                    {STEPS.length}
+                  </strong>
+                  {" — "}
+                  {
+                    STEPS[
+                      Math.min(activeMobileStep - 1, STEPS.length - 1)
+                    ]?.label
+                  }
+                </div>
               </div>
             </div>
 
@@ -798,64 +824,103 @@ export default function WorksheetGenerator({
                   TWO SIDEBAR LAYOUT
               ================================================== */}
 
-              <div className="wg__sidebar-layout">
+              <div
+                className={`wg__sidebar-layout${
+                  !isLeftSidebarOpen
+                    ? " wg__sidebar-layout--collapsed"
+                    : ""
+                }`}
+              >
                 {/* LEFT SIDEBAR */}
-                <aside className="wg__sidebar wg__sidebar-left">
-                  {/* LEARNING LEVEL */}
-                  <div className="wg__sidebar-level">
-                    <LevelCategorySection
-                      view="levels"
-                      levels={levels}
-                      selectedLevelId={config.levelId}
-                      loadingLevels={loadingLevels}
-                      onLevelSelect={handleLevelSelect}
-                      categories={groupedCategories}
-                      loadingCategories={
-                        loadingOptions || loadingCategories
-                      }
-                      error={null}
-                      selectedCategoryId={config.categoryId}
-                      onCategorySelect={handleCategorySelect}
-                      selectedQuestionTypeIds={config.questionTypeIds}
-                      onToggle={toggleQuestionType}
-                      onSetQuestionTypeIds={setQuestionTypeIds}
-                    />
-                  </div>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {isLeftSidebarOpen && (
+                    <motion.aside
+                      key="wg-left-sidebar"
+                      className="wg__sidebar wg__sidebar-left"
+                      initial={{ opacity: 0, x: -24 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -24 }}
+                      transition={{ duration: 0.24, ease: "easeInOut" }}
+                    >
+                      <div className="wg__sidebar-top">
+                        <span className="wg__sidebar-top-label">
+                          Worksheet Options
+                        </span>
 
-                  {/* DIFFICULTY */}
-                  <div className="wg__sidebar-difficulty">
-                    <DifficultySection
-                      difficulty={difficulty}
-                      selectedId={config.difficultyId}
-                      loading={loadingOptions}
-                      ui={difficultyUI}
-                      onSelect={handleDifficultySelect}
-                    />
-                  </div>
+                        <button
+                          type="button"
+                          className="wg__sidebar-toggle"
+                          onClick={() => setIsLeftSidebarOpen(false)}
+                          aria-label="Hide worksheet options sidebar"
+                          title="Hide options"
+                        >
+                          <PanelLeftClose size={16} aria-hidden="true" />
+                          <span>Hide</span>
+                        </button>
+                      </div>
 
-                  {/* QUESTION COUNT */}
-                  <div className="wg__sidebar-count">
-                    <QuestionCountSection
-                      questionCount={questionCount}
-                      selectedId={config.questionCountOptionId}
-                      onSelect={handleQuestionCountSelect}
-                      isLoading={loadingOptions}
-                    />
-                  </div>
+                      {/* LEARNING LEVEL */}
+                      <div className="wg__sidebar-level">
+                        <LevelCategorySection
+                          view="levels"
+                          levels={levels}
+                          selectedLevelId={config.levelId}
+                          loadingLevels={loadingLevels}
+                          onLevelSelect={handleLevelSelect}
+                          categories={groupedCategories}
+                          loadingCategories={
+                            loadingOptions || loadingCategories
+                          }
+                          error={null}
+                          selectedCategoryId={config.categoryId}
+                          onCategorySelect={handleCategorySelect}
+                          selectedQuestionTypeIds={config.questionTypeIds}
+                          onToggle={toggleQuestionType}
+                          onSetQuestionTypeIds={setQuestionTypeIds}
+                        />
+                      </div>
 
-                  {/* VISUAL STYLE */}
-                  <div className="wg__sidebar-visual">
-                    <VisualStyleSection
-                      visualStyles={visualStyles}
-                      selectedId={config.visualStyleId}
-                      onSelect={handleVisualStyleSelect}
-                      isLoading={loadingOptions}
-                    />
-                  </div>
-                </aside>
+                      {/* DIFFICULTY */}
+                      <div className="wg__sidebar-difficulty">
+                        <DifficultySection
+                          difficulty={difficulty}
+                          selectedId={config.difficultyId}
+                          loading={loadingOptions}
+                          ui={difficultyUI}
+                          onSelect={handleDifficultySelect}
+                        />
+                      </div>
+
+                      {/* QUESTION COUNT */}
+                      <div className="wg__sidebar-count">
+                        <QuestionCountSection
+                          questionCount={questionCount}
+                          selectedId={config.questionCountOptionId}
+                          onSelect={handleQuestionCountSelect}
+                          isLoading={loadingOptions}
+                        />
+                      </div>
+
+                      {/* VISUAL STYLE */}
+                      <div className="wg__sidebar-visual">
+                        <VisualStyleSection
+                          visualStyles={visualStyles}
+                          selectedId={config.visualStyleId}
+                          onSelect={handleVisualStyleSelect}
+                          isLoading={loadingOptions}
+                        />
+                      </div>
+                    </motion.aside>
+                  )}
+                </AnimatePresence>
 
                 {/* RIGHT SIDEBAR */}
-                <aside className="wg__sidebar wg__sidebar-right">
+                <motion.aside
+                  className="wg__sidebar wg__sidebar-right"
+                  initial={false}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.24, ease: "easeInOut" }}
+                >
                   <LevelCategorySection
                     view="categories"
                     levels={levels}
@@ -873,7 +938,7 @@ export default function WorksheetGenerator({
                     onToggle={toggleQuestionType}
                     onSetQuestionTypeIds={setQuestionTypeIds}
                   />
-                </aside>
+                </motion.aside>
               </div>
 
               {/* ==================================================
