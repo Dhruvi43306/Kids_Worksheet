@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import "@/app/index.css";
 import type { LearningLevel, WorksheetCategory } from "./types";
@@ -51,9 +52,7 @@ function getCategoryIcon(
   code: string | null | undefined,
   index: number,
 ): string {
-  const safeCode = code ?? "";
-
-  const lower = safeCode.toLowerCase().replace(/\s+/g, "-");
+  const lower = (code ?? "").toLowerCase().replace(/\s+/g, "-");
 
   for (const key of Object.keys(CATEGORY_CODE_ICONS)) {
     if (lower.includes(key)) {
@@ -92,7 +91,6 @@ const cardVariants = {
     opacity: 0,
     y: 10,
   },
-
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
@@ -113,7 +111,6 @@ const collapseVariants = {
       ease: "easeOut" as const,
     },
   },
-
   closed: {
     height: 0,
     opacity: 0,
@@ -125,15 +122,20 @@ const collapseVariants = {
 };
 
 interface Props {
+  view?: "levels" | "categories" | "both";
+
   levels: LearningLevel[];
   selectedLevelId: number;
   loadingLevels: boolean;
   onLevelSelect: (levelId: number) => void;
+
   categories: WorksheetCategory[];
   loadingCategories: boolean;
   error: string | null;
+
   selectedCategoryId: number | null;
   onCategorySelect: (categoryId: number) => void;
+
   selectedQuestionTypeIds: number[];
   onToggle: (categoryId: number, questionTypeId: number) => void;
   onSetQuestionTypeIds: (categoryId: number, ids: number[]) => void;
@@ -161,15 +163,13 @@ function CategoryCard({
   const [open, setOpen] = useState(false);
 
   const icon = getCategoryIcon(cat.code, catIndex);
+  const questionTypes = cat.questionTypes ?? [];
 
   const categorySelected =
     selectedCategoryId === cat.worksheetCategoryId;
 
-  const catQtIds = (cat.questionTypes ?? []).map(
-    (qt) => qt.questionTypeId,
-  );
+  const catQtIds = questionTypes.map((qt) => qt.questionTypeId);
 
-  // Only display selections belonging to the currently selected category.
   const selectedInCat = categorySelected
     ? catQtIds.filter((id) => selectedQuestionTypeIds.includes(id))
     : [];
@@ -182,8 +182,6 @@ function CategoryCard({
   const hasSelection = selCount > 0;
 
   function handleSelectAll() {
-    // Selecting all replaces the previous category selection.
-    // Deselecting all clears the current category selection.
     onSetQuestionTypeIds(
       cat.worksheetCategoryId,
       allSelected ? [] : catQtIds,
@@ -200,16 +198,11 @@ function CategoryCard({
       initial="hidden"
       animate="visible"
     >
-      {/* ======================================================
-          CATEGORY HEADER
-      ====================================================== */}
-
       <button
         type="button"
         className="lcs__cat-card-header"
         onClick={() => {
           onCategorySelect(cat.worksheetCategoryId);
-
           setOpen((value) => !value);
         }}
         aria-expanded={open}
@@ -224,22 +217,16 @@ function CategoryCard({
 
           <span className="lcs__cat-meta">
             <span className="lcs__cat-count">
-              {cat.questionTypes.length}{" "}
-              {cat.questionTypes.length === 1 ? "activity" : "activities"}
+              {questionTypes.length}{" "}
+              {questionTypes.length === 1 ? "activity" : "activities"}
             </span>
 
             {hasSelection && (
               <motion.span
                 className="lcs__cat-badge"
                 key={selCount}
-                initial={{
-                  scale: 0.7,
-                  opacity: 0,
-                }}
-                animate={{
-                  scale: 1,
-                  opacity: 1,
-                }}
+                initial={{ scale: 0.7, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
                 transition={{
                   type: "spring",
                   stiffness: 400,
@@ -260,10 +247,6 @@ function CategoryCard({
         </span>
       </button>
 
-      {/* ======================================================
-          QUESTION TYPES
-      ====================================================== */}
-
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -275,7 +258,6 @@ function CategoryCard({
             exit="closed"
           >
             <div className="lcs__cat-body-inner">
-              {/* SELECT ALL */}
               <div className="lcs__cat-select-row">
                 <button
                   type="button"
@@ -293,13 +275,10 @@ function CategoryCard({
                 </button>
               </div>
 
-              {/* QUESTION TYPE LIST */}
-              {cat.questionTypes.map((qt, qtIndex) => {
+              {questionTypes.map((qt, qtIndex) => {
                 const selected =
                   categorySelected &&
                   selectedQuestionTypeIds.includes(qt.questionTypeId);
-
-                const qtIcon = getQtIcon(qtIndex);
 
                 return (
                   <motion.button
@@ -308,21 +287,15 @@ function CategoryCard({
                     className={`lcs__qt-card${
                       selected ? " lcs__qt-card--selected" : ""
                     }`}
-                    onClick={() => {
+                    onClick={() =>
                       onToggle(
                         cat.worksheetCategoryId,
                         qt.questionTypeId,
-                      );
-                    }}
+                      )
+                    }
                     aria-pressed={selected}
-                    initial={{
-                      opacity: 0,
-                      x: -6,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      x: 0,
-                    }}
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
                     transition={{
                       duration: 0.2,
                       delay: qtIndex * 0.04,
@@ -330,23 +303,21 @@ function CategoryCard({
                     }}
                     whileHover={{
                       x: 2,
-                      transition: {
-                        duration: 0.12,
-                      },
+                      transition: { duration: 0.12 },
                     }}
-                    whileTap={{
-                      scale: 0.98,
-                    }}
+                    whileTap={{ scale: 0.98 }}
                   >
                     <span className="lcs__qt-icon" aria-hidden="true">
-                      {qtIcon}
+                      {getQtIcon(qtIndex)}
                     </span>
 
                     <span className="lcs__qt-text">
                       <span className="lcs__qt-name">{qt.typeName}</span>
 
                       {qt.description && (
-                        <span className="lcs__qt-desc">{qt.description}</span>
+                        <span className="lcs__qt-desc">
+                          {qt.description}
+                        </span>
                       )}
                     </span>
 
@@ -385,6 +356,8 @@ function CategorySelectionSkeleton() {
 }
 
 export default function LevelCategorySection({
+  view = "both",
+
   levels,
   selectedLevelId,
   loadingLevels,
@@ -403,226 +376,194 @@ export default function LevelCategorySection({
 }: Props) {
   const totalSelected = selectedQuestionTypeIds.length;
 
+  const showLevels = view === "levels" || view === "both";
+  const showCategories = view === "categories" || view === "both";
+
   return (
     <>
-      {/* ======================================================
-          LEVEL SECTION
-      ====================================================== */}
+      {showLevels && (
+        <div className="lcs__level-wrap">
+          <div className="lcs__section-head">
+            <h3 className="lcs__section-title">Learning Level</h3>
+          </div>
 
-      <div className="lcs__level-wrap">
-        <div className="lcs__section-head">
-          <h3 className="lcs__section-title">Learning Level</h3>
-        </div>
+          <p className="lcs__section-hint">
+            Choose the grade or level that matches your learner.
+          </p>
 
-        <p className="lcs__section-hint">
-          Choose the grade or level that matches your learner.
-        </p>
+          {loadingLevels && <LevelSkeleton />}
 
-        {loadingLevels && <LevelSkeleton />}
+          {!loadingLevels && levels.length === 0 && (
+            <p className="lcs__section-hint">No levels available.</p>
+          )}
 
-        {!loadingLevels && levels.length === 0 && (
-          <p className="lcs__section-hint">No levels available.</p>
-        )}
+          {!loadingLevels && levels.length > 0 && (
+            <div className="lcs__level-grid">
+              {levels.map((level, i) => {
+                const ui = LEVEL_UI[i % LEVEL_UI.length];
+                const selected = selectedLevelId === level.levelId;
 
-        {!loadingLevels && levels.length > 0 && (
-          <div className="lcs__level-grid">
-            {levels.map((level, i) => {
-              const ui = LEVEL_UI[i % LEVEL_UI.length];
+                const ageLabel =
+                  level.minAge != null && level.maxAge != null
+                    ? `Ages ${level.minAge}–${level.maxAge}`
+                    : null;
 
-              const selected = selectedLevelId === level.levelId;
+                return (
+                  <motion.button
+                    key={level.levelId}
+                    type="button"
+                    className={`lcs__level-card${
+                      selected ? " lcs__level-card--selected" : ""
+                    }`}
+                    style={
+                      {
+                        "--lc-color": ui.color,
+                      } as CSSProperties
+                    }
+                    onClick={() => onLevelSelect(level.levelId)}
+                    aria-pressed={selected}
+                    custom={i}
+                    variants={cardVariants}
+                    initial="hidden"
+                    animate="visible"
+                    whileHover={{
+                      y: -3,
+                      transition: { duration: 0.16 },
+                    }}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    <span className="lcs__level-icon" aria-hidden="true">
+                      {ui.icon}
+                    </span>
 
-              const ageLabel =
-                level.minAge != null && level.maxAge != null
-                  ? `Ages ${level.minAge}–${level.maxAge}`
-                  : null;
+                    <span className="lcs__level-name">
+                      {level.levelName}
+                    </span>
 
-              return (
-                <motion.button
-                  key={level.levelId}
-                  type="button"
-                  className={`lcs__level-card${
-                    selected ? " lcs__level-card--selected" : ""
-                  }`}
-                  style={
-                    {
-                      "--lc-color": ui.color,
-                    } as React.CSSProperties
-                  }
-                  onClick={() => onLevelSelect(level.levelId)}
-                  aria-pressed={selected}
-                  custom={i}
-                  variants={cardVariants}
-                  initial="hidden"
-                  animate="visible"
-                  whileHover={{
-                    y: -3,
-                    transition: {
-                      duration: 0.16,
-                    },
-                  }}
-                  whileTap={{
-                    scale: 0.97,
-                  }}
-                >
-                  <span className="lcs__level-icon" aria-hidden="true">
-                    {ui.icon}
-                  </span>
-
-                  <span className="lcs__level-name">{level.levelName}</span>
-
-                  {ageLabel && (
-                    <span className="lcs__level-age">{ageLabel}</span>
-                  )}
-
-                  <AnimatePresence>
-                    {selected && (
-                      <motion.span
-                        className="lcs__level-check"
-                        initial={{
-                          scale: 0,
-                          opacity: 0,
-                        }}
-                        animate={{
-                          scale: 1,
-                          opacity: 1,
-                        }}
-                        exit={{
-                          scale: 0,
-                          opacity: 0,
-                        }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 400,
-                          damping: 18,
-                        }}
-                        aria-hidden="true"
-                      >
-                        ✓
-                      </motion.span>
+                    {ageLabel && (
+                      <span className="lcs__level-age">{ageLabel}</span>
                     )}
-                  </AnimatePresence>
 
-                  <span className="lcs__level-stripe" aria-hidden="true" />
-                </motion.button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                    <AnimatePresence>
+                      {selected && (
+                        <motion.span
+                          className="lcs__level-check"
+                          initial={{ scale: 0, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0, opacity: 0 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 18,
+                          }}
+                          aria-hidden="true"
+                        >
+                          ✓
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
 
-      {/* ======================================================
-          CATEGORY SECTION
-      ====================================================== */}
-
-      <div className="lcs__cat-wrap">
-        <div className="lcs__cat-header">
-          <div
-            className="lcs__section-head"
-            style={{
-              marginBottom: 0,
-            }}
-          >
-            <h3 className="lcs__section-title">Choose What to Practise</h3>
-          </div>
-
-          {totalSelected > 0 && (
-            <motion.span
-              className="lcs__cat-total"
-              key={totalSelected}
-              initial={{
-                scale: 0.75,
-                opacity: 0,
-              }}
-              animate={{
-                scale: 1,
-                opacity: 1,
-              }}
-              transition={{
-                type: "spring",
-                stiffness: 400,
-                damping: 18,
-              }}
-            >
-              {totalSelected} selected
-            </motion.span>
+                    <span
+                      className="lcs__level-stripe"
+                      aria-hidden="true"
+                    />
+                  </motion.button>
+                );
+              })}
+            </div>
           )}
         </div>
+      )}
 
-        <p
-          className="lcs__section-hint"
-          style={{
-            marginTop: 6,
-          }}
-        >
-          Open a practice area and pick the activities you want.
-        </p>
+      {showCategories && (
+        <div className="lcs__cat-wrap">
+          {/* Fixed header area */}
+          <div className="lcs__cat-heading">
+            <div className="lcs__cat-header">
+              <div className="lcs__section-head" style={{ marginBottom: 0 }}>
+                <h3 className="lcs__section-title">
+                  Choose What to Practise
+                </h3>
+              </div>
 
-        {/* ERROR */}
-        {error && !loadingCategories && (
-          <motion.div
-            className="wg__error"
-            initial={{
-              opacity: 0,
-              y: 8,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-          >
-            <span className="wg__error-icon">⚠️</span>
+              {totalSelected > 0 && (
+                <motion.span
+                  className="lcs__cat-total"
+                  key={totalSelected}
+                  initial={{ scale: 0.75, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 400,
+                    damping: 18,
+                  }}
+                >
+                  {totalSelected} selected
+                </motion.span>
+              )}
+            </div>
 
-            <p className="wg__error-title">Unable to load activities</p>
-
-            <p className="wg__error-msg">{error}</p>
-          </motion.div>
-        )}
-
-        {/* LOADING */}
-        {loadingCategories && !error && <CategorySelectionSkeleton />}
-
-        {/* EMPTY */}
-        {!loadingCategories && !error && categories.length === 0 && (
-          <motion.div
-            className="lcs__empty"
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
-            transition={{
-              duration: 0.3,
-            }}
-          >
-            <span className="lcs__empty-icon">📚</span>
-
-            <p className="lcs__empty-title">More practice is coming soon</p>
-
-            <p className="lcs__empty-msg">
-              We don&apos;t have activities configured for this level yet.
+            <p className="lcs__section-hint" style={{ marginTop: 6 }}>
+              Open a practice area and pick the activities you want.
             </p>
-          </motion.div>
-        )}
-
-        {/* CATEGORY GRID */}
-        {!loadingCategories && !error && categories.length > 0 && (
-          <div className="lcs__cat-grid">
-            {categories.map((cat, i) => (
-              <CategoryCard
-                key={cat.worksheetCategoryId}
-                cat={cat}
-                catIndex={i}
-                selectedCategoryId={selectedCategoryId}
-                onCategorySelect={onCategorySelect}
-                selectedQuestionTypeIds={selectedQuestionTypeIds}
-                onToggle={onToggle}
-                onSetQuestionTypeIds={onSetQuestionTypeIds}
-              />
-            ))}
           </div>
-        )}
-      </div>
+
+          {/* Scrollable content area */}
+          <div className="lcs__cat-scroll">
+            {error && !loadingCategories && (
+              <motion.div
+                className="wg__error"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                <span className="wg__error-icon">⚠️</span>
+                <p className="wg__error-title">Unable to load activities</p>
+                <p className="wg__error-msg">{error}</p>
+              </motion.div>
+            )}
+
+            {loadingCategories && !error && (
+              <CategorySelectionSkeleton />
+            )}
+
+            {!loadingCategories && !error && categories.length === 0 && (
+              <motion.div
+                className="lcs__empty"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3 }}
+              >
+                <span className="lcs__empty-icon">📚</span>
+
+                <p className="lcs__empty-title">
+                  More practice is coming soon
+                </p>
+
+                <p className="lcs__empty-msg">
+                  We don&apos;t have activities configured for this level yet.
+                </p>
+              </motion.div>
+            )}
+
+            {!loadingCategories && !error && categories.length > 0 && (
+              <div className="lcs__cat-grid">
+                {categories.map((cat, i) => (
+                  <CategoryCard
+                    key={cat.worksheetCategoryId}
+                    cat={cat}
+                    catIndex={i}
+                    selectedCategoryId={selectedCategoryId}
+                    onCategorySelect={onCategorySelect}
+                    selectedQuestionTypeIds={selectedQuestionTypeIds}
+                    onToggle={onToggle}
+                    onSetQuestionTypeIds={onSetQuestionTypeIds}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -635,7 +576,7 @@ export function SummaryCategoryList({
   selectedQuestionTypeIds: number[];
 }) {
   const activeCategories = categories.filter((cat) =>
-    cat.questionTypes.some((qt) =>
+    (cat.questionTypes ?? []).some((qt) =>
       selectedQuestionTypeIds.includes(qt.questionTypeId),
     ),
   );
@@ -649,7 +590,6 @@ export function SummaryCategoryList({
       {activeCategories.map((cat) => (
         <div key={cat.worksheetCategoryId} className="lcs__summary-cat-row">
           <span className="lcs__summary-cat-dot" aria-hidden="true" />
-
           <span>{cat.categoryName}</span>
         </div>
       ))}
