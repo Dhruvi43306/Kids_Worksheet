@@ -78,7 +78,7 @@ const NAVBAR_GROUPS = [
       {
         label: "Feedback",
         href: "/Feedback",
-        desc: "",
+        desc: "Apply By Feedback with fun!",
         detail: "Apply By Feedback with fun!",
         icon: Gamepad2,
         number: "02",

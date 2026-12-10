@@ -4,22 +4,17 @@ import "@/app/components/components.css";
 
 const subjectLinks = [
   { label: "Math",              href: "/math" },
-  { label: "English",           href: "/english" },
   { label: "Reading",           href: "/reading" },
   { label: "Writing",           href: "/writing" },
-  { label: "Science",           href: "/science" },
-  { label: "Puzzles & Logic",   href: "/puzzles" },
-  { label: "General Knowledge", href: "/generalknowledge" },
-  { label: "Arts & Creativity", href: "/arts" },
+  { label: "Puzzles & Logic",   href: "/brain-challenge" },
+  { label: "Arts & Creativity", href: "/arts-crafts/drawing" },
 ];
 
-// const infoLinks = [
-//   { label: "For Teachers", href: "/teachers" },
-//   { label: "For Parents",  href: "/parents" },
-//   { label: "About",        href: "/about" },
-//   { label: "Contact",      href: "/contact" },
-//   { label: "Help",         href: "/help" },
-// ];
+const infoLinks = [
+  { label: "Feedback", href: "/Feedback" },
+  { label: "Contact",href: "/contact" },
+  { label: "For EveryOne", href: "/for-everyone" },
+];
 
 // const legalLinks = [
 //   { label: "Privacy Policy", href: "/privacy" },
@@ -79,7 +74,7 @@ export default function Footer() {
         </div> */}
 
         {/* Grade levels */}
-        <div className="footer__col">
+        {/* <div className="footer__col">
           <h3 className="footer__col-title">Grade Levels</h3>
           <ul className="footer__col-list">
             {["Preschool", "Kindergarten", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5"].map((g) => (
@@ -90,7 +85,7 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </div> */}
       </div>
 
       <div className="footer__bottom">
