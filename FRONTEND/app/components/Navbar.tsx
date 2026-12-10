@@ -78,8 +78,8 @@ const NAVBAR_GROUPS = [
       {
         label: "Feedback",
         href: "/Feedback",
-        desc: "Interactive games for learning and practice",
-        detail: "Practice new skills through play.",
+        desc: "",
+        detail: "Apply By Feedback with fun!",
         icon: Gamepad2,
         number: "02",
       },

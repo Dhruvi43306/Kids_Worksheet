@@ -155,7 +155,7 @@ export const categories: Category[] = [
   {
     id: "arts",
     name: "Arts & Creativity",
-    slug: "arts",
+    slug: "/arts-crafts/drawing",
     description: "Unlock imagination with coloring, drawing, crafts, and creative activities.",
     icon: "🎨",
     color: "#EC407A",
