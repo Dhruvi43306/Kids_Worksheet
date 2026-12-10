@@ -62,7 +62,7 @@ export default function Footer() {
         </div>
 
         {/* Info */}
-        {/* <div className="footer__col">
+        <div className="footer__col">
           <h3 className="footer__col-title">Information</h3>
           <ul className="footer__col-list">
             {infoLinks.map((l) => (
@@ -71,7 +71,7 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-        </div> */}
+        </div>
 
         {/* Grade levels */}
         {/* <div className="footer__col">
