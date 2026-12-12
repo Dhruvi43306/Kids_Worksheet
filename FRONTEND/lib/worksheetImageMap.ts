@@ -620,6 +620,277 @@ const DIVISION_CATEGORIES: Record<string, CategoryImageConfig> = {
   ] },
   
 };
+
+const READING_CATEGORY: Record<string, CategoryImageConfig> = {
+  c1: {
+    images: [
+      "r11.jpeg",
+      "r12.jpeg",
+      "r13.jpeg",
+      "r14.jpeg",
+      "r15.jpeg",
+      "r16.jpeg"
+    ],
+  },
+
+  // Add actual filenames when available.
+  c2: { 
+    images: [
+      "r21.jpeg",
+      "r22.jpeg",
+      "r23.jpeg",
+      "r24.jpeg",
+      "r25.jpeg",
+      "r26.jpeg",
+      "r27.jpeg",
+      "r28.jpeg",
+      "r29.jpeg",
+      "r210.jpeg",
+      "r211.jpeg"
+    ] },
+  c3: { 
+    images: [
+      "r31.jpeg",
+      "r32.jpeg",
+      "r33.jpeg",
+    ] 
+  },
+  c4: { 
+    images: [
+      "r41.jpeg",
+      "r42.jpeg",
+      "r43.jpeg",
+      "r44.jpeg",
+      "r45.jpeg",
+      "r46.jpeg",
+      "r47.jpeg",
+      "r48.jpeg",
+      "r49.jpeg",
+      "r410.jpeg",
+      "r411.jpeg"
+      
+    ] },
+  c5: { 
+    images: [
+      "r51.jpeg",
+      "r52.jpeg",
+      "r53.jpeg",
+      "r54.jpeg",
+      "r55.jpeg",
+      "r56.jpeg",
+      "r57.jpeg",
+     
+    
+    ] },
+  c6: { images: [
+      "r61.jpeg",
+      "r62.jpeg",
+      "r63.jpeg",
+      "r64.jpeg",
+      "r65.jpeg",
+      "r66.jpeg",
+     
+  ] },
+  c7: { 
+    images: [
+      "r71.jpeg",
+      "r72.jpeg",
+      "r73.jpeg",
+    
+      
+  ] },
+  c8: { 
+    images: [
+      "r81.jpeg",
+      "r82.jpeg",
+      "r83.jpeg",
+      "r84.jpeg",
+      "r85.jpeg",
+      "r86.jpeg",
+    ] },
+  c9: { images: [
+      "r91.jpeg",
+      "r92.jpeg",
+      "r93.jpeg",
+      "r94.jpeg",
+      "r95.jpeg",
+      "r96.jpeg"
+  ] },
+  c10: { images: [
+      "r101.jpeg",
+      "r102.jpeg",
+      "r103.jpeg",
+      "r104.jpeg",
+      "r105.jpeg",
+      "r106.jpeg",
+      "r107.jpeg",
+      "r108.jpeg",
+      
+      
+  ] },
+  c11: { images: [
+      "r111.jpeg",
+      "r112.jpeg",
+      "r113.jpeg",
+      "r114.jpeg",
+      
+  ] },
+  c12: { images: [
+      "r121.jpeg",
+      "r122.jpeg",
+      "r123.jpeg",
+     
+  ] },
+   c13: { images: [
+      "r131.jpeg",
+      "r132.jpeg",
+      "r133.jpeg",
+     
+  ] },
+   c14: { images: [
+      "r141.jpeg",
+      "r142.jpeg",
+      "r143.jpeg",
+      "r144.jpeg",
+      "r145.jpeg",
+      
+     
+  ] },
+   c15: { images: [
+      "r151.jpeg",
+      "r152.jpeg",
+      "r153.jpeg",
+     
+  ] },
+   c16: { images: [
+      "r161.jpeg",
+      "r162.jpeg",
+     
+     
+  ] },
+   c17: { images: [
+      "r171.jpeg",
+      "r172.jpeg",
+      "r173.jpeg",
+     
+  ] },
+   c18: { images: [
+      "r181.jpeg",
+      "r182.jpeg",
+     
+  ] },
+   c19: { images: [
+      "r191.jpeg",
+     
+  ] },
+  
+};
+const WRITING_CATEGORIES: Record<string, CategoryImageConfig> = {
+  c1: {
+    images: [
+      "w11.jpeg",
+      "w12.jpeg",
+      "w13.jpeg",
+      "w14.jpeg",
+      "w15.jpeg"
+    ],
+  },
+
+  // Add actual filenames when available.
+  c2: { 
+    images: [
+      "w21.jpeg",
+      "w22.jpeg",
+      
+    ] },
+  c3: { 
+    images: [
+      "w31.jpeg",
+      "w32.jpeg",
+      "w33.jpeg",
+      "w34.jpeg",
+    ] 
+  },
+  c4: { 
+    images: [
+      "w41.jpeg",
+      "w42.jpeg",
+      "w43.jpeg",
+      "w44.jpeg",
+    
+    ] },
+  c5: { 
+    images: [
+      "w51.jpeg",
+      "w52.jpeg",
+      "w53.jpeg"
+    
+    ] },
+  c6: { images: [
+      "w61.jpeg",
+      "w62.jpeg",
+      "w63.jpeg",
+      "w64.jpeg",
+      "w65.jpeg"
+  ] },
+  c7: { 
+    images: [
+      "w71.jpeg",
+      "w72.jpeg",
+      "w73.jpeg",
+      "w74.jpeg",
+      "w75.jpeg",
+      "w76.jpeg",
+      "w77.jpeg",
+      "w78.jpeg",
+      "w79.jpeg"
+      
+  ] },
+  c8: { 
+    images: [
+      "w81.jpeg",
+      "w82.jpeg",
+      "w83.jpeg",
+      "w84.jpeg",
+      "w85.jpeg",
+      "w86.jpeg",
+    ] },
+  c9: { images: [
+      "w91.jpeg",
+      "w92.jpeg",
+      "w93.jpeg",
+      "w94.jpeg",
+      "w95.jpeg",
+     
+  ] },
+  c10: { images: [
+      "w101.jpeg",
+      "w102.jpeg",
+      "w103.jpeg",
+     
+      
+  ] },
+  c11: { images: [
+      "w111.jpeg",
+      "w112.jpeg",
+      "w113.jpeg",
+      "w114.jpeg",
+  ] },
+  c12: { images: [
+      "w121.jpeg",
+      "w122.jpeg",
+     
+  ] },
+   c13: { images: [
+      "w131.jpeg",
+      "w132.jpeg",
+      "w133.jpeg",
+      "w134.jpeg",
+      "w135.jpeg"
+  ] },
+  
+};
+
 // =====================================================
 // SUBJECT AND TOPIC CONFIGURATION
 // =====================================================
@@ -672,6 +943,27 @@ Multiplication:{
 Division:{
   folder:"Division",
   categories:DIVISION_CATEGORIES
+},
+Reading:{
+  aliases:[
+    "Reading Comprehension",
+    "Reading Skills & Thinking",
+    "Reading Fundamentals",
+    "Vocabulary Development"
+  ],
+  folder:"Reading",
+
+  categories:READING_CATEGORY
+},
+Writing:{
+  aliases:[
+     "Creative Writing & Expression",
+    "Handwriting & Letter Formation",
+    "Word & Sentence Writing",
+    "Writing Fundamentals"
+  ],
+  folder:"Writing",
+  categories:WRITING_CATEGORIES
 }
     },
   },
