@@ -478,7 +478,7 @@ export default function WorksheetGenerator({
       alert("Please select at least one question type.");
       return;
     }
-
+    
     // Verify every selected question type belongs to the selected category.
     const selectedCategory = groupedCategories.find(
       (category) => category.worksheetCategoryId === config.categoryId,
@@ -517,22 +517,24 @@ export default function WorksheetGenerator({
       alert("The selected question count is invalid.");
       return;
     }
-
+    if (!config.visualStyleId) {
+      alert("Please select a visual style.");
+      return;
+    }
     setGenerating(true);
 
     try {
       const params = new URLSearchParams({
-        topicId: String(config.topicId),
-        levelId: String(config.levelId),
-        worksheetCategoryId: String(config.categoryId),
-        configurationId: String(configurationId),
-        difficultyId: String(config.difficultyId),
-        questionCountOptionId: String(config.questionCountOptionId),
-        questionCount: String(selectedCount.questionCount),
-        questionTypeIds: config.questionTypeIds.join(","),
-        visualStyleId: String(config.visualStyleId),
-
-      });
+  topicId: String(config.topicId),
+  levelId: String(config.levelId),
+  worksheetCategoryId: String(config.categoryId),
+  configurationId: String(configurationId),
+  difficultyId: String(config.difficultyId),
+  questionCountOptionId: String(config.questionCountOptionId),
+  questionCount: String(selectedCount.questionCount),
+  questionTypeIds: config.questionTypeIds.join(","),
+  visualStyleId: String(config.visualStyleId),
+});
 
       console.log("Generating worksheet with:", {
         topicId: config.topicId,
@@ -544,7 +546,11 @@ export default function WorksheetGenerator({
         questionTypeIds: config.questionTypeIds,
         visualStyleId: config.visualStyleId,
       });
+console.log("Selected Visual Style ID:", config.visualStyleId);
 
+console.log("Generated URL:", params.toString());
+
+router.push(`/worksheet?${params.toString()}`);
       router.push(`/worksheet?${params.toString()}`);
     } catch (err) {
       console.error("Error navigating to worksheet:", err);
