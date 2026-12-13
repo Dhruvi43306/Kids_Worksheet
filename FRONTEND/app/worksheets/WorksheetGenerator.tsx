@@ -530,6 +530,8 @@ export default function WorksheetGenerator({
         questionCountOptionId: String(config.questionCountOptionId),
         questionCount: String(selectedCount.questionCount),
         questionTypeIds: config.questionTypeIds.join(","),
+        visualStyleId: String(config.visualStyleId),
+
       });
 
       console.log("Generating worksheet with:", {
