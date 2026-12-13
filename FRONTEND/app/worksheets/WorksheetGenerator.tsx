@@ -517,10 +517,7 @@ export default function WorksheetGenerator({
       alert("The selected question count is invalid.");
       return;
     }
-    if (!config.visualStyleId) {
-      alert("Please select a visual style.");
-      return;
-    }
+   
     setGenerating(true);
 
     try {
