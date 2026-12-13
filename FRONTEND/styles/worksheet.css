@@ -70596,3 +70596,260 @@ button.pixel-mystery-question__cell:disabled {
     outline: 3px solid #9575e8;
     outline-offset: 3px;
 }
+
+/* ==========================================
+   TRUE / FALSE QUESTION
+   Unique prefix: tf-
+========================================== */
+
+.tf-question {
+  width: 100%;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e5eaf3;
+  border-radius: 18px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.tf-question-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.tf-question-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+  background: #ede9fe;
+  color: #6d28d9;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tf-question-title {
+  color: #25314d;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.tf-statement-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 25px;
+  margin-bottom: 22px;
+  background: linear-gradient(135deg, #f4f0ff, #eef6ff);
+  border: 1px solid #e5ddff;
+  border-radius: 16px;
+}
+
+.tf-statement-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-radius: 18px;
+  font-size: 34px;
+  box-shadow: 0 4px 12px rgba(70, 50, 120, 0.08);
+}
+
+.tf-statement-content {
+  min-width: 0;
+}
+
+.tf-statement-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #8060c4;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.tf-statement-text {
+  margin: 0;
+  color: #283451;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tf-number-display {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 11px;
+  background: #ffffff;
+  color: #6651a8;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.tf-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tf-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 65px;
+  padding: 14px 17px;
+  background: #ffffff;
+  border: 2px solid #e5eaf2;
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s ease;
+}
+
+.tf-option:hover {
+  border-color: #a78bfa;
+  background: #faf8ff;
+  transform: translateY(-2px);
+}
+
+.tf-option-selected {
+  background: #f5f0ff;
+  border-color: #8b5cf6;
+}
+
+.tf-option-radio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 2px solid #cbd3e1;
+  border-radius: 50%;
+}
+
+.tf-option-selected .tf-option-radio {
+  border-color: #8b5cf6;
+}
+
+.tf-option-radio span {
+  width: 10px;
+  height: 10px;
+  background: #8b5cf6;
+  border-radius: 50%;
+}
+
+.tf-option-text {
+  flex: 1;
+  color: #293550;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.tf-option-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: #f1f3f8;
+  color: #64748b;
+  border-radius: 9px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.tf-option-selected .tf-option-emoji {
+  background: #e9ddff;
+  color: #7c3aed;
+}
+
+.tf-option-correct {
+  background: #ecfdf3;
+  border-color: #22c55e;
+}
+
+.tf-option-correct .tf-option-emoji {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.tf-option-wrong {
+  background: #fff1f2;
+  border-color: #f87171;
+}
+
+.tf-option-wrong .tf-option-emoji {
+  background: #ffe4e6;
+  color: #dc2626;
+}
+
+.tf-correct-label {
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.tf-feedback {
+  margin-top: 18px;
+  padding: 13px 16px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tf-feedback-success {
+  background: #ecfdf3;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.tf-feedback-error {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .tf-question {
+    padding: 14px;
+  }
+
+  .tf-statement-card {
+    padding: 17px;
+    gap: 12px;
+  }
+
+  .tf-statement-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
+  }
+
+  .tf-statement-text {
+    font-size: 17px;
+  }
+
+  .tf-options {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .tf-option {
+    min-height: 56px;
+  }
+}

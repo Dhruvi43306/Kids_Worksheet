@@ -265,4 +265,6 @@ DecodePseudoWords:dynamic(()=>import("@/question-types/Reading-Fundamentals/Earl
 PrefixAndSuffixChallenges:dynamic(()=>import("@/question-types/Reading-Fundamentals/Early_Learner/vocabulary-development/WordConstruction/PrefixAndSuffixChallenges/PrefixAndSuffixChallenges")),
 CreateNewWords:dynamic(()=>import("@/question-types/Reading-Fundamentals/Early_Learner/vocabulary-development/WordConstruction/CreateNewWords/CreateNewWords")),
 BuildWordsFromRoots:dynamic(()=>import("@/question-types/Reading-Fundamentals/Early_Learner/vocabulary-development/WordConstruction/BuildWordsFromRoots/BuildWordsFromRoots")),
+TrueFalseQuestion:dynamic(()=>import(("@/question-types/odd-even/Early_Learner/TrueFalse/TrueFalse"))),
+
 };
