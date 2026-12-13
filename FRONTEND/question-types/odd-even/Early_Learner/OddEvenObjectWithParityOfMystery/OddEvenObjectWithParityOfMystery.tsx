@@ -160,7 +160,7 @@ export default function OddEvenObjectWithParityOfMystery({
     return (
       <div className="oep-game oep-transfer">
 
-        <div className="oep-instruction-banner">
+        {/* <div className="oep-instruction-banner">
           <span className="oep-banner-icon">🧺</span>
           <div>
             <strong>Move the object!</strong>
@@ -169,7 +169,7 @@ export default function OddEvenObjectWithParityOfMystery({
               Then find the parity of both baskets.
             </p>
           </div>
-        </div>
+        </div> */}
 
         <div className="oep-transfer-stage">
 
@@ -283,7 +283,7 @@ export default function OddEvenObjectWithParityOfMystery({
     return (
       <div className="oep-game oep-packing">
 
-        <div className="oep-instruction-banner oep-packing-banner">
+        {/* <div className="oep-instruction-banner oep-packing-banner">
           <span className="oep-banner-icon">📦</span>
           <div>
             <strong>Pack the objects!</strong>
@@ -292,7 +292,7 @@ export default function OddEvenObjectWithParityOfMystery({
               Find out what is left over.
             </p>
           </div>
-        </div>
+        </div> */}
 
         <div className="oep-packing-stage">
 
@@ -333,13 +333,13 @@ export default function OddEvenObjectWithParityOfMystery({
             )}
           </div>
 
-          <div className="oep-leftover-area">
-            <div className="oep-leftover-heading">
+          {/* <div className="oep-leftover-area"> */}
+            {/* <div className="oep-leftover-heading">
               <span>✨</span>
               <strong>Objects left over</strong>
-            </div>
+            </div> */}
 
-            <div className="oep-leftover-objects">
+            {/* <div className="oep-leftover-objects">
               {getArray(remainder).map((_, i) => (
                 <span key={i}>{objectIcon}</span>
               ))}
@@ -349,8 +349,8 @@ export default function OddEvenObjectWithParityOfMystery({
                   Nothing left over!
                 </span>
               )}
-            </div>
-          </div>
+            </div> */}
+          {/* </div> */}
 
         </div>
 
@@ -377,7 +377,7 @@ export default function OddEvenObjectWithParityOfMystery({
     return (
       <div className="oep-game oep-removal">
 
-        <div className="oep-instruction-banner oep-removal-banner">
+        {/* <div className="oep-instruction-banner oep-removal-banner">
           <span className="oep-banner-icon">🍎</span>
           <div>
             <strong>Make the number even!</strong>
@@ -386,7 +386,7 @@ export default function OddEvenObjectWithParityOfMystery({
               the remaining number is even.
             </p>
           </div>
-        </div>
+        </div> */}
 
         <div className="oep-removal-stage">
 
@@ -409,7 +409,7 @@ export default function OddEvenObjectWithParityOfMystery({
 
           </div>
 
-          <div className="oep-target-card">
+          {/* <div className="oep-target-card">
             <span className="oep-target-icon">🎯</span>
 
             <div>
@@ -418,7 +418,7 @@ export default function OddEvenObjectWithParityOfMystery({
             </div>
 
             <span className="oep-target-symbol">EVEN</span>
-          </div>
+          </div> */}
 
         </div>
 
@@ -447,7 +447,7 @@ export default function OddEvenObjectWithParityOfMystery({
     return (
       <div className="oep-game oep-hidden">
 
-        <div className="oep-instruction-banner oep-hidden-banner">
+        {/* <div className="oep-instruction-banner oep-hidden-banner">
           <span className="oep-banner-icon">🔍</span>
           <div>
             <strong>Find the hidden objects!</strong>
@@ -456,17 +456,17 @@ export default function OddEvenObjectWithParityOfMystery({
               are hiding. Discover their parity.
             </p>
           </div>
-        </div>
+        </div> */}
 
         <div className="oep-hidden-stage">
-
+{/* 
           <div className="oep-hidden-total">
             <span>🔵</span>
             <div>
               <strong>{total} counters altogether</strong>
               <p>The total number of counters</p>
             </div>
-          </div>
+          </div> */}
 
           <div className="oep-hidden-groups">
 
@@ -549,7 +549,7 @@ export default function OddEvenObjectWithParityOfMystery({
   return (
     <div className="oep-question">
 
-      <div className="oep-header">
+      {/* <div className="oep-header">
         <div className="oep-header-icon">🧩</div>
 
         <div className="oep-header-content">
@@ -563,7 +563,7 @@ export default function OddEvenObjectWithParityOfMystery({
         <span className="oep-header-badge">
           ⭐ Challenge
         </span>
-      </div>
+      </div> */}
 
       <div className="oep-question-prompt">
         <span className="oep-prompt-number">
