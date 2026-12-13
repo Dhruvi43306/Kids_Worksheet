@@ -141,12 +141,7 @@ namespace kids_app.Services
         }
 
 
-        private GeneratedQuestion GenerateMatchOddEven(
-            int questionNumber,
-            int questionTypeId,
-            int levelId,
-            int difficultyId,
-            HashSet<int> usedNumbers)
+        private GeneratedQuestion GenerateMatchOddEven(int questionNumber,int questionTypeId,int levelId,int difficultyId,HashSet<int> usedNumbers)
         {
             var actualDifficulty = ResolveDifficulty(difficultyId);
 
@@ -451,10 +446,7 @@ namespace kids_app.Services
                 .Trim()
                 .ToUpperInvariant();
 
-            if (levelId != 3)
-                throw new ArgumentOutOfRangeException(
-                    nameof(levelId),
-                    "These Odd/Even object question types support Level 3 only.");
+           
 
             int actualDifficulty = ResolveDifficulty(difficultyId);
 
