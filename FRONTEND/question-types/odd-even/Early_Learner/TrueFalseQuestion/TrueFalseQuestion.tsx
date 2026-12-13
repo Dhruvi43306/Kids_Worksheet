@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import "./TrueFalse.css";
+import "@/styles/worksheet.css";
 
 interface TrueFalseProps {
   question: {
