@@ -139,77 +139,98 @@ namespace kids_app.Services
 
             return CreateQuestion(questionNumber, questionTypeId, "Count the objects. Is the number odd or even?", data, answer);
         }
-        private GeneratedQuestion GenerateMatchOddEven(int questionNumber, int questionTypeId, int levelId, int difficultyId, HashSet<int> usedNumbers)
+
+
+        private GeneratedQuestion GenerateMatchOddEven(
+            int questionNumber,
+            int questionTypeId,
+            int levelId,
+            int difficultyId,
+            HashSet<int> usedNumbers)
         {
             var actualDifficulty = ResolveDifficulty(difficultyId);
-            var range = GetDifficultyRange(AdditionDifficultyConfig.ByGrade, levelId, actualDifficulty);
-            const int count = 3; //meaning of const int
-            var allNumbers = Enumerable.Range(range.Min, range.Max - range.Min + 1).ToList();
 
+            var range = GetDifficultyRange(
+                AdditionDifficultyConfig.ByGrade,
+                levelId,
+                actualDifficulty
+            );
+
+            const int count = 3;
+
+            // Get all odd numbers from the configured range.
             var availableOddNumbers = Enumerable
-              .Range(range.Min, range.Max - range.Min + 1)
-              .Where(number => number % 2 != 0 && !usedNumbers.Contains(number))
-              .ToList();
+                .Range(range.Min, range.Max - range.Min + 1)
+                .Where(number => number % 2 != 0)
+                .ToList();
 
-            var availableEvenNumbers =
-                Enumerable
-                    .Range(range.Min, range.Max - range.Min + 1)
-                    .Where(number => number % 2 == 0 && !usedNumbers.Contains(number))
-                    .ToList();
-            if (availableOddNumbers.Count < count)
+            // Get all even numbers from the configured range.
+            var availableEvenNumbers = Enumerable
+                .Range(range.Min, range.Max - range.Min + 1)
+                .Where(number => number % 2 == 0)
+                .ToList();
+
+            // Check whether the range has enough numbers.
+            if (availableOddNumbers.Count < count ||
+                availableEvenNumbers.Count < count)
             {
                 throw new InvalidOperationException(
-                    $"Not enough unused odd numbers are available " +
-                    $"for range {range.Min}-{range.Max}. " +
-                    $"Required: {count}, Available: {availableOddNumbers.Count}.");
+                    $"Range {range.Min}-{range.Max} does not contain " +
+                    $"enough odd and even numbers. Required: {count} of each."
+                );
             }
 
-            if (availableEvenNumbers.Count < count)
-            {
-                throw new InvalidOperationException(
-                    $"Not enough unused even numbers are available " +
-                    $"for range {range.Min}-{range.Max}. " +
-                    $"Required: {count}, Available: {availableEvenNumbers.Count}.");
-            }
-
-
+            // Randomize the numbers.
             Shuffle(availableOddNumbers);
             Shuffle(availableEvenNumbers);
-            var oddNumbers = availableOddNumbers.Take(count).ToList();
 
+            // Select 3 odd and 3 even numbers.
+            var oddNumbers = availableOddNumbers.Take(count).ToList();
             var evenNumbers = availableEvenNumbers.Take(count).ToList();
 
-
+            // Create question pairs.
             var pairs = oddNumbers.Select(number => new NumberAnswerDto
             {
                 Number = number,
                 Answer = "Odd"
             })
-                .Concat(evenNumbers.Select(number => new NumberAnswerDto
-                {
-                    Number = number,
-                    Answer = "Even"
-                }))
-                .ToList();
+            .Concat(evenNumbers.Select(number => new NumberAnswerDto
+            {
+                Number = number,
+                Answer = "Even"
+            }))
+            .ToList();
 
+            // Randomize question order.
             Shuffle(pairs);
-            var answers = pairs.ToDictionary(item => item.Number.ToString(),
-                                            item => item.Answer);
+
+            // Create correct answers.
+            var answers = pairs.ToDictionary(
+                item => item.Number.ToString(),
+                item => item.Answer
+            );
+
             var data = new
             {
                 questionType = "matchOddEven",
                 pairs,
                 options = new[]
                 {
-                    "Odd",
-                    "Even"
-                },
-
+            "Odd",
+            "Even"
+        },
                 selectionMode = "single"
             };
 
-            return CreateQuestion(questionNumber, questionTypeId, "Match each number with Odd or Even.", data, JsonSerializer.Serialize(answers));
+            return CreateQuestion(
+                questionNumber,
+                questionTypeId,
+                "Match each number with Odd or Even.",
+                data,
+                JsonSerializer.Serialize(answers)
+            );
         }
+
         private GeneratedQuestion GenerateSorting(int questionNumber, int questionTypeId, int levelId, int difficultyId, HashSet<int> usedNumbers)
         {
             if (usedNumbers == null)
