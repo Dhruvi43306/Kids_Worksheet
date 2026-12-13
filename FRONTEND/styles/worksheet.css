@@ -70853,3 +70853,346 @@ button.pixel-mystery-question__cell:disabled {
     min-height: 56px;
   }
 }
+
+/* =========================================
+   COUNT OBJECTS - ODD OR EVEN
+   Unique prefix: co-
+========================================= */
+
+.co-question {
+  width: 100%;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e7ebf3;
+  border-radius: 20px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+/* Header */
+
+.co-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.co-question-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  background: #dcfce7;
+  color: #15803d;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.co-heading h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.co-heading p {
+  margin: 5px 0 0;
+  color: #8490a5;
+  font-size: 13px;
+}
+
+/* Counting card */
+
+.co-counting-card {
+  padding: 20px;
+  background: linear-gradient(145deg, #f0fdf4, #eff6ff);
+  border: 1px solid #d9f1e2;
+  border-radius: 18px;
+}
+
+.co-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.co-card-label {
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.8px;
+}
+
+.co-count-hint {
+  color: #8490a5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Object grid */
+
+.co-object-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  justify-items: center;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.co-object-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 65px;
+  background: #ffffff;
+  border: 1px solid #e2eaf4;
+  border-radius: 17px;
+  box-shadow: 0 4px 10px rgba(40, 70, 100, 0.06);
+  animation: co-pop-in 0.35s ease both;
+  transition: transform 0.2s ease;
+}
+
+.co-object-item:hover {
+  transform: translateY(-4px) scale(1.05);
+}
+
+.co-object-icon {
+  font-size: 34px;
+  line-height: 1;
+}
+
+.co-object-index {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+/* Footer */
+
+.co-count-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px dashed #cbded1;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.co-total-count {
+  padding: 7px 13px;
+  background: #ffffff;
+  color: #15803d;
+  border-radius: 9px;
+  font-weight: 850;
+}
+
+/* Answer section */
+
+.co-answer-section {
+  margin-top: 25px;
+}
+
+.co-answer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.co-answer-heading h4 {
+  margin: 0;
+  color: #26344f;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.co-answer-heading span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* Options */
+
+.co-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.co-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 75px;
+  padding: 15px 18px;
+  background: #ffffff;
+  border: 2px solid #e5eaf2;
+  border-radius: 15px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.co-option:hover {
+  border-color: #86b9fa;
+  background: #f8fbff;
+  transform: translateY(-2px);
+}
+
+.co-option-selected {
+  background: #eff6ff;
+  border-color: #3b82f6;
+}
+
+.co-option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  background: #f1f5f9;
+  border-radius: 12px;
+  font-size: 21px;
+}
+
+.co-option-text {
+  flex: 1;
+  color: #334155;
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.co-selected-check {
+  color: #2563eb;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+/* Correct and wrong */
+
+.co-option-correct {
+  background: #f0fdf4;
+  border-color: #22c55e;
+}
+
+.co-option-correct .co-option-text {
+  color: #15803d;
+}
+
+.co-option-wrong {
+  background: #fff1f2;
+  border-color: #f87171;
+}
+
+.co-option-wrong .co-option-text {
+  color: #be123c;
+}
+
+.co-correct-label {
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+/* Feedback */
+
+.co-feedback {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.co-feedback-success {
+  background: #ecfdf3;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.co-feedback-error {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+
+/* Animation */
+
+@keyframes co-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .co-question {
+    padding: 14px;
+  }
+
+  .co-counting-card {
+    padding: 14px;
+  }
+
+  .co-object-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .co-object-item {
+    width: 53px;
+    height: 53px;
+  }
+
+  .co-object-icon {
+    font-size: 27px;
+  }
+
+  .co-options {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .co-option {
+    min-height: 60px;
+  }
+
+  .co-heading h3 {
+    font-size: 16px;
+  }
+}

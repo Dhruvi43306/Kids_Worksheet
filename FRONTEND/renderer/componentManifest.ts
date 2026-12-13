@@ -266,5 +266,7 @@ PrefixAndSuffixChallenges:dynamic(()=>import("@/question-types/Reading-Fundament
 CreateNewWords:dynamic(()=>import("@/question-types/Reading-Fundamentals/Early_Learner/vocabulary-development/WordConstruction/CreateNewWords/CreateNewWords")),
 BuildWordsFromRoots:dynamic(()=>import("@/question-types/Reading-Fundamentals/Early_Learner/vocabulary-development/WordConstruction/BuildWordsFromRoots/BuildWordsFromRoots")),
 TrueFalseQuestion:dynamic(()=>import(("@/question-types/odd-even/Early_Learner/TrueFalseQuestion/TrueFalseQuestion"))),
+CountObjectsQuestion:dynamic(()=>import("@/question-types/odd-even/Early_Learner/CountObjectsQuestion/CountObjectsQuestion")) as unknown as QuestionRendererComponent,
+
 
 };
