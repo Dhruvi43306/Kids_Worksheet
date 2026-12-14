@@ -9,14 +9,7 @@ namespace kids_app.Services.Shared
 {
     public static class OddEvenQuestionGenerator
     {
-        public static GeneratedQuestion Generate(
-            int questionNumber,
-            int questionTypeId,
-            string code,
-            int levelId,
-            int difficultyId,
-            List<string>? visualIcons,
-            HashSet<string> usedGameCombinations)
+        public static GeneratedQuestion Generate(int questionNumber,int questionTypeId,string code,int levelId,int difficultyId,List<string>? visualIcons,HashSet<string> usedGameCombinations)
         {
             if (usedGameCombinations == null)
                 throw new ArgumentNullException(nameof(usedGameCombinations));
@@ -326,12 +319,7 @@ namespace kids_app.Services.Shared
                             answerType = "parity"
                         };
 
-                        return CreateQuestion(
-                            questionNumber,
-                            questionTypeId,
-                            questionText,
-                            data,
-                            selected.Parity);
+                        return CreateQuestion(questionNumber,questionTypeId,questionText,data,selected.Parity);
                     }
 
                 default:

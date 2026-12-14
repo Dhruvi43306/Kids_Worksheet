@@ -366,14 +366,10 @@ namespace kids_app.Services
                             GenerateSyllableQuestion(questionNumber, questionType.QuestionTypeId, questionType.Code!, levelId, difficultyId, usedGameCombinations),
                     "ARRANGE_MIXED_UP_EVENTS" or "IDENTIFY_MISSING_EVENTS" or "COMPLETE_THE_STORY_TIMELINE" =>
                             GenerateStorySequenceQuestion(questionNumber, questionType, levelId, difficultyId, usedGameCombinations),
-
+                    "ODD_EVEN_PAIRING_REMAINDER" or "ODD_EVEN_COUNT_SET" or "ODD_EVEN_SUM_PARITY" =>
+                        OddEvenQuestionGenerator.Generate(questionNumber,questionType.QuestionTypeId,code,levelId,difficultyId,visualIcons,usedGameCombinations),
                     "ODD_EVEN_SHAPE_CORNER_PARITY" =>
-                        GenerateShapeCornerParity(
-                            questionNumber,
-                            questionType.QuestionTypeId,
-                            levelId,
-                            difficultyId,
-                            usedGameCombinations),
+                        GenerateShapeCornerParity(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,usedGameCombinations),
                     _ => throw new ArgumentException(
                    $"Question type '{questionType.TypeName}' " +
                    $"with code '{questionType.Code}' " +
