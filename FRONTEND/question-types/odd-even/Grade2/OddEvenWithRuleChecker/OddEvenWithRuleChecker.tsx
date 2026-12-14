@@ -219,7 +219,7 @@ export default function OddEvenWithRuleChecker({
 
     return (
       <div className="oewrc-container">
-        <div className="oewrc-header">
+        {/* <div className="oewrc-header">
           <span className="oewrc-icon">⚖️</span>
 
           <div>
@@ -231,7 +231,7 @@ export default function OddEvenWithRuleChecker({
               Think carefully about the mathematical rule!
             </p>
           </div>
-        </div>
+        </div> */}
 
         <div className="oewrc-rule-card">
           <span className="oewrc-card-label">MATH RULE</span>
@@ -274,7 +274,7 @@ export default function OddEvenWithRuleChecker({
 
     return (
       <div className="oewrc-container">
-        <div className="oewrc-header">
+        {/* <div className="oewrc-header">
           <span className="oewrc-icon">📊</span>
 
           <div>
@@ -287,7 +287,7 @@ export default function OddEvenWithRuleChecker({
               Calculate the result and identify its parity.
             </p>
           </div>
-        </div>
+        </div> */}
 
         {row && (
           <div className="oewrc-table-wrapper">
@@ -359,7 +359,7 @@ export default function OddEvenWithRuleChecker({
 
     return (
       <div className="oewrc-container">
-        <div className="oewrc-header">
+        {/* <div className="oewrc-header">
           <span className="oewrc-icon">🔢</span>
 
           <div>
@@ -372,7 +372,7 @@ export default function OddEvenWithRuleChecker({
               Explore two numbers next to each other.
             </p>
           </div>
-        </div>
+        </div> */}
 
         <div className="oewrc-number-pair">
           {numbers.map((number, index) => {
@@ -431,7 +431,7 @@ export default function OddEvenWithRuleChecker({
 
     return (
       <div className="oewrc-container">
-        <div className="oewrc-header">
+        {/* <div className="oewrc-header">
           <span className="oewrc-icon">🧩</span>
 
           <div>
@@ -443,7 +443,7 @@ export default function OddEvenWithRuleChecker({
               Find the two numbers that have the same parity.
             </p>
           </div>
-        </div>
+        </div> */}
 
         <div className="oewrc-number-grid">
           {numbers.map((number, index) =>
