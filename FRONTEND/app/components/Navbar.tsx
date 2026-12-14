@@ -97,7 +97,7 @@ const NAVBAR_GROUPS = [
 
 const ADDITIONAL_LINKS = [
   { label: "Contact", href: "/contact", icon: Mail },
-  { label: "For Everyone", href: "/for-everyone", icon: Users },
+  { label: "For Everyone", href: "/ForEveryonePage", icon: Users },
 ];
 
 export default function Navbar() {

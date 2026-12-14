@@ -132,10 +132,7 @@ export default function ContactPage() {
 
                     <div className="cp-hero__content">
 
-                        <span className="cp-eyebrow">
-                            <Sparkles size={15} />
-                            WE ARE HERE TO HELP
-                        </span>
+                       
 
                         <h1>
                             Let's Start a
