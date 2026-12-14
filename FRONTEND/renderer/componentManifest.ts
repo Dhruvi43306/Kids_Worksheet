@@ -268,5 +268,6 @@ BuildWordsFromRoots:dynamic(()=>import("@/question-types/Reading-Fundamentals/Ea
 TrueFalseQuestion:dynamic(()=>import(("@/question-types/odd-even/Early_Learner/TrueFalseQuestion/TrueFalseQuestion"))),
 CountObjectsQuestion:dynamic(()=>import("@/question-types/odd-even/Early_Learner/CountObjectsQuestion/CountObjectsQuestion")) as unknown as QuestionRendererComponent,
 OddEvenObjectWithParityOfMystery:dynamic(()=>import("@/question-types/odd-even/Early_Learner/OddEvenObjectWithParityOfMystery/OddEvenObjectWithParityOfMystery"))as unknown as QuestionRendererComponent,
+OddEvenWithRuleChecker:dynamic(()=>import(("@/question-types/odd-even/Grade2/OddEvenWithRuleChecker/OddEvenWithRuleChecker"))),
 
 };
