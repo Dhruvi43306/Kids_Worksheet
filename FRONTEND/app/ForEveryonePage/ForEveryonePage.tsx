@@ -24,7 +24,7 @@ import {
     WandSparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import "@/app/for-everyone/ForEveryone.css";
+import "@/app/ForEveryonePage/ForEveryone.css";
 
 type LearningItem = {
     title: string;
