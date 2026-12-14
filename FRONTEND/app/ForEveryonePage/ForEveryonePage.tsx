@@ -270,7 +270,7 @@ export default function ForEveryonePage() {
                 {/* HERO */}
                 <section className="fev-hero">
                     <div className="fev-hero__copy">
-                        <span className="fev-eyebrow"><Sparkles size={14} /> A PLACE TO LEARN, CREATE & GROW</span>
+                        {/* <span className="fev-eyebrow"><Sparkles size={14} /> A PLACE TO LEARN, CREATE & GROW</span> */}
                         <h1>Little steps today.<br /><span>Big discoveries tomorrow.</span></h1>
                         <p className="fev-hero__lead">
                             A welcoming learning space for children to explore subjects, practise skills and discover new interests — one activity at a time.
