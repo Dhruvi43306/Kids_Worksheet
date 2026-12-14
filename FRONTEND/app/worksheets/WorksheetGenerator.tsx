@@ -521,7 +521,7 @@ export default function WorksheetGenerator({
     setGenerating(true);
 
     try {
-      const params = new URLSearchParams({
+  const params = new URLSearchParams({
   topicId: String(config.topicId),
   levelId: String(config.levelId),
   worksheetCategoryId: String(config.categoryId),
