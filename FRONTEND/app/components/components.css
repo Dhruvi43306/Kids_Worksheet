@@ -4010,17 +4010,17 @@
   display: inline-flex;
   align-items: center;
   margin-bottom: 8px;
-  color: #3975ea;
+  color: #171A3A;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 1.15px;
 }
 
 .learnspark-dropdown-heading h3 {
   margin: 0;
-  color: #203653;
+  color: #2c3f5a;
   font-size: 19px;
-  font-weight: 750;
+  font-weight: 250;
   line-height: 1.3;
   letter-spacing: -0.35px;
 }
