@@ -87,7 +87,7 @@ export const componentManifest: Record<string, QuestionRendererComponent> = {
   OddEvenMultiplePattern:dynamic(()=>import(("@/question-types/odd-even/Grade3/OddEvenMultiplePattern/OddEvenMultiplePattern"))),
   OddEvenParityPuzzleBoard:dynamic(()=>import(("@/question-types/odd-even/Grade3/OddEvenParityPuzzleBoard/OddEvenParityPuzzleBoard"))),
   OddEvenLightObjectWithParity:dynamic(()=>import(("@/question-types/odd-even/Grade3/OddEvenLightObjectWithParity/OddEvenLightObjectWithParity"))),
-   IdentifyUpperLowerCase:dynamic(()=>import(("@/question-types/Reading-Fundamentals/Early_Learner/ReadingFunda/IdentifyUpperLowerCase/IdentifyUpperLowerCase"))),
+  IdentifyUpperLowerCase: dynamic(() =>import("@/question-types/Reading-Fundamentals/Early_Learner/ReadingFunda/LetterRecorgnaization/IdentifyUpperLowerCase/IdentifyUpperLowerCase")) as unknown as QuestionRendererComponent,
   MatchUpperLowerCaseLetters: dynamic(() => import("@/question-types/Reading-Fundamentals/Early_Learner/ReadingFunda/LetterRecorgnaization/MatchUpperLowerCaseLetters/MatchUpperLowerCaseLetters")) as unknown as QuestionRendererComponent,
   FindTheMissingLetters:dynamic(()=>import("@/question-types/Reading-Fundamentals/Early_Learner/ReadingFunda/LetterRecorgnaization/FindTheMissingLetters/FindTheMissingLetters")) as unknown as QuestionRendererComponent,
   ArrangeLetterAlphaOrder:dynamic(()=>import("@/question-types/Reading-Fundamentals/Early_Learner/ReadingFunda/LetterRecorgnaization/ArrangeLetterAlphaOrder/ArrangeLetterAlphaOrder")) as unknown as QuestionRendererComponent,
@@ -156,9 +156,7 @@ WriteFewLinesAboutDailyRoutin:dynamic(()=>import("@/question-types/Writing/creat
 IdentifyAnimalUsingThreeWrittenCluesClassification:dynamic(()=>import("@/question-types/GK/Animal&Birds/AnimalClassficaltion/IdentifyAnimalUsingThreeWrittenClues/IdentifyAnimalUsingThreeWrittenClues")),
 ClassifyAnimalsByFoodHabits:dynamic(()=>import("@/question-types/GK/Animal&Birds/AnimalClassficaltion/ClassifyAnimalsByFoodHabits/ClassifyAnimalsByFoodHabits")) as unknown as QuestionRendererComponent,
 ClassifyAnimalsByBodyCovering:dynamic(()=>import("@/question-types/GK/Animal&Birds/AnimalClassficaltion/ClassifyAnimalsByBodyCovering/ClassifyAnimalsByBodyCovering")),
-"CompleteMulti-CategoryAnimalClassificationTable": dynamic(
-    () => import("@/question-types/GK/Animal&Birds/AnimalClassficaltion/CompleteMultiCategoryAnimalClassificationTable/CompleteMultiCategoryAnimalClassificationTable")
-) as unknown as QuestionRendererComponent,IdentifyAnimalUsingThreeWrittenClues:dynamic(()=>import("@/question-types/GK/Animal&Birds/AnimalIdentification/IdentifyAnimalUsingThreeWrittenClues/IdentifyAnimalUsingThreeWrittenClues")) as unknown as QuestionRendererComponent,
+"CompleteMulti-CategoryAnimalClassificationTable": dynamic(() => import("@/question-types/GK/Animal&Birds/AnimalClassficaltion/CompleteMultiCategoryAnimalClassificationTable/CompleteMultiCategoryAnimalClassificationTable")) as unknown as QuestionRendererComponent,IdentifyAnimalUsingThreeWrittenClues:dynamic(()=>import("@/question-types/GK/Animal&Birds/AnimalIdentification/IdentifyAnimalUsingThreeWrittenClues/IdentifyAnimalUsingThreeWrittenClues")) as unknown as QuestionRendererComponent,
 CompleteMissingLettersAnimalNames:dynamic(()=>import("@/question-types/GK/Animal&Birds/AnimalIdentification/CompleteMissingLettersAnimalNames/CompleteMissingLettersAnimalNames")),
 ClassifyAnimalsyByHabitat:dynamic(()=>import("@/question-types/GK/Animal&Birds/AnimalClassficaltion/ClassifyAnimalsyByHabitat/ClassifyAnimalsyByHabitat")) as unknown as QuestionRendererComponent,
 CompareAnimals:dynamic(()=>import("@/question-types/GK/Animal&Birds/AnimalIdentification/CompareAnimals/CompareAnimals")),
