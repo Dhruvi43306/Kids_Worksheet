@@ -370,6 +370,10 @@ namespace kids_app.Services
                         OddEvenQuestionGenerator.Generate(questionNumber,questionType.QuestionTypeId,code,levelId,difficultyId,visualIcons,usedGameCombinations),
                     "ODD_EVEN_SHAPE_CORNER_PARITY" =>
                         GenerateShapeCornerParity(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,usedGameCombinations),
+
+                    "ODD_EVEN_RULE_VALIDATION" or "ODD_EVEN_OPERATION_TABLE" or "ODD_EVEN_CONSECUTIVE_PAIR_REASONING" or "ODD_EVEN_SAME_PARITY_PAIR" =>
+                        GenerateOddEvenWithRuleChecker(questionNumber,questionType,levelId,difficultyId,usedGameCombinations),
+
                     _ => throw new ArgumentException(
                    $"Question type '{questionType.TypeName}' " +
                    $"with code '{questionType.Code}' " +

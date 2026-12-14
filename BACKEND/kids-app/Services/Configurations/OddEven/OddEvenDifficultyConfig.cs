@@ -485,8 +485,85 @@ namespace kids_app.Services.Configurations.OddEven
                 }
             }
             };
+            
 
+        public static class OddEvenWithRuleCheckerConfig
+        {
+
+            public const int Grade2LevelId = 3;
+
+            // 242 - ODD_EVEN_RULE_VALIDATION
+            // Range represents numbers used in parity rules.
+            public static readonly Dictionary<int, DifficultyRange[]>
+                RuleValidationByLevel = new()
+            {
+            {
+                3,
+                new[]
+                {
+                    new DifficultyRange(1, 20),
+                    new DifficultyRange(1, 50),
+                    new DifficultyRange(10, 100),
+                    new DifficultyRange(20, 200)
+                }
+            }
+            };
+
+            // 243 - ODD_EVEN_OPERATION_TABLE
+            // Range represents operation operands.
+            public static readonly Dictionary<int, DifficultyRange[]>
+                OperationTableByLevel = new()
+            {
+            {
+                3,
+                new[]
+                {
+                    new DifficultyRange(1, 10),
+                    new DifficultyRange(1, 30),
+                    new DifficultyRange(10, 50),
+                    new DifficultyRange(20, 100)
+                }
+            }
+            };
+
+            // 244 - ODD_EVEN_CONSECUTIVE_PAIR_REASONING
+            // Range represents the starting number.
+            public static readonly Dictionary<int, DifficultyRange[]>
+                ConsecutivePairByLevel = new()
+            {
+            {
+                3,
+                new[]
+                {
+                    new DifficultyRange(1, 20),
+                    new DifficultyRange(10, 50),
+                    new DifficultyRange(20, 100),
+                    new DifficultyRange(50, 200)
+                }
+            }
+            };
+
+            // 245 - ODD_EVEN_SAME_PARITY_PAIR
+            // Range represents candidate numbers.
+            public static readonly Dictionary<int, DifficultyRange[]>
+                SameParityPairByLevel = new()
+            {
+            {
+                3,
+                new[]
+                {
+                    new DifficultyRange(1, 20),
+                    new DifficultyRange(1, 50),
+                    new DifficultyRange(10, 100),
+                    new DifficultyRange(20, 200)
+                }
+            }
+            };
         }
+    }
+
+
+
     }
 }
     

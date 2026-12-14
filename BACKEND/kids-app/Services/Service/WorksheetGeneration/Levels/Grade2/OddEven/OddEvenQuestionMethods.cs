@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using Org.BouncyCastle.Asn1.Cmp;
 using System.Configuration;
 using System.Text.Json;
+using static kids_app.Services.Configurations.OddEven.OddEvenDifficultyConfig.OddEvenContextDifficultyConfig;
 
 namespace kids_app.Services
 {
@@ -526,5 +527,373 @@ namespace kids_app.Services
                 data,
                 answer);
         }
+
+
+            private GeneratedQuestion GenerateOddEvenWithRuleChecker(int questionNumber,QuestionType questionType,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
+            {
+                if (questionType == null)
+                    throw new ArgumentNullException(nameof(questionType));
+
+                if (usedGameCombinations == null)
+                    throw new ArgumentNullException(nameof(usedGameCombinations));
+
+                if (levelId != OddEvenWithRuleCheckerConfig.Grade2LevelId)
+                {
+                    throw new InvalidOperationException(
+                        "OddEvenWithRuleChecker supports Grade 2 only.");
+                }
+
+                int actualDifficulty = ResolveDifficulty(difficultyId);
+
+                if (actualDifficulty < 1 || actualDifficulty > 4)
+                {
+                    throw new ArgumentOutOfRangeException(
+                        nameof(difficultyId),
+                        "Difficulty must resolve to a value between 1 and 4.");
+                }
+
+                string code = questionType.Code?
+                    .Trim()
+                    .ToUpperInvariant() ?? string.Empty;
+
+                var rangeConfig = code switch
+                {
+                    "ODD_EVEN_RULE_VALIDATION" =>
+                        OddEvenWithRuleCheckerConfig.RuleValidationByLevel,
+
+                    "ODD_EVEN_OPERATION_TABLE" =>
+                        OddEvenWithRuleCheckerConfig.OperationTableByLevel,
+
+                    "ODD_EVEN_CONSECUTIVE_PAIR_REASONING" =>
+                        OddEvenWithRuleCheckerConfig.ConsecutivePairByLevel,
+
+                    "ODD_EVEN_SAME_PARITY_PAIR" =>
+                        OddEvenWithRuleCheckerConfig.SameParityPairByLevel,
+
+                    _ => throw new ArgumentException(
+                        $"Unsupported Odd/Even question code: {code}")
+                };
+
+                var range = GetDifficultyRange(
+                    rangeConfig,
+                    levelId,
+                    actualDifficulty);
+
+                if (range.Min < 1 || range.Min > range.Max)
+                {
+                    throw new InvalidOperationException(
+                        $"Invalid number range: {range.Min}-{range.Max}");
+                }
+
+                const int maxAttempts = 500;
+
+                for (int attempt = 0; attempt < maxAttempts; attempt++)
+                {
+                    GeneratedQuestion? generated = code switch
+                    {
+                        "ODD_EVEN_RULE_VALIDATION" =>
+                            GenerateRuleValidationQuestion(
+                                questionNumber,
+                                questionType.QuestionTypeId,
+                                range.Min,
+                                range.Max),
+
+                        "ODD_EVEN_OPERATION_TABLE" =>
+                            GenerateOperationTableQuestion(
+                                questionNumber,
+                                questionType.QuestionTypeId,
+                                range.Min,
+                                range.Max),
+
+                        "ODD_EVEN_CONSECUTIVE_PAIR_REASONING" =>
+                            GenerateConsecutivePairQuestion(
+                                questionNumber,
+                                questionType.QuestionTypeId,
+                                range.Min,
+                                range.Max),
+
+                        "ODD_EVEN_SAME_PARITY_PAIR" =>
+                            GenerateSameParityPairQuestion(
+                                questionNumber,
+                                questionType.QuestionTypeId,
+                                range.Min,
+                                range.Max),
+
+                        _ => null
+                    };
+
+                    if (generated == null)
+                        continue;
+
+                    string uniqueKey =
+                        $"{code}:L{levelId}:D{actualDifficulty}:" +
+                        generated.QuestionDataJson;
+
+                    if (usedGameCombinations.Add(uniqueKey))
+                        return generated;
+                }
+
+                throw new InvalidOperationException(
+                    $"Unable to generate a unique question for {code} " +
+                    $"at difficulty {actualDifficulty}.");
+            }
+
+            // -------------------------------------------------------
+            // 242 - ODD EVEN RULE VALIDATION
+            // -------------------------------------------------------
+
+            private GeneratedQuestion GenerateRuleValidationQuestion(
+                int questionNumber,
+                int questionTypeId,
+                int min,
+                int max)
+            {
+                int a = _random.Next(min, max + 1);
+                int b = _random.Next(min, max + 1);
+
+                bool makeCorrect = _random.Next(2) == 0;
+
+                string[] correctRules =
+                {
+                "Adding two even numbers gives an even number.",
+                "Adding two odd numbers gives an even number.",
+                "Adding an odd and an even number gives an odd number.",
+                "Subtracting two even numbers gives an even number.",
+                "Subtracting two odd numbers gives an even number."
+            };
+
+                string[] incorrectRules =
+                {
+                "Adding two even numbers gives an odd number.",
+                "Adding two odd numbers gives an odd number.",
+                "Adding an odd and an even number gives an even number.",
+                "Subtracting two even numbers gives an odd number.",
+                "Subtracting two odd numbers gives an odd number."
+            };
+
+                string rule = makeCorrect
+                    ? correctRules[_random.Next(correctRules.Length)]
+                    : incorrectRules[_random.Next(incorrectRules.Length)];
+
+                var data = new
+                {
+                    renderKey = "OddEvenWithRuleChecker",
+                    questionType = "ODD_EVEN_RULE_VALIDATION",
+                    title = "Odd/Even Rule Checker",
+                    numberA = a,
+                    numberB = b,
+                    rule,
+                    options = new[] { "True", "False" },
+                    answerMode = "choice",
+                    answerType = "boolean"
+                };
+
+                return CreateQuestion(
+                    questionNumber,
+                    questionTypeId,
+                    "Read the odd and even rule. Is it correct?",
+                    data,
+                    makeCorrect ? "True" : "False");
+            }
+
+            // -------------------------------------------------------
+            // 243 - COMPLETE THE PARITY OPERATION TABLE
+            // -------------------------------------------------------
+
+            private GeneratedQuestion GenerateOperationTableQuestion(
+                int questionNumber,
+                int questionTypeId,
+                int min,
+                int max)
+            {
+                int a = _random.Next(min, max + 1);
+                int b = _random.Next(min, max + 1);
+
+                string operation = _random.Next(2) == 0 ? "+" : "-";
+
+                if (operation == "-" && b > a)
+                {
+                    (a, b) = (b, a);
+                }
+
+                int result = operation == "+" ? a + b : a - b;
+
+                string answer = result % 2 == 0 ? "Even" : "Odd";
+
+                var rows = new[]
+                {
+                new
+                {
+                    numberA = a,
+                    numberB = b,
+                    operation,
+                    resultParity = "?",
+                    isMissing = true
+                }
+            };
+
+                var data = new
+                {
+                    renderKey = "OddEvenWithRuleChecker",
+                    questionType = "ODD_EVEN_OPERATION_TABLE",
+                    title = "Complete the Parity Operation Table",
+                    columns = new[]
+                    {
+                    "Number A",
+                    "Number B",
+                    "Operation",
+                    "Parity"
+                },
+                    rows,
+                    options = new[] { "Odd", "Even" },
+                    answerMode = "choice",
+                    answerType = "parity"
+                };
+
+                return CreateQuestion(
+                    questionNumber,
+                    questionTypeId,
+                    "Complete the table. Is the result odd or even?",
+                    data,
+                    answer);
+            }
+
+            // -------------------------------------------------------
+            // 244 - CONSECUTIVE NUMBER PAIR CHALLENGE
+            // -------------------------------------------------------
+
+            private GeneratedQuestion GenerateConsecutivePairQuestion(
+                int questionNumber,
+                int questionTypeId,
+                int min,
+                int max)
+            {
+                if (max <= min)
+                    throw new InvalidOperationException(
+                        "Consecutive pair range must contain at least two numbers.");
+
+                int first = _random.Next(min, max);
+                int second = first + 1;
+
+                string oddNumber = first % 2 != 0
+                    ? first.ToString()
+                    : second.ToString();
+
+                var data = new
+                {
+                    renderKey = "OddEvenWithRuleChecker",
+                    questionType = "ODD_EVEN_CONSECUTIVE_PAIR_REASONING",
+                    title = "Consecutive Number Pair Challenge",
+                    firstNumber = first,
+                    secondNumber = second,
+                    statement = "Which number is odd?",
+                    options = new[]
+                    {
+                    first.ToString(),
+                    second.ToString()
+                },
+                    answerMode = "choice",
+                    answerType = "number"
+                };
+
+                return CreateQuestion(
+                    questionNumber,
+                    questionTypeId,
+                    "Look at the consecutive numbers. Select the odd number.",
+                    data,
+                    oddNumber);
+            }
+
+            // -------------------------------------------------------
+            // 245 - SAME PARITY PAIR FINDER
+            // -------------------------------------------------------
+
+            private GeneratedQuestion GenerateSameParityPairQuestion(
+                int questionNumber,
+                int questionTypeId,
+                int min,
+                int max)
+            {
+                if (max - min < 2)
+                    throw new InvalidOperationException(
+                        "Same parity pair requires at least three candidate numbers.");
+
+                int odd1 = GetRandomNumberWithParity(min, max, true);
+                int odd2 = GetRandomNumberWithParity(min, max, true);
+
+                int even = GetRandomNumberWithParity(min, max, false);
+
+                // Ensure the two odd values are different.
+                int attempts = 0;
+
+                while (odd1 == odd2 && attempts++ < 100)
+                {
+                    odd2 = GetRandomNumberWithParity(min, max, true);
+                }
+
+                if (odd1 == odd2)
+                    throw new InvalidOperationException(
+                        "Unable to generate two different odd numbers.");
+
+                var numbers = new List<int>
+            {
+                odd1,
+                odd2,
+                even
+            };
+
+                Shuffle(numbers);
+
+                var data = new
+                {
+                    renderKey = "OddEvenWithRuleChecker",
+                    questionType = "ODD_EVEN_SAME_PARITY_PAIR",
+                    title = "Same-Parity Pair Finder",
+                    numbers,
+                    selectionMode = "multiple",
+                    answerMode = "multiple",
+                    answerType = "number-array",
+                    minSelections = 2,
+                    maxSelections = 2
+                };
+
+                // There is exactly one same-parity pair among these
+                // three numbers.
+                var answer = new[]
+                {
+                odd1.ToString(),
+                odd2.ToString()
+            };
+
+                return CreateQuestion(
+                    questionNumber,
+                    questionTypeId,
+                    "Select the two numbers that have the same parity.",
+                    data,
+                    JsonSerializer.Serialize(answer));
+            }
+
+            // -------------------------------------------------------
+            // HELPERS
+            // -------------------------------------------------------
+
+            private int GetRandomNumberWithParity(
+                int min,
+                int max,
+                bool requireOdd)
+            {
+                var candidates = Enumerable
+                    .Range(min, max - min + 1)
+                    .Where(x => requireOdd ? x % 2 != 0 : x % 2 == 0)
+                    .ToList();
+
+                if (candidates.Count == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"No {(requireOdd ? "odd" : "even")} numbers in range {min}-{max}.");
+                }
+
+                return candidates[_random.Next(candidates.Count)];
+            }
+        }
     }
-}
