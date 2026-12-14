@@ -7,6 +7,7 @@ import "@/styles/worksheet.css";
 interface OddEvenQuestionData {
   renderKey?: string;
   questionType?: string;
+  QuestionType?: string;
   title?: string;
   numberA?: number;
   numberB?: number;
@@ -29,10 +30,11 @@ interface OddEvenQuestionData {
   answerType?: string;
   minSelections?: number;
   maxSelections?: number;
+  questionData?: OddEvenQuestionData | string;
 }
 
 interface OddEvenWithRuleCheckerProps {
-  questionData: OddEvenQuestionData | string;
+  questionData?: OddEvenQuestionData | string | null;
   userAnswer?: string | string[] | null;
   onAnswerChange: (answer: string | string[]) => void;
   correctAnswers?: unknown;
@@ -44,69 +46,87 @@ const QUESTION_TYPES = {
   OPERATION: "ODD_EVEN_OPERATION_TABLE",
   CONSECUTIVE: "ODD_EVEN_CONSECUTIVE_PAIR_REASONING",
   SAME_PARITY: "ODD_EVEN_SAME_PARITY_PAIR",
-};
+} as const;
+
+// --------------------------------------------------
+// QUESTION DATA PARSER
+// --------------------------------------------------
 
 const parseQuestionData = (
-  data: OddEvenQuestionData | string
+  input: unknown
 ): OddEvenQuestionData => {
-  if (typeof data === "string") {
+  let parsed: unknown = input;
+
+  // Parse JSON string.
+  if (typeof parsed === "string") {
     try {
-      return JSON.parse(data);
-    } catch {
+      parsed = JSON.parse(parsed);
+    } catch (error) {
+      console.error("OddEven: Invalid question JSON:", error);
       return {};
     }
   }
 
-  return data ?? {};
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return {};
+  }
+
+  const object = parsed as Record<string, unknown>;
+
+  // Support nested question data if the parent supplies it.
+  if (object.questionData !== undefined) {
+    return parseQuestionData(object.questionData);
+  }
+
+  if (object.QuestionDataJson !== undefined) {
+    return parseQuestionData(object.QuestionDataJson);
+  }
+
+  return object as OddEvenQuestionData;
 };
+
+// --------------------------------------------------
+// ANSWER PARSER
+// --------------------------------------------------
 
 const parseAnswerArray = (value: unknown): string[] => {
   if (Array.isArray(value)) {
-    return value.map(String);
+    return value.map((item) => String(item));
   }
 
   if (typeof value === "string") {
+    const trimmed = value.trim();
+
+    if (!trimmed) return [];
+
     try {
-      const parsed = JSON.parse(value);
+      const parsed: unknown = JSON.parse(trimmed);
 
       if (Array.isArray(parsed)) {
-        return parsed.map(String);
+        return parsed.map((item) => String(item));
       }
     } catch {
-      // A normal string answer is not an array.
+      // Normal single answer.
     }
 
-    return value ? [value] : [];
+    return [trimmed];
+  }
+
+  if (value !== null && value !== undefined) {
+    return [String(value)];
   }
 
   return [];
 };
 
 const getSingleAnswer = (value: unknown): string => {
-  if (Array.isArray(value)) {
-    return String(value[0] ?? "");
-  }
-
-  if (typeof value === "string") {
-    try {
-      const parsed = JSON.parse(value);
-
-      if (Array.isArray(parsed)) {
-        return String(parsed[0] ?? "");
-      }
-    } catch {
-      // Use the original string.
-    }
-
-    return value;
-  }
-
-  if (value === null || value === undefined) {
-    return "";
-  }
-
-  return String(value);
+  const answers = parseAnswerArray(value);
+  return answers[0] ?? "";
 };
+
+// --------------------------------------------------
+// MAIN COMPONENT
+// --------------------------------------------------
 
 export default function OddEvenWithRuleChecker({
   questionData,
@@ -117,38 +137,67 @@ export default function OddEvenWithRuleChecker({
 }: OddEvenWithRuleCheckerProps) {
   const data = parseQuestionData(questionData);
 
+  // Read question type only once.
+  const questionType = String(
+    data.questionType ??
+    data.QuestionType ??
+    ""
+  ).trim().toUpperCase();
+
   const selectedAnswers = parseAnswerArray(userAnswer);
   const correctAnswerArray = parseAnswerArray(correctAnswers);
   const correctSingleAnswer = getSingleAnswer(correctAnswers);
 
-  const questionType = data.questionType ?? "";
+  // Useful while testing the renderer.
+  console.log("ODD EVEN RENDERER DEBUG:", {
+    receivedQuestionData: questionData,
+    parsedQuestionData: data,
+    detectedQuestionType: questionType,
+    selectedAnswers,
+    correctAnswers: correctAnswerArray,
+  });
+
+  // --------------------------------------------------
+  // ANSWER HELPERS
+  // --------------------------------------------------
 
   const isSelected = (value: string) =>
     selectedAnswers.includes(value);
 
-  const isCorrectSelection = (value: string) =>
-    correctAnswerArray.includes(value);
-
   const handleSingleAnswer = (value: string) => {
+    if (showAnswers) return;
     onAnswerChange(value);
   };
 
   const handleMultipleAnswer = (value: string) => {
-    const updated = selectedAnswers.includes(value)
-      ? selectedAnswers.filter((item) => item !== value)
-      : selectedAnswers.length < (data.maxSelections ?? 2)
-        ? [...selectedAnswers, value]
-        : selectedAnswers;
+    if (showAnswers) return;
+
+    let updated: string[];
+
+    if (selectedAnswers.includes(value)) {
+      updated = selectedAnswers.filter(
+        (item) => item !== value
+      );
+    } else {
+      const maximum = data.maxSelections ?? 2;
+
+      if (selectedAnswers.length >= maximum) {
+        return;
+      }
+
+      updated = [...selectedAnswers, value];
+    }
 
     onAnswerChange(JSON.stringify(updated));
   };
 
+  // --------------------------------------------------
+  // CHOICE STYLES
+  // --------------------------------------------------
+
   const getChoiceClass = (value: string) => {
     const selected = isSelected(value);
-    const correct = showAnswers && (
-      correctAnswerArray.includes(value) ||
-      correctSingleAnswer === value
-    );
+    const correct = correctAnswerArray.includes(value);
 
     if (showAnswers && correct) {
       return "oewrc-choice oewrc-correct";
@@ -158,10 +207,16 @@ export default function OddEvenWithRuleChecker({
       return "oewrc-choice oewrc-incorrect";
     }
 
-    return selected
-      ? "oewrc-choice oewrc-selected"
-      : "oewrc-choice";
+    if (selected) {
+      return "oewrc-choice oewrc-selected";
+    }
+
+    return "oewrc-choice";
   };
+
+  // --------------------------------------------------
+  // REUSABLE CHOICE BUTTON
+  // --------------------------------------------------
 
   const renderChoice = (
     value: string,
@@ -169,17 +224,20 @@ export default function OddEvenWithRuleChecker({
     multiple = false
   ) => {
     const selected = isSelected(value);
+    const correct = correctAnswerArray.includes(value);
 
     return (
       <button
         key={`${value}-${index}`}
         type="button"
         className={getChoiceClass(value)}
-        onClick={() =>
-          multiple
-            ? handleMultipleAnswer(value)
-            : handleSingleAnswer(value)
-        }
+        onClick={() => {
+          if (multiple) {
+            handleMultipleAnswer(value);
+          } else {
+            handleSingleAnswer(value);
+          }
+        }}
         disabled={showAnswers}
         aria-pressed={selected}
       >
@@ -191,18 +249,17 @@ export default function OddEvenWithRuleChecker({
             : String.fromCharCode(65 + index)}
         </span>
 
-        <span className="oewrc-choice-text">{value}</span>
+        <span className="oewrc-choice-text">
+          {value}
+        </span>
 
-        {showAnswers && correctAnswerArray.includes(value) && (
+        {showAnswers && correct && (
           <span className="oewrc-result-icon">✓</span>
         )}
 
-        {showAnswers &&
-          selected &&
-          !correctAnswerArray.includes(value) &&
-          correctSingleAnswer !== value && (
-            <span className="oewrc-result-icon">✕</span>
-          )}
+        {showAnswers && selected && !correct && (
+          <span className="oewrc-result-icon">✕</span>
+        )}
       </button>
     );
   };
@@ -218,10 +275,12 @@ export default function OddEvenWithRuleChecker({
       <div className="oewrc-container">
         <div className="oewrc-header">
           <span className="oewrc-icon">⚖️</span>
+
           <div>
             <h3 className="oewrc-title">
               {data.title ?? "Odd/Even Rule Checker"}
             </h3>
+
             <p className="oewrc-subtitle">
               Think carefully about the rule!
             </p>
@@ -229,8 +288,13 @@ export default function OddEvenWithRuleChecker({
         </div>
 
         <div className="oewrc-rule-card">
-          <span className="oewrc-card-label">MATH RULE</span>
-          <p className="oewrc-rule-text">{data.rule}</p>
+          <span className="oewrc-card-label">
+            MATH RULE
+          </span>
+
+          <p className="oewrc-rule-text">
+            {data.rule ?? "Check the mathematical rule."}
+          </p>
         </div>
 
         <p className="oewrc-instruction">
@@ -264,17 +328,19 @@ export default function OddEvenWithRuleChecker({
       <div className="oewrc-container">
         <div className="oewrc-header">
           <span className="oewrc-icon">📊</span>
+
           <div>
             <h3 className="oewrc-title">
               {data.title ?? "Complete the Parity Operation Table"}
             </h3>
+
             <p className="oewrc-subtitle">
               Calculate the result and identify its parity.
             </p>
           </div>
         </div>
 
-        {row && (
+        {row ? (
           <div className="oewrc-table-wrapper">
             <table className="oewrc-table">
               <thead>
@@ -293,10 +359,13 @@ export default function OddEvenWithRuleChecker({
               <tbody>
                 <tr>
                   <td>{row.numberA}</td>
+
                   <td>{row.numberB}</td>
+
                   <td className="oewrc-operation">
                     {row.operation}
                   </td>
+
                   <td>
                     <span className="oewrc-missing">
                       {showAnswers
@@ -308,6 +377,10 @@ export default function OddEvenWithRuleChecker({
               </tbody>
             </table>
           </div>
+        ) : (
+          <p className="oewrc-instruction">
+            Operation table data is unavailable.
+          </p>
         )}
 
         <p className="oewrc-instruction">
@@ -316,7 +389,8 @@ export default function OddEvenWithRuleChecker({
 
         <div className="oewrc-choice-grid">
           {(data.options ?? ["Odd", "Even"]).map(
-            (option, index) => renderChoice(option, index)
+            (option, index) =>
+              renderChoice(option, index)
           )}
         </div>
 
@@ -342,10 +416,12 @@ export default function OddEvenWithRuleChecker({
       <div className="oewrc-container">
         <div className="oewrc-header">
           <span className="oewrc-icon">🔢</span>
+
           <div>
             <h3 className="oewrc-title">
               {data.title ?? "Consecutive Number Pair Challenge"}
             </h3>
+
             <p className="oewrc-subtitle">
               Explore two numbers next to each other.
             </p>
@@ -353,35 +429,42 @@ export default function OddEvenWithRuleChecker({
         </div>
 
         <div className="oewrc-number-pair">
-          {[first, second].map((number, index) => (
-            <React.Fragment key={index}>
-              <button
-                type="button"
-                className={getChoiceClass(String(number))}
-                onClick={() =>
-                  handleSingleAnswer(String(number))
-                }
-                disabled={showAnswers}
-              >
-                <span className="oewrc-number">
-                  {number}
-                </span>
+          {[first, second].map((number, index) => {
+            const value = String(number);
+            const correct = correctSingleAnswer === value;
 
-                <span className="oewrc-number-label">
-                  Number {index + 1}
-                </span>
+            return (
+              <React.Fragment key={index}>
+                <button
+                  type="button"
+                  className={getChoiceClass(value)}
+                  onClick={() => handleSingleAnswer(value)}
+                  disabled={showAnswers}
+                  aria-pressed={isSelected(value)}
+                >
+                  <span className="oewrc-number">
+                    {number}
+                  </span>
 
-                {showAnswers &&
-                  correctSingleAnswer === String(number) && (
-                    <span className="oewrc-result-icon">✓</span>
+                  <span className="oewrc-number-label">
+                    Number {index + 1}
+                  </span>
+
+                  {showAnswers && correct && (
+                    <span className="oewrc-result-icon">
+                      ✓
+                    </span>
                   )}
-              </button>
+                </button>
 
-              {index === 0 && (
-                <span className="oewrc-pair-arrow">→</span>
-              )}
-            </React.Fragment>
-          ))}
+                {index === 0 && (
+                  <span className="oewrc-pair-arrow">
+                    →
+                  </span>
+                )}
+              </React.Fragment>
+            );
+          })}
         </div>
 
         <p className="oewrc-instruction">
@@ -409,10 +492,12 @@ export default function OddEvenWithRuleChecker({
       <div className="oewrc-container">
         <div className="oewrc-header">
           <span className="oewrc-icon">🧩</span>
+
           <div>
             <h3 className="oewrc-title">
               {data.title ?? "Same-Parity Pair Finder"}
             </h3>
+
             <p className="oewrc-subtitle">
               Find the two numbers that follow the same parity.
             </p>
@@ -427,7 +512,9 @@ export default function OddEvenWithRuleChecker({
 
         <div className="oewrc-selection-hint">
           <span className="oewrc-hint-icon">💡</span>
-          Select exactly two numbers.
+
+          <span>Select exactly two numbers.</span>
+
           <span className="oewrc-selection-count">
             {selectedAnswers.length}/2 selected
           </span>
@@ -436,7 +523,10 @@ export default function OddEvenWithRuleChecker({
         {showAnswers && (
           <div className="oewrc-feedback">
             <span>Correct pair:</span>
-            <strong>{correctAnswerArray.join(" and ")}</strong>
+
+            <strong>
+              {correctAnswerArray.join(" and ")}
+            </strong>
           </div>
         )}
       </div>
@@ -450,8 +540,17 @@ export default function OddEvenWithRuleChecker({
   return (
     <div className="oewrc-container oewrc-error">
       <span className="oewrc-error-icon">⚠️</span>
+
       <h3>Question type not supported</h3>
-      <p>{questionType || "Missing questionType in QuestionDataJson"}</p>
+
+      <p>
+        {questionType ||
+          "Missing questionType in QuestionDataJson"}
+      </p>
+
+      <p className="oewrc-error-detail">
+        Renderer key: {data.renderKey ?? "Not available"}
+      </p>
     </div>
   );
 }
