@@ -406,7 +406,7 @@ namespace kids_app.Services
 
                 "ODD_EVEN_MISSING_ADDEND_PARITY" =>
                     OddEvenDifficultyConfig.MissingAddendParityByLevel,
-
+                        
                 "ODD_EVEN_COUNT_IN_RANGE" =>
                     OddEvenDifficultyConfig.SubtractionParityByLevel,
 
