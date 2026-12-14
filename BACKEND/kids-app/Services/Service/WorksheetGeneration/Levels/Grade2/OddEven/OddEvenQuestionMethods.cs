@@ -144,13 +144,7 @@ namespace kids_app.Services
 
             return CreateQuestion(questionNumber, questionTypeId, "Count the objects. Is the number odd or even?", data, answer);
         }
-
-        private GeneratedQuestion GenerateMatchOddEven(
-            int questionNumber,
-            int questionTypeId,
-            int levelId,
-            int difficultyId,
-            HashSet<int> usedNumbers)
+        private GeneratedQuestion GenerateMatchOddEven(int questionNumber,int questionTypeId,int levelId,int difficultyId,HashSet<int> usedNumbers)
         {
             var actualDifficulty = ResolveDifficulty(difficultyId);
 
@@ -436,7 +430,6 @@ namespace kids_app.Services
 
             return CreateQuestion(questionNumber, questionTypeId, questionText, data, answer);
         }
-
         private GeneratedQuestion GenerateShapeCornerParity(int questionNumber,int questionTypeId,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
             if (levelId != 3)
