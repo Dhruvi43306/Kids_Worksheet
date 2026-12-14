@@ -279,10 +279,10 @@ export default function ForEveryonePage() {
                             <Link href="/math" className="fev-button fev-button--primary">Explore learning <ArrowRight size={17} /></Link>
                             <a href="#fev-how" className="fev-button fev-button--outline">How it works <ChevronDown size={16} /></a>
                         </div>
-                        <div className="fev-hero__trust-row">
+                        {/* <div className="fev-hero__trust-row">
                             <span><CheckCircle2 size={16} /> Picture-led guidance</span>
                             <span><CheckCircle2 size={16} /> Practice at your pace</span>
-                        </div>
+                        </div> */}
                     </div>
 
                     <div className="fev-hero__visual">

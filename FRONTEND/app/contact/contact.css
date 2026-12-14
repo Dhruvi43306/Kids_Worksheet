@@ -82,7 +82,7 @@
 }
 
 .cp-hero__content h1 {
-    margin: 24px 0 18px;
+    margin: 105px 0 18px;
     color: var(--cp-heading);
     font-size: clamp(39px, 5vw, 59px);
     line-height: 1.1;
@@ -96,8 +96,8 @@
 }
 
 .cp-hero__content > p {
-    max-width: 510px;
-    margin-bottom: 24px;
+    max-width: 620px;
+    margin-bottom: 15px;
     color: var(--cp-text);
     font-size: 15px;
     line-height: 1.9;

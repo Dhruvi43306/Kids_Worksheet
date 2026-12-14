@@ -30,7 +30,7 @@ const PRIMARY_LINKS = [
 // Each group has its own independent dropdown.
 const NAVBAR_GROUPS = [
   {
-    category: "LEARNING RESOURCES",
+    category: "Learning Resource",
     title: "Build knowledge every day",
     description: "Explore helpful resources that make learning easier and more enjoyable.",
     // footer: "Discover something new to learn",
@@ -62,7 +62,7 @@ const NAVBAR_GROUPS = [
     ],
   },
   {
-    category: "FUN ACTIVITIES",
+    category: "Fun Activities",
     title: "Make learning an adventure",
     description: "Create, play and challenge your thinking with fun activities.",
     footer: "Learn something while having fun",
@@ -384,10 +384,10 @@ export default function Navbar() {
 
           {/* Sign in and mobile toggle */}
           <div className="navbar__actions">
-            <Link href="/login" className="navbar__cta-btn">
+            {/* <Link href="/login" className="navbar__cta-btn">
               <span>Sign In</span>
               <ArrowRight size={14} />
-            </Link>
+            </Link> */}
 
             <button
               className="navbar__mobile-toggle"

@@ -148,9 +148,9 @@
 
 .fev-hero__copy h1 {
     max-width: 620px;
-    margin: 19px 0 19px;
+    margin: 165px 0 19px;
     color: var(--fev-ink);
-    font-size: clamp(43px, 5.2vw, 67px);
+    font-size: clamp(43px, 4.2vw, 57px);
     line-height: 1.035;
     font-weight: 450;
     letter-spacing: -3.2px;
