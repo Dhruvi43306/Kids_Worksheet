@@ -7,18 +7,7 @@ namespace kids_app.Services
 {
     public partial class EarlyLevelWorksheetGenerationService
     {
-        private AdditionVisualDto CreateAdditionVisual(List<string> visualIcons, int questionNumber, int firstCount, int secondCount)
-        {
-            string icon = GetDatabaseVisualIcon(visualIcons, questionNumber);
-
-            return new AdditionVisualDto
-            {
-                VisualType = "database",
-                FirstGroup = Enumerable.Repeat(icon, firstCount).ToList(),
-                SecondGroup = Enumerable.Repeat(icon, secondCount).ToList()
-
-            };
-        }
+       
         private GeneratedQuestion GenerateHowManyAltogether(int questionNumber, int questionTypeId, int levelId, int difficultyId, List<string> visualIcons)
         {
             var actualDifficulty = ResolveDifficulty(difficultyId);
@@ -34,22 +23,6 @@ namespace kids_app.Services
                 selectionMode = "input"
             };
             return CreateQuestion(questionNumber, questionTypeId, "How many objects are there altogether?", data, values.total.ToString());
-
-        }
-        private List<int> CreateAdditionOptions(int answer, int max)
-        {
-            var option = new HashSet<int> { answer };
-            option.Add(Math.Max(1, answer - 1));
-            option.Add(answer + 1);
-            option.Add(answer + 2);
-            while (option.Count < 4)
-            {
-                int value = _random.Next(1, max + 1);
-                option.Add(value);
-            }
-            var result = option.ToList();
-            Shuffle(result);
-            return result;
 
         }
         private GeneratedQuestion GenerateAdditionOptions(int questionNumber, int questionTypeId, int levelId, int difficultyId, List<string> visualIcon)

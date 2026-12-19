@@ -4,8 +4,8 @@
     {
         public string VisualType { get; set; } = null!;
 
-        public List<string> FirstGroup { get; set; } = new();
+        public List<string> FirstGroup { get; set; } = new List<string>();
 
-        public List<string> SecondGroup { get; set; } = new();
+        public List<string> SecondGroup { get; set; } = new List<string>();
     }
 }

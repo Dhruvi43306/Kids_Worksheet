@@ -14,6 +14,147 @@ namespace kids_app.Services
     {
         protected readonly Random _random = new();
 
+        protected AdditionVisualDto CreateAdditionVisual(List<string> visualIcons, int questionNumber, int firstCount, int secondCount)
+        {
+            string icon = GetDatabaseVisualIcon(visualIcons, questionNumber);
+
+            return new AdditionVisualDto
+            {
+                VisualType = "database",
+                FirstGroup = Enumerable.Repeat(icon, firstCount).ToList(),
+                SecondGroup = Enumerable.Repeat(icon, secondCount).ToList()
+
+            };
+        }
+
+        protected int ResolveDifficulty(int difficultyId)
+        {
+            if (difficultyId == 4)
+            {
+                return _random.Next(1, 4);
+            }
+            if (difficultyId < 1 || difficultyId > 3)
+            {
+                throw new ArgumentOutOfRangeException(nameof(difficultyId), difficultyId, "Difficulty must be between 1 and 4.");
+            }
+            return difficultyId;
+        }
+        protected DifficultyRange GetDifficultyRange(Dictionary<int, DifficultyRange[]> config, int levelId, int difficultyId)
+        {
+            int actualDifficulty = ResolveDifficulty(difficultyId);
+            if (!config.TryGetValue(levelId, out var ranges))
+            {
+                throw new ArgumentException($"Unsupported grade/level: {levelId}", nameof(levelId));
+            }
+            if (actualDifficulty < 1 || actualDifficulty > ranges.Length)
+            {
+                throw new ArgumentException($"Difficulty {actualDifficulty} is not configured for level {levelId}.", nameof(difficultyId));
+            }
+            return ranges[actualDifficulty - 1];
+        }
+
+        protected (int first, int second, int total) GenrateAdditionValues(int levelId, int difficultyId)
+        {
+            var range = GetDifficultyRange(AdditionDifficultyConfig.ByGrade, levelId, difficultyId);
+            int minTotal = Math.Max(2, range.Min);
+
+            if (range.Max < minTotal)
+            {
+                throw new InvalidOperationException(
+                    "The selected difficulty range is too small " +
+                    "to generate two positive addition numbers.");
+            }
+
+            int total = _random.Next(minTotal, range.Max + 1);
+            int first = _random.Next(1, total);
+            int second = total - first;
+
+            return (first, second, total);
+        }
+
+        protected string GetDatabaseVisualIcon(List<string> visualIcons, int questionNumber)
+        {
+            if (visualIcons.Count == 0)
+            {
+                return "🍎";
+            }
+            return visualIcons[(questionNumber - 1) % visualIcons.Count];
+        }
+
+        protected List<int> CreateAdditionOptions(int answer, int max)
+        {
+            var option = new HashSet<int> { answer };
+            option.Add(Math.Max(1, answer - 1));
+            option.Add(answer + 1);
+            option.Add(answer + 2);
+            while (option.Count < 4)
+            {
+                int value = _random.Next(1, max + 1);
+                option.Add(value);
+            }
+            var result = option.ToList();
+            Shuffle(result);
+            return result;
+
+        }
+
+        protected (int first, int second, int total) GenrateNumberLineAdditionValues()
+        {
+            const int min = 1;
+            const int max = 10;
+            int first;
+            int second;
+            int total;
+            do
+            {
+                first = _random.Next(min, max);
+                second = _random.Next(1, max - first + 1);
+                total = first + second;
+            } while (total > max);
+            return (first, second, total);
+        }
+
+        protected void ShuffleLineOption(List<NumberLineOptionDto> optionDtos)
+        {
+            for (int i = optionDtos.Count - 1; i > 0; i--)
+            {
+                int j = _random.Next(i + 1);
+                (optionDtos[i], optionDtos[j]) = (optionDtos[j], optionDtos[i]);
+            }
+        }
+        protected string GetMissingPosition(int difficultyId)
+        {
+            int actualDifficulty = difficultyId == 4 ? _random.Next(1, 4) : difficultyId;
+
+            if (actualDifficulty == 1 || actualDifficulty == 2)
+            {
+                string[] positions =
+                {
+                    "topLeft",
+                    "topRight",
+                    "bottomLeft",
+                    "bottomRight"
+                };
+
+                return positions[_random.Next(positions.Length)];
+            }
+
+            return "body";
+        }
+        protected int missingAnswer(string missingPosition, int firstValue, int secondValue, int thirdValue, int fourthValue, int totalValue)
+        {
+            return missingPosition switch
+            {
+                "topLeft" => firstValue,
+                "topRight" => secondValue,
+                "bottomLeft" => thirdValue,
+                "bottomRight" => fourthValue,
+                "body" => totalValue,
+                "total" => totalValue,
+                _ => throw new InvalidOperationException($"Unknown missing position: {missingPosition}")
+            };
+        }
+
         public abstract GeneratedQuestion GenerateQuestion(int questionNumber,QuestionType questionType,int levelId,int difficultyId,string? visualStyleName,List<string> visualIcons,HashSet<int> usedNumbers,List<VisualStyleItem>? visualStyleItems = null, HashSet<string>? usedGameCombinations = null); 
         protected void Shuffle<T>(List<T> values)
         {
@@ -179,41 +320,7 @@ namespace kids_app.Services
             return combinations;
         }
 
-        protected string GetDatabaseVisualIcon(List<string> visualIcons, int questionNumber)
-        {
-            if (visualIcons.Count == 0)
-            {
-                return "🍎";
-            }
-            return visualIcons[(questionNumber - 1) % visualIcons.Count];
-        }
-
-        protected int ResolveDifficulty(int difficultyId)
-        {
-            if (difficultyId == 4)
-            {
-                return _random.Next(1, 4);
-            }
-            if (difficultyId < 1 || difficultyId > 3)
-            {
-                throw new ArgumentOutOfRangeException(nameof(difficultyId), difficultyId, "Difficulty must be between 1 and 4.");
-            }
-            return difficultyId;
-        }
-
-        protected DifficultyRange GetDifficultyRange(Dictionary<int, DifficultyRange[]> config, int levelId, int difficultyId)
-        {
-            int actualDifficulty = ResolveDifficulty(difficultyId);
-            if (!config.TryGetValue(levelId, out var ranges))
-            {
-                throw new ArgumentException($"Unsupported grade/level: {levelId}", nameof(levelId));
-            }
-            if (actualDifficulty < 1 || actualDifficulty > ranges.Length)
-            {
-                throw new ArgumentException($"Difficulty {actualDifficulty} is not configured for level {levelId}.", nameof(difficultyId));
-            }
-            return ranges[actualDifficulty - 1];
-        }
+     
 
         protected T GetUnusedCandidate<T>(IEnumerable<T> candidates, string keyPrefix, Func<T, string> keySelector, HashSet<string> usedKeys)
         {
@@ -295,24 +402,6 @@ namespace kids_app.Services
             return result;
         }
 
-        protected (int first, int second, int total) GenrateAdditionValues(int levelId, int difficultyId)
-        {
-            var range = GetDifficultyRange(AdditionDifficultyConfig.ByGrade, levelId, difficultyId);
-            int minTotal = Math.Max(2, range.Min);
-
-            if (range.Max < minTotal)
-            {
-                throw new InvalidOperationException(
-                    "The selected difficulty range is too small " +
-                    "to generate two positive addition numbers.");
-            }
-
-            int total = _random.Next(minTotal, range.Max + 1);
-            int first = _random.Next(1, total);
-            int second = total - first;
-
-            return (first, second, total);
-        }
 
         protected (int first, int second, int total, int carryCount) GenerateVerticalOperands(
             DifficultyRange range, int digitCount, bool requireCarry, string typeCode, HashSet<string> usedGameCombinations)

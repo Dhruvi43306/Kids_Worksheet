@@ -5,29 +5,29 @@
     public static class AdditionDifficultyConfig
     {
 
-        public static readonly Dictionary<int, DifficultyRange[]>  ByGrade = new()
+        public static readonly Dictionary<int, DifficultyRange[]>  ByGrade = new Dictionary<int, DifficultyRange[]>()
         {
-            [1] = new[]
+            [1] = new DifficultyRange[]
             {
                 new DifficultyRange(1,10),
                 new DifficultyRange(5,15),
                 new DifficultyRange(10,20)
 
             },
-            [2] = new[]
+            [2] = new DifficultyRange[]
             {
                 new DifficultyRange(1,20),
                 new DifficultyRange(20,40),
                 new DifficultyRange(35,50)
             },
-            [3] = new[]
+            [3] = new DifficultyRange[]
             {
                 new DifficultyRange(10, 40),
                 new DifficultyRange(15, 60),
                 new DifficultyRange(20, 80)
             },
 
-            [4] = new[]
+            [4] = new DifficultyRange[]
             {
                 new DifficultyRange(20, 50),
                 new DifficultyRange(40, 80),
