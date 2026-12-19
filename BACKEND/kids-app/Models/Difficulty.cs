@@ -10,8 +10,7 @@
 
         public bool IsActive { get; set; } = true;
 
-        public ICollection<TopicLevelDifficulty> TopicLevelDifficulties { get; set; }
-        = new List<TopicLevelDifficulty>();
+        public ICollection<TopicLevelDifficulty> TopicLevelDifficulties { get; set; } = new List<TopicLevelDifficulty>();
     }
 
 }

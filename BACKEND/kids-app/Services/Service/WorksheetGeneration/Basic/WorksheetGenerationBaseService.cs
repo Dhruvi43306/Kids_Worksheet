@@ -14,16 +14,7 @@ namespace kids_app.Services
     {
         protected readonly Random _random = new();
 
-        public abstract GeneratedQuestion GenerateQuestion(
-            int questionNumber,
-            QuestionType questionType,
-            int levelId,
-            int difficultyId,
-            string? visualStyleName,
-            List<string> visualIcons,
-            HashSet<int> usedNumbers,
-            List<VisualStyleItem>? visualStyleItems = null, 
-            HashSet<string>? usedGameCombinations = null); 
+        public abstract GeneratedQuestion GenerateQuestion(int questionNumber,QuestionType questionType,int levelId,int difficultyId,string? visualStyleName,List<string> visualIcons,HashSet<int> usedNumbers,List<VisualStyleItem>? visualStyleItems = null, HashSet<string>? usedGameCombinations = null); 
         protected void Shuffle<T>(List<T> values)
         {
             if (values == null || values.Count <= 1)
@@ -791,6 +782,23 @@ namespace kids_app.Services
 
             public string UniqueKey { get; set; } = string.Empty;
         }
+
+        protected int GetRandomNumberWithParity(int min, int max, bool requireOdd)
+        {
+            var candidates = Enumerable
+                .Range(min, max - min + 1)
+                .Where(x => requireOdd ? x % 2 != 0 : x % 2 == 0)
+                .ToList();
+
+            if (candidates.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    $"No {(requireOdd ? "odd" : "even")} numbers in range {min}-{max}.");
+            }
+
+            return candidates[_random.Next(candidates.Count)];
+        }
+
 
     }
 }
