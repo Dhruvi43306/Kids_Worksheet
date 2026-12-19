@@ -114,39 +114,16 @@ namespace kids_app
             if (app.Environment.IsDevelopment())
             {
                 app.UseHttpsRedirection();
-
-                app.MapOpenApi();
-                app.MapScalarApiReference("/");
             }
+
+            app.MapOpenApi();
+            app.MapScalarApiReference();
+
+            app.MapGet("/", () => Results.Redirect("/scalar/v1"));
             app.UseCors("AllowNextJs");
             app.UseAuthorization();
 
-            // Production API welcome endpoint
-            //app.MapGet("/", () =>
-            //{
-            //    return Results.Ok(new
-            //    {
-            //        message = "Kids Worksheet API is running!",
-            //        status = "Healthy"
-            //    });
-            //});
-
-            // Database connection test
-            //app.MapGet("/health/db", async (AppDbContext db) =>
-            //{
-            //    try
-            //    {
-            //        bool connected = await db.Database.CanConnectAsync();
-
-            //        return connected
-            //            ? Results.Ok(new { database = "Connected" })
-            //            : Results.StatusCode(503);
-            //    }
-            //    catch
-            //    {
-            //        return Results.StatusCode(503);
-            //    }
-            //});
+           
 
             app.MapControllers();
 
