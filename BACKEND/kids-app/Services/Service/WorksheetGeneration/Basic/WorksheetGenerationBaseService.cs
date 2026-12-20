@@ -122,6 +122,7 @@ namespace kids_app.Services
                 (optionDtos[i], optionDtos[j]) = (optionDtos[j], optionDtos[i]);
             }
         }
+
         protected string GetMissingPosition(int difficultyId)
         {
             int actualDifficulty = difficultyId == 4 ? _random.Next(1, 4) : difficultyId;
@@ -169,6 +170,7 @@ namespace kids_app.Services
                 (values[i], values[j]) = (values[j], values[i]);
             }
         }
+
 
         protected int GetMaximumNumber(int difficultyId)
         {
@@ -320,8 +322,7 @@ namespace kids_app.Services
             return combinations;
         }
 
-     
-
+    
         protected T GetUnusedCandidate<T>(IEnumerable<T> candidates, string keyPrefix, Func<T, string> keySelector, HashSet<string> usedKeys)
         {
             var availble = candidates.Where(x => !usedKeys.Contains($"{keyPrefix}:{keySelector(x)}")).ToList();

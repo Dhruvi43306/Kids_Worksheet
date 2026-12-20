@@ -4,9 +4,8 @@
     {
         public string Label { get; set; } = string.Empty;
 
-        public List<int> Path { get; set; } = new();
-
-        public List<NumberLineJumpDto> Jumps { get; set; } = new();
+        // Path stores the sequence of numbers.
+        public List<int> Path { get; set; } = new List<int>();
 
         public int FinalNumber { get; set; }
 

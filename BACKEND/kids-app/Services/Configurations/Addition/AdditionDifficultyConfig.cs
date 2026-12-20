@@ -31,7 +31,8 @@
             {
                 new DifficultyRange(20, 50),
                 new DifficultyRange(40, 80),
-                new DifficultyRange(70, 100)
+                new DifficultyRange(70, 100),
+                new DifficultyRange(100, 150)
             }
         };
        

@@ -81,39 +81,8 @@ namespace kids_app.Services
                     "REASONING" =>
                         GenerateReasoning(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedNumbers),
 
-                    "HOW_MANY_ALTOGETHER" =>
-                        GenerateHowManyAltogether(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
-
-                    "COUNT_ADD_CHOOSE" =>
-                        GenerateAdditionOptions(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
-
-                    "MATCH_OBJECTS_NUMBER" =>
-                        GenerateMatchObjectsNumber(questionNumber, questionType.QuestionTypeId, difficultyId, visualIcons),
-
                     "COMPLETE_ADDITION_SENTENCE" =>
                         GenerateCompleteAdditionSentence(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
-
-                    "NUMBER_LINE_ADDITION" =>
-                        GenratedNumberLineAddition(questionNumber, questionType.QuestionTypeId, difficultyId),
-
-                    "TWO_JUMP_ADDITION" =>
-                        GenrateTwoJumpAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "CHOOSE_CORRECT_NUMBER_LINE" =>
-                        GenerateChooseCorrectNumberLine(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "BRIDGE_TEN" =>
-                        GenerateBridgeTen(questionNumber, questionType.QuestionTypeId, difficultyId, visualStyleName, visualIcons),
-
-                    "NUMBER_BOND_MISSING" =>
-                        GenerateMissingNumberBond(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "TRUE_OR_FALSE" =>
-                        GenrateTrueOrFalseAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "MAKE_FIVE_TO_FIFTEEN" =>
-                        GenerateMakeFiveToFifteen(questionNumber, questionType.QuestionTypeId, difficultyId),
-
                     "SOLVE_THE_DOUBLE" =>
                         GenerateSolveDouble(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, null, visualIcons),
                     "DOUBLE_PLUS_ONE" =>
@@ -124,35 +93,6 @@ namespace kids_app.Services
 
                     "DOUBLE_PLUS_THREE" =>
                       GenerateSolveDouble(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, 3, visualIcons),
-
-                    "DICE_GAME_ADDITION" =>
-                         GenerateDiceGameAdditionQuestions(questionNumber, questionType.QuestionTypeId, difficultyId, usedGameCombinations),
-
-                    "FINGER_GAME_ADDITION" =>
-                        GenerateFingerGameAdditionQuestions(questionNumber, questionType.QuestionTypeId, difficultyId, usedGameCombinations),
-                    "NUMBER_GRID_MAZE" =>
-                        GenerateNumberGridMaze(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "ON_PATH_AND_OFF_PATH_ADDITION" =>
-                        GeneratePathAndOffPathAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
-
-                    "FIXED_RULE_CARD_ADDITION" =>
-                        GenerateFixedRuleCardAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "DOMINO_CHAIN_ADDITION" =>
-                        GenerateDominoChainAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "MOVING_STILL_OBJECTS_ADDITION" =>
-                        GenerateMovingStillObjectsAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
-
-                    "ADDITION_PYRAMID" =>
-                        GenerateAdditionNumberBondTree(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "NUMBER_BOND_SPIDER" =>
-                        GenerateNumberBondSpider(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "BALANCING_SEESAW" =>
-                        GenerateBalancingSeesaw(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
 
                     "ADD_TENS_ONES" =>
                         GenerateAddTensAndOnes(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualStyleName, visualIcons, usedGameCombinations),
@@ -191,15 +131,6 @@ namespace kids_app.Services
                     "VERTICAL_ADD_TWO_CARRY" or "VERTICAL_ADD_TWO_NO_CARRY" or "VERTICAL_ADD_THREE_NO_CARRY" or
                     "VERTICAL_ADD_THREE_CARRY" or "VERTICAL_ADD_FOURE_NO_CARRY" or "VERTICAL_ADD_FOURE_CARRY" =>
                        GenerateVerticalAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, usedGameCombinations),
-
-                    "TWIN_CHANNEL_MISSING" or "TWIN_CHANNEL_BALANCE" =>
-                      GenerateTwinChannelDataSieve(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, usedGameCombinations),
-
-                    "GRID_MYSTERY_COORDINATE_ADDITION" =>
-                        GenerateGridMysteryCoordinateAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "THRESHOLD_WALL_SPILLOVER" =>
-                       GenerateThresholdWallSpillover(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
 
                     "FOLLOW_ADDITION_PATH" =>
                        GenerateAdditionPath(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, usedGameCombinations),

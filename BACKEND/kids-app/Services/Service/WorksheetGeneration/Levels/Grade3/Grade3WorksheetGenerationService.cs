@@ -41,38 +41,8 @@ namespace kids_app.Services
                         OddEvenQuestionGenerator.Generate(questionNumber,questionType.QuestionTypeId,code,levelId,difficultyId,visualIcons,usedGameCombinations),
                     "ODD_EVEN_LIGHT_TOGGLE_STATE" or "ODD_EVEN_ELEVATOR_FLOOR_PARITY" or "ODD_EVEN_TOY_COPY_MACHINE" =>
                             GenerateOddEvenContextQuestion(questionNumber,questionType.QuestionTypeId,questionType.Code ?? string.Empty,levelId,difficultyId,usedGameCombinations),
-                    "HOW_MANY_ALTOGETHER" =>
-                        GenerateHowManyAltogether(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
+                 
 
-                    "COUNT_ADD_CHOOSE" =>
-                        GenerateAdditionOptions(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
-
-                    "MATCH_OBJECTS_NUMBER" =>
-                        GenerateMatchObjectsNumber(questionNumber, questionType.QuestionTypeId, difficultyId, visualIcons),
-
-                    "COMPLETE_ADDITION_SENTENCE" =>
-                        GenerateCompleteAdditionSentence(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
-
-                    "NUMBER_LINE_ADDITION" =>
-                        GenratedNumberLineAddition(questionNumber, questionType.QuestionTypeId, difficultyId),
-
-                    "TWO_JUMP_ADDITION" =>
-                        GenrateTwoJumpAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "CHOOSE_CORRECT_NUMBER_LINE" =>
-                        GenerateChooseCorrectNumberLine(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "BRIDGE_TEN" =>
-                        GenerateBridgeTen(questionNumber, questionType.QuestionTypeId, difficultyId, visualStyleName, visualIcons),
-
-                    "NUMBER_BOND_MISSING" =>
-                        GenerateMissingNumberBond(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "TRUE_OR_FALSE" =>
-                        GenrateTrueOrFalseAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "MAKE_FIVE_TO_FIFTEEN" =>
-                        GenerateMakeFiveToFifteen(questionNumber, questionType.QuestionTypeId, difficultyId),
 
                     "SOLVE_THE_DOUBLE" =>
                         GenerateSolveDouble(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, null, visualIcons),
@@ -84,62 +54,6 @@ namespace kids_app.Services
 
                     "DOUBLE_PLUS_THREE" =>
                       GenerateSolveDouble(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, 3, visualIcons),
-
-                    "DICE_GAME_ADDITION" =>
-                         GenerateDiceGameAdditionQuestions(questionNumber, questionType.QuestionTypeId, difficultyId, usedGameCombinations),
-
-                    "FINGER_GAME_ADDITION" =>
-                        GenerateFingerGameAdditionQuestions(questionNumber, questionType.QuestionTypeId, difficultyId, usedGameCombinations),
-                    "NUMBER_GRID_MAZE" =>
-                        GenerateNumberGridMaze(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "ON_PATH_AND_OFF_PATH_ADDITION" =>
-                        GeneratePathAndOffPathAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
-
-                    "FIXED_RULE_CARD_ADDITION" =>
-                        GenerateFixedRuleCardAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId),
-
-                    "DOMINO_CHAIN_ADDITION" =>
-                        GenerateDominoChainAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "MOVING_STILL_OBJECTS_ADDITION" =>
-                        GenerateMovingStillObjectsAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
-
-                    "ADDITION_PYRAMID" =>
-                        GenerateAdditionNumberBondTree(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "NUMBER_BOND_SPIDER" =>
-                        GenerateNumberBondSpider(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "BALANCING_SEESAW" =>
-                        GenerateBalancingSeesaw(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "ADD_TENS_ONES" =>
-                        GenerateAddTensAndOnes(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualStyleName, visualIcons, usedGameCombinations),
-
-                    "CROSS_GRID_ADDITION" =>
-                        GenerateCrossGridAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "MISSING_OPERATION_SWITCH" =>
-                         GenerateMissingOperationSwitch(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
-
-                    "ADD_TWO_SINGLE_DIGIT" =>
-                        GenerateMentalAdditionTwo(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, missingAddend: false, usedGameCombinations),
-
-                    "ADD_TWO_SINGLE_DIGIT_MISSING" =>
-                        GenerateMentalAdditionTwo(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, missingAddend: true, usedGameCombinations),
-
-                    "ADD_THREE_SINGLE_DIGIT" =>
-                        GenerateMentalAdditionMultiple(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, numberCount: 3, missingAddend: false, usedGameCombinations),
-
-                    "ADD_THREE_SINGLE_DIGIT_MISSING" =>
-                        GenerateMentalAdditionMultiple(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, numberCount: 3, missingAddend: true, usedGameCombinations),
-
-                    "ADD_FOUR_SINGLE_DIGIT" =>
-                        GenerateMentalAdditionMultiple(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, numberCount: 4, missingAddend: false, usedGameCombinations),
-
-                    "ADD_FOUR_SINGLE_DIGIT_MISSING" =>
-                        GenerateMentalAdditionMultiple(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, numberCount: 4, missingAddend: true, usedGameCombinations),
 
                     "ADD_WHOLE_TENS" or "ADD_WHOLE_TENS_MISSING" or "ADD_WHOLE_TENS_THREE" or "ADD_WHOLE_TENS_THREE_MISSING" or
                     "ADD_WHOLE_TENS_FOUR" or "ADD_WHOLE_TENS_FOUR_MISSING" or "COMPLETE_NEXT_TEN" or "ADD_BY_COMPLETING_WHOLE_TENS" =>
