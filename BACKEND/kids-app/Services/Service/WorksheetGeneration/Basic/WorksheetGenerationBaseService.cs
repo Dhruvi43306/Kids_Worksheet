@@ -890,5 +890,27 @@ namespace kids_app.Services
         }
 
 
+        protected static bool CanSubtractWithoutBorrowing(int firstNumber, int secondNumber)
+        {
+            if (firstNumber <= secondNumber || secondNumber < 0)
+            {
+                return false;
+            }
+            while (firstNumber > 0 || secondNumber > 0)
+            {
+                int firstDigit = firstNumber % 10;
+                int secondDigit = secondNumber % 10;
+                if (firstDigit < secondDigit)
+                {
+                    return false;
+                }
+                firstNumber /= 10;
+                secondNumber /= 10;
+            }
+            return true;
+        }
+
+
+
     }
 }

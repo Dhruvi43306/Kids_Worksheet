@@ -104,29 +104,10 @@ namespace kids_app.Services
                        GenerateAdditionPath(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, usedGameCombinations),
 
                     "OBJECT_SUBTRACTION_RESULT" or "OBJECT_SUBTRACTION_MISSING_TAKEAWAY" or "OBJECT_SUBTRACTION_MISSING_START" or "OBJECT_GROUP_DIFFERENCE" or
-                    "OBJECT_SUBTRACTION_EQUALIZE" or "OBJECT_SUBTRACTION_CHOOSE_RESULT" =>
-                        GenerateSubtractionWithObjects(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, visualIcons, usedGameCombinations),
-
-                    "NUMBER_LINE_WRONG_LANDING" or "NUMBER_LINE_MISSING_START" or "NUMBER_LINE_MISSING_JUMPS" or
-                     "NUMBER_LINE_FIND_DISTANCE" or "NUMBER_LINE_SUBTRACTION_SEQUENCE" =>
-                        GenerateSubtractionNumberLine(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, usedGameCombinations),
-
-                    "FACT_FAMILY_CHOOSE_CORRECT" or "FACT_FAMILY_ODD_ONE_OUT" or
-                    "FACT_FAMILY_TRUE_FALSE" or "FACT_FAMILY_MISSING_EQUATION" =>
-                        GenerateSubtractionFactFamily(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, usedGameCombinations),
-
-                    "CROSS_OUT_OBJECTS" or "DRAW_AND_CROSS_OUT" or "CHOOSE_TAKE_AWAY" or "MISSING_NUMBER_SUBTRACTION" =>
-                        GenerateSubtractionActionQuestion(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, visualIcons, usedGameCombinations),
-
-                    "NUMBER_SUBTRACTION_RESULT" or "NUMBER_SUBTRACTION_MISSING_START" or
-                    "NUMBER_SUBTRACTION_CHOOSE_RESULT" or "NUMBER_SUBTRACTION_MISSING_TAKEAWAY" =>
-                         GenerateSubtractionWithNumbers(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, usedGameCombinations),
-
-                    "UNFILLED_LEVEL_SHIFT" or "MYSTERY_STORAGE_CHEST" or "CALENDAR_SUBTRACTION_MISSING_DAYS" =>
+                     "UNFILLED_LEVEL_SHIFT" or "MYSTERY_STORAGE_CHEST" or "CALENDAR_SUBTRACTION_MISSING_DAYS" =>
                           GenerateVisualSubtractionQuestion(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,questionType,visualIcons,usedGameCombinations),
 
-                    "BROKEN_FUSE_COUNTDOWN_TRACK" or "DUAL_EXIT_COUNTDOWN_SPLIT" or "TARGET_LANDMARK_BRAKING_TRACK" or "LOOP_DE_LOOP_PORTAL_WARP" =>
-                        GenerateCountdownLoopTrack(questionNumber,questionType.QuestionTypeId,code,levelId,difficultyId,usedGameCombinations),
+                  
 
                      "STORY_GIVE_AWAY_TWICE" or
                         "STORY_BUS_PASSENGERS" or "STORY_SPEND_TWICE" or "STORY_USE_SUPPLIES" =>
@@ -138,23 +119,7 @@ namespace kids_app.Services
                     "SUBTRACT_ONE_DIGIT_FROM_ONE_HUNDREDD_NO_REGROUPING" or
                     "SUBTRACT_ONE_DIGIT_FROM_ONE_HUNDREED_MISSING_NUMBERS" or"SUBTRACT_WHOLE_TENS" or"SUBTRACT_WHOLE_TENS_MISSING_NUMBERS" or"SUBTRACT_FROM_WHOLE_TENS"
                         => GenerateMentalSubtraction(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,questionType,usedGameCombinations),
-                    "PIXEL_COLOR_BY_DIFFERENCE" or "PIXEL_FIX_BROKEN_SQUARES" or "PIXEL_MATCH_DIFFERENCE" or "PIXEL_MISSING_EQUATION" =>
-                            GenerateSubtractionPixelMystery(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,questionType,usedGameCombinations),
-                    "VAULT_CIPHER_CODE" or "VAULT_SECURITY_FILTER" or "VAULT_LOCK_RANKING" or "VAULT_NUMBER_TILE_KEY" =>
-                            GenerateSubtractionEscapeVault(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,questionType,usedGameCombinations),
-                    "NUMERIC_COMPENSATION_BRIDGE" or "NUMERIC_EQUATION_BALANCER" or "NUMERIC_TARGET_DIFFERENCE_BUILDER" or "NUMERIC_DIFFERENCE_PATTERN_CHECK" =>
-                            GenerateSubtractionNumberStrategyLab(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,questionType,usedGameCombinations),
-
-                    "NUMERIC_REVERSE_DIGIT_DIFFERENCE" or "NUMERIC_BORROWING_PREDICTOR" or "NUMERIC_DIGIT_CLUE_RECONSTRUCTION" or "NUMERIC_MAXIMUM_DIFFERENCE" =>
-                            GenerateSubtractionNumberPropertiesLab(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,questionType,usedGameCombinations),
-
-                    "CONSTRAINT_DIFFERENCE_WINDOW" or "CONSTRAINT_OPERAND_CHANGE_IMPACT" or "CONSTRAINT_MINIMUM_ADJUSTMENT" or "CONSTRAINT_COUNT_VALID_PAIRS" =>
-                        GenerateSubtractionConstraintEngineering(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,questionType,usedGameCombinations),
-
-
-                    "ALGORITHM_COLUMN_ALIGNMENT" or "ALGORITHM_REGROUP_TRACE" or "ALGORITHM_PARTIAL_DIFFERENCE_ASSEMBLY" or "ALGORITHM_INVERSE_VERIFICATION" =>
-                        GenerateSubtractionAlgorithmStudio(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,questionType,usedGameCombinations),
-
+                  
 
                     "MULTIPLICATION_PRODUCT_COMPARE" or "MULTIPLICATION_ERROR_DETECTIVE" or "MULTIPLICATION_BALANCE_EQUATION" =>
                         GenerateMultiplicationFacts(questionNumber,questionType.QuestionTypeId,code,levelId,difficultyId,usedGameCombinations),
