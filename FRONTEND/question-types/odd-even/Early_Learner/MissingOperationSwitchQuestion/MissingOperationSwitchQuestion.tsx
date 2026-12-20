@@ -52,11 +52,11 @@ function MissingOperationSwitchDisplay({
       </h3>
 
       <div className="ws-missing-operation-switch-questionMachine">
-        <div className="ws-missing-operation-switch-questionHeaderRow">
+        {/* <div className="ws-missing-operation-switch-questionHeaderRow">
           <div className="ws-missing-operation-switch-questionBadge">
             🔎 CHOOSE YOUR TOOL
           </div>
-        </div>
+        </div> */}
 
         <div className="ws-missing-operation-switch-questionEquationRow">
           <div className="ws-missing-operation-switch-questionOperand">
@@ -84,11 +84,11 @@ function MissingOperationSwitchDisplay({
           ↓
         </div>
 
-        <div className="ws-missing-operation-switch-questionHint">
+        {/* <div className="ws-missing-operation-switch-questionHint">
           Look at the first number and the final number.
           <br />
           Decide whether the value went up or down.
-        </div>
+        </div> */}
 
         <div className="ws-missing-operation-switch-questionOptionsRow">
           {options.map((option, index) => {

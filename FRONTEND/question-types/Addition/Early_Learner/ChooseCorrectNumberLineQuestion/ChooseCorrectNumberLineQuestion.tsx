@@ -1,25 +1,25 @@
 
 import "@/styles/worksheet.css";
 import type { QuestionRendererProps } from "@/renderer/QuestionRendererTypes";
-import type {  NumberLineOption } from "@/app/worksheet/type";
 
+
+interface NumberLineOption {
+  label: string;
+  path: number[];
+  finalNumber: number;
+  isCorrect: boolean;
+}
 
 function ChooseCorrectNumberLineDisplay({
-  min,
-  max,
   firstNumber,
   secondNumber,
-  total,
   options,
   userAnswer,
   showAnswers,
   onAnswerChange,
 }: {
-  min: number;
-  max: number;
   firstNumber: number;
   secondNumber: number;
-  total: number;
   options: NumberLineOption[];
   userAnswer: any;
   showAnswers: boolean;
@@ -34,26 +34,44 @@ function ChooseCorrectNumberLineDisplay({
         width: "100%",
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
+        alignItems: "stretch",
         gap: "18px",
       }}
     >
-      <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#1e293b" }}>
-        {firstNumber} + {secondNumber} = {total}
-      </div>
-      <div style={{ color: "#475569", textAlign: "center" }}>
-        Choose the number line that shows the addition.
-      </div>
+      {/* Question equation */}
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "14px",
+          fontSize: "1.35rem",
+          fontWeight: 800,
+          color: "#1e293b",
+          textAlign: "center",
+        }}
+      >
+        {firstNumber} + {secondNumber} = ?
+      </div>
+
+      {/* Question instruction */}
+      <div
+        style={{
+          color: "#475569",
+          textAlign: "center",
+        }}
+      >
+        Choose the number line that correctly shows the addition.
+      </div>
+
+      {/* Options displayed vertically */}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "12px",
           width: "100%",
         }}
       >
         {options.map((option, index) => {
           const selected = selectedAnswer === option.label;
+
           const borderColor = showAnswers
             ? option.isCorrect
               ? "#22c55e"
@@ -71,27 +89,66 @@ function ChooseCorrectNumberLineDisplay({
               disabled={showAnswers}
               onClick={() => onAnswerChange(option.label)}
               style={{
-                padding: "14px",
-                border: `3px solid ${borderColor}`,
-                borderRadius: "14px",
+                width: "100%",
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "flex-start",
+                gap: "12px",
+                padding: "14px 18px",
+                border: `2px solid ${borderColor}`,
+                borderRadius: "10px",
                 background: selected ? "#eef2ff" : "#ffffff",
                 color: "#334155",
                 cursor: showAnswers ? "default" : "pointer",
-                fontWeight: 800,
+                fontSize: "16px",
+                fontWeight: 600,
+                textAlign: "left",
+                transition: "border-color 0.2s ease",
               }}
             >
-              <div>{option.label}</div>
-              <div style={{ marginTop: "8px", fontWeight: 600 }}>
-                {option.path.join(" → ")} ({min}–{max})
-              </div>
+              {/* Option label */}
+              <span
+                style={{
+                  fontWeight: 800,
+                  minWidth: "24px",
+                  flexShrink: 0,
+                }}
+              >
+                {option.label})
+              </span>
+
+              {/* Number line path */}
+              <span
+                style={{
+                  fontWeight: 600,
+                  lineHeight: 1.6,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {option.path.join(" → ")}
+              </span>
             </button>
           );
         })}
       </div>
+
+      {/* Correct answer feedback */}
+      {showAnswers && (
+        <div
+          style={{
+            fontWeight: 700,
+            color: "#15803d",
+            textAlign: "center",
+          }}
+        >
+          Correct answer:{" "}
+          {options.find((option) => option.isCorrect)?.label}
+        </div>
+      )}
     </div>
   );
 }
-
 
 export default function ChooseCorrectNumberLineQuestion({
   question,
@@ -99,20 +156,60 @@ export default function ChooseCorrectNumberLineQuestion({
   userAnswer,
   showAnswers,
   onAnswerChange,
-  correctAnswers,
 }: QuestionRendererProps) {
-  const numberLineOptions = data.numberLineOptions ?? [];
-  const correctTotal =
-    data.correctTotal ??
-    (data.firstNumber !== undefined && data.secondNumber !== undefined
-      ? data.firstNumber + data.secondNumber
-      : undefined);
 
+  // Read backend and legacy frontend property names.
+  const rawOptions =
+    data?.numberLineOptions ?? data?.options ?? [];
+
+  // Normalize PascalCase and camelCase JSON properties.
+const numberLineOptions: NumberLineOption[] =
+  Array.isArray(rawOptions)
+    ? rawOptions.map((option: any) => ({
+        label: String(option.Label ?? option.label ?? ""),
+
+        path: Array.isArray(option.Path ?? option.path)
+          ? option.Path ?? option.path
+          : [],
+
+        finalNumber: Number(
+          option.FinalNumber ?? option.finalNumber
+        ),
+
+        isCorrect: Boolean(
+          option.IsCorrect ?? option.isCorrect
+        ),
+      }))
+    : [];
+
+  // Read question numbers.
+  const firstNumber = Number(data?.firstNumber);
+  const secondNumber = Number(data?.secondNumber);
+
+  const correctTotal =
+    data?.total ??
+    data?.correctTotal ??
+    firstNumber + secondNumber;
+
+  // Read number-line range.
+  const min = Number(data?.numberLine?.min ?? 0);
+  const max = Number(data?.numberLine?.max ?? 20);
+
+  // Validate complete question data.
   if (
-    numberLineOptions.length === 0 ||
-    data.firstNumber === undefined ||
-    data.secondNumber === undefined ||
-    correctTotal === undefined
+    numberLineOptions.length < 2 ||
+    !Number.isFinite(firstNumber) ||
+    !Number.isFinite(secondNumber) ||
+    !Number.isFinite(Number(correctTotal)) ||
+    !Number.isFinite(min) ||
+    !Number.isFinite(max) ||
+    numberLineOptions.some(
+      (option) =>
+        !option.label ||
+        !Array.isArray(option.path) ||
+        option.path.length === 0 ||
+        !Number.isFinite(option.finalNumber)
+    )
   ) {
     return (
       <div
@@ -131,11 +228,8 @@ export default function ChooseCorrectNumberLineQuestion({
 
   return (
     <ChooseCorrectNumberLineDisplay
-      min={data.numberLine?.min ?? 0}
-      max={data.numberLine?.max ?? 20}
-      firstNumber={data.firstNumber}
-      secondNumber={data.secondNumber}
-      total={correctTotal}
+      firstNumber={firstNumber}
+      secondNumber={secondNumber}
       options={numberLineOptions}
       userAnswer={userAnswer}
       showAnswers={showAnswers}

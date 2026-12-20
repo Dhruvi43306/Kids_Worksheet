@@ -85,13 +85,13 @@ function VerticalAdditionDisplay({
     >
       {/* Heading and carry mode */}
       <div className="vertical-addition__header">
-        <span>Vertical Addition</span>
+        {/* <span>Vertical Addition</span> */}
 
-        {carryMode === "withCarry" && (
+        {/* {carryMode === "withCarry" && (
           <span className="vertical-addition__mode-badge vertical-addition__mode-badge--carry">
             Carry
           </span>
-        )}
+        )} */}
 
         {carryMode === "withoutCarry" && (
           <span className="vertical-addition__mode-badge vertical-addition__mode-badge--no-carry">
@@ -101,7 +101,7 @@ function VerticalAdditionDisplay({
       </div>
 
       {/* Place-value headings */}
-      <div
+      {/* <div
         className={`vertical-addition__place-grid ${digitGridClass}`}
       >
         {placeLabels.map((label, index) => (
@@ -112,7 +112,7 @@ function VerticalAdditionDisplay({
             {label}
           </div>
         ))}
-      </div>
+      </div> */}
 
       {/* Vertical addition numbers */}
       <div className="vertical-addition__number-column">
@@ -209,14 +209,14 @@ function VerticalAdditionDisplay({
       </div>
 
       {/* Helper text */}
-      {!showAnswers && (
+      {/* {!showAnswers && (
         <div className="vertical-addition__helper">
           <span>💡</span>
           <span>
             Line up the digits by place value, then add.
           </span>
         </div>
-      )}
+      )} */}
 
       {/* Final answer */}
       {showAnswers && (

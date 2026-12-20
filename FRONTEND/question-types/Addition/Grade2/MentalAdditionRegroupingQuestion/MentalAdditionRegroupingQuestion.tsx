@@ -126,18 +126,18 @@ function MentalAdditionRegroupingDisplay({
 
       <div className="mental-addition-regrouping__card">
         {/* Title */}
-        <div className="mental-addition-regrouping__header">
+        {/* <div className="mental-addition-regrouping__header">
           <span className="mental-addition-regrouping__badge">
             🧠 MENTAL ADDITION
           </span>
-        </div>
+        </div> */}
 
         {/* Instruction */}
-        <div className="mental-addition-regrouping__instruction">
+        {/* <div className="mental-addition-regrouping__instruction">
           {missingAddend
             ? "Find the missing addend."
             : `Add these ${numberCount} numbers.`}
-        </div>
+        </div> */}
 
         {/* Equation */}
         <div className="mental-addition-regrouping__equation-panel">

@@ -12,20 +12,24 @@ type AddTensAndOnesDisplayProps = {
   questionText: string;
   firstNumber?: number;
   secondNumber?: number;
-  firstTensGroup?: string[];
-  firstOnesGroup?: string[];
-  secondTensGroup?: string[];
-  secondOnesGroup?: string[];
+
+  firstTensGroup?: string[] | null;
+  firstOnesGroup?: string[] | null;
+  secondTensGroup?: string[] | null;
+  secondOnesGroup?: string[] | null;
+
   tens?: {
     first: number;
     second: number;
     answer: number;
-  };
+  } | null;
+
   ones?: {
     first: number;
     second: number;
     answer: number;
-  };
+  } | null;
+
   total?: number;
   correctAnswers: string[];
   userAnswer: unknown;
@@ -37,10 +41,10 @@ function AddTensAndOnesDisplay({
   questionText,
   firstNumber,
   secondNumber,
-  firstTensGroup = [],
-  firstOnesGroup = [],
-  secondTensGroup = [],
-  secondOnesGroup = [],
+  firstTensGroup: firstTensGroupInput,
+  firstOnesGroup: firstOnesGroupInput,
+  secondTensGroup: secondTensGroupInput,
+  secondOnesGroup: secondOnesGroupInput,
   tens,
   ones,
   total,
@@ -49,25 +53,47 @@ function AddTensAndOnesDisplay({
   showAnswers,
   onAnswerChange,
 }: AddTensAndOnesDisplayProps) {
+
+  // Normalize API visual groups.
+  // Handles null, undefined and invalid values safely.
+  const firstTensGroup = Array.isArray(firstTensGroupInput)
+    ? firstTensGroupInput
+    : [];
+
+  const firstOnesGroup = Array.isArray(firstOnesGroupInput)
+    ? firstOnesGroupInput
+    : [];
+
+  const secondTensGroup = Array.isArray(secondTensGroupInput)
+    ? secondTensGroupInput
+    : [];
+
+  const secondOnesGroup = Array.isArray(secondOnesGroupInput)
+    ? secondOnesGroupInput
+    : [];
+
   const selectedAnswer = String(userAnswer ?? "").trim();
 
   const correctAnswer = String(
-    correctAnswers[0] ?? total ?? "",
+    correctAnswers?.[0] ?? total ?? ""
   ).trim();
 
   const isCorrect =
     selectedAnswer !== "" &&
     selectedAnswer === correctAnswer;
 
+  // Check whether visual objects are available.
   const hasVisual =
     firstTensGroup.length > 0 ||
     firstOnesGroup.length > 0 ||
     secondTensGroup.length > 0 ||
     secondOnesGroup.length > 0;
 
+  // Generate answer options.
   const optionBase =
     total ??
-    (correctAnswer !== "" && Number.isFinite(Number(correctAnswer))
+    (correctAnswer !== "" &&
+    Number.isFinite(Number(correctAnswer))
       ? Number(correctAnswer)
       : 0);
 
@@ -76,9 +102,10 @@ function AddTensAndOnesDisplay({
     optionBase + 1,
     optionBase - 1,
   ].filter(
-    (value, index, array) => array.indexOf(value) === index,
+    (value, index, array) => array.indexOf(value) === index
   );
 
+  // Render answer options.
   const renderOptions = () => (
     <div className="add-tens-ones__options">
       {options.map((option, index) => {
@@ -89,12 +116,15 @@ function AddTensAndOnesDisplay({
 
         const classes = [
           "add-tens-ones__option",
+
           selected && !showAnswers
             ? "add-tens-ones__option--selected"
             : "",
+
           showAnswers && correct
             ? "add-tens-ones__option--correct"
             : "",
+
           wrong
             ? "add-tens-ones__option--wrong"
             : "",
@@ -144,9 +174,10 @@ function AddTensAndOnesDisplay({
     </div>
   );
 
+  // Render visual objects.
   const renderVisualGroup = (
     group: string[],
-    label: string,
+    label: string
   ) => {
     if (group.length === 0) {
       return null;
@@ -166,10 +197,11 @@ function AddTensAndOnesDisplay({
     );
   };
 
+  // Render visual objects or numeric place values.
   const renderPlaceValue = (
     group: string[],
     fallback: number | string,
-    label: string,
+    label: string
   ) =>
     hasVisual ? (
       renderVisualGroup(group, label)
@@ -181,12 +213,16 @@ function AddTensAndOnesDisplay({
 
   return (
     <div className="add-tens-ones">
+
+      {/* Question */}
       <h3 className="add-tens-ones__question">
         {questionText}
       </h3>
 
       {/* Place-value cargo box */}
       <div className="add-tens-ones__cargo">
+
+        {/* Column headings */}
         <div className="add-tens-ones__cargo-header">
           <div className="add-tens-ones__cargo-heading add-tens-ones__cargo-heading--tens">
             Tens (T)
@@ -199,6 +235,7 @@ function AddTensAndOnesDisplay({
 
         {/* First number */}
         <div className="add-tens-ones__cargo-row">
+
           <div className="add-tens-ones__cargo-cell add-tens-ones__cargo-cell--tens">
             {renderPlaceValue(
               firstTensGroup,
@@ -206,7 +243,7 @@ function AddTensAndOnesDisplay({
                 (firstNumber !== undefined
                   ? Math.floor(firstNumber / 10)
                   : ""),
-              "first-tens",
+              "first-tens"
             )}
           </div>
 
@@ -217,13 +254,15 @@ function AddTensAndOnesDisplay({
                 (firstNumber !== undefined
                   ? firstNumber % 10
                   : ""),
-              "first-ones",
+              "first-ones"
             )}
           </div>
+
         </div>
 
         {/* Second number */}
         <div className="add-tens-ones__cargo-row add-tens-ones__cargo-row--second">
+
           <div className="add-tens-ones__cargo-cell add-tens-ones__cargo-cell--tens">
             {renderPlaceValue(
               secondTensGroup,
@@ -231,7 +270,7 @@ function AddTensAndOnesDisplay({
                 (secondNumber !== undefined
                   ? Math.floor(secondNumber / 10)
                   : ""),
-              "second-tens",
+              "second-tens"
             )}
           </div>
 
@@ -242,13 +281,15 @@ function AddTensAndOnesDisplay({
                 (secondNumber !== undefined
                   ? secondNumber % 10
                   : ""),
-              "second-ones",
+              "second-ones"
             )}
           </div>
+
         </div>
 
         {/* Result placeholders */}
         <div className="add-tens-ones__cargo-result">
+
           <div className="add-tens-ones__result-cell">
             <div className="add-tens-ones__result-placeholder">
               ?
@@ -260,15 +301,17 @@ function AddTensAndOnesDisplay({
               ?
             </div>
           </div>
+
         </div>
       </div>
 
-      {/* Select the answer */}
+      {/* Answer options */}
       {renderOptions()}
 
       {/* Answer feedback */}
       {showAnswers && (
         <div className="add-tens-ones__feedback">
+
           <div
             className={[
               "add-tens-ones__feedback-status",
@@ -291,10 +334,12 @@ function AddTensAndOnesDisplay({
           </div>
 
           <AnswerBox
-            answer={`${firstNumber} + ${secondNumber} = ${total}`}
+            answer={`${firstNumber ?? ""} + ${secondNumber ?? ""} = ${total ?? correctAnswer}`}
           />
+
         </div>
       )}
+
     </div>
   );
 }
@@ -307,22 +352,29 @@ export default function AddTensAndOnesQuestion({
   onAnswerChange,
   correctAnswers,
 }: QuestionRendererProps) {
+
   return (
     <AddTensAndOnesDisplay
       questionText={
         question.questionText ||
         "Add the Ones first, then add the Tens to find the total."
       }
-      firstNumber={data.firstNumber}
-      secondNumber={data.secondNumber}
-      firstTensGroup={data.firstTensGroup}
-      firstOnesGroup={data.firstOnesGroup}
-      secondTensGroup={data.secondTensGroup}
-      secondOnesGroup={data.secondOnesGroup}
-      tens={data.tens}
-      ones={data.ones}
-      total={data.total}
-      correctAnswers={correctAnswers}
+
+      firstNumber={data?.firstNumber}
+      secondNumber={data?.secondNumber}
+
+      firstTensGroup={data?.firstTensGroup}
+      firstOnesGroup={data?.firstOnesGroup}
+
+      secondTensGroup={data?.secondTensGroup}
+      secondOnesGroup={data?.secondOnesGroup}
+
+      tens={data?.tens}
+      ones={data?.ones}
+
+      total={data?.total}
+
+      correctAnswers={correctAnswers ?? []}
       userAnswer={userAnswer}
       showAnswers={showAnswers}
       onAnswerChange={onAnswerChange}
