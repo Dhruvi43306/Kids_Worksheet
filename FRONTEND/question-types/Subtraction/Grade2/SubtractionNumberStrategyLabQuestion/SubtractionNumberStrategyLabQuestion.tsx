@@ -43,6 +43,63 @@ function parseJson<T>(value: string, fallback: T): T {
   }
 }
 
+function parseEquationPairs(value: string): EquationPair[] {
+  const parsed = parseJson<unknown>(value, []);
+
+  if (!Array.isArray(parsed)) {
+    return [];
+  }
+
+  return parsed.filter(
+    (item): item is EquationPair =>
+      typeof item === "object" &&
+      item !== null &&
+      typeof (item as EquationPair).minuendTileId === "string" &&
+      typeof (item as EquationPair).subtrahendTileId === "string",
+  );
+}
+
+/**
+ * Builds the correct subtraction equations from the available tiles.
+ * This is used when correctAnswers is missing or contains no valid pairs.
+ */
+function buildCorrectEquationPairs(
+  tiles: { id: string; value: number }[],
+  targetDifference?: number,
+): EquationPair[] {
+  if (
+    !Number.isFinite(targetDifference) ||
+    tiles.length < 2
+  ) {
+    return [];
+  }
+
+  const correctPairs: EquationPair[] = [];
+
+  for (let i = 0; i < tiles.length; i++) {
+    for (let j = 0; j < tiles.length; j++) {
+      if (i === j) {
+        continue;
+      }
+
+      const minuend = tiles[i];
+      const subtrahend = tiles[j];
+
+      if (
+        minuend.value > subtrahend.value &&
+        minuend.value - subtrahend.value === targetDifference
+      ) {
+        correctPairs.push({
+          minuendTileId: minuend.id,
+          subtrahendTileId: subtrahend.id,
+        });
+      }
+    }
+  }
+
+  return correctPairs;
+}
+
 export default function SubtractionNumberStrategyLabQuestion({
   question,
   data,
@@ -75,14 +132,35 @@ export default function SubtractionNumberStrategyLabQuestion({
 
   const isPattern =
     code === "NUMERIC_DIFFERENCE_PATTERN_CHECK";
-const pairs = parseEquationPairs(answer);
-const correctPairs = parseEquationPairs(correctAnswer);
+
+  const pairs = parseEquationPairs(answer);
 
   const pattern = parseJson<PatternAnswer>(answer, {});
-  const correctPattern = parseJson<PatternAnswer>(correctAnswer, {});
+
+  const correctPattern = parseJson<PatternAnswer>(
+    correctAnswer,
+    {},
+  );
 
   const tiles = strategy.numberTiles ?? [];
+
   const sequence = strategy.sequence ?? [];
+
+  // First, try to get the correct equations from the backend.
+  const backendCorrectPairs =
+    parseEquationPairs(correctAnswer);
+
+  // If the backend answer is unavailable, calculate the equations
+  // using the available number tiles and target difference.
+  const calculatedCorrectPairs = buildCorrectEquationPairs(
+    tiles,
+    strategy.targetDifference,
+  );
+
+  const correctPairs =
+    backendCorrectPairs.length > 0
+      ? backendCorrectPairs
+      : calculatedCorrectPairs;
 
   const [selectedTiles, setSelectedTiles] = useState<string[]>([]);
 
@@ -105,6 +183,7 @@ const correctPairs = parseEquationPairs(correctAnswer);
       `${pair.minuendTileId}:${pair.subtrahendTileId}`;
 
     const a = first.map(key).sort();
+
     const b = second.map(key).sort();
 
     return a.every((value, index) => value === b[index]);
@@ -119,15 +198,21 @@ const correctPairs = parseEquationPairs(correctAnswer);
           ? samePairs(pairs, correctPairs)
           : isPattern &&
             Number(pattern.position) === Number(correctPattern.position) &&
-            Number(pattern.correctedValue) === Number(correctPattern.correctedValue)
+            Number(pattern.correctedValue) ===
+              Number(correctPattern.correctedValue)
     );
 
   // NUMERIC_TARGET_DIFFERENCE_BUILDER
   const addEquation = () => {
     if (showAnswers || selectedTiles.length !== 2) return;
 
-    const first = tiles.find((tile) => tile.id === selectedTiles[0]);
-    const second = tiles.find((tile) => tile.id === selectedTiles[1]);
+    const first = tiles.find(
+      (tile) => tile.id === selectedTiles[0],
+    );
+
+    const second = tiles.find(
+      (tile) => tile.id === selectedTiles[1],
+    );
 
     if (!first || !second || first.value === second.value) return;
 
@@ -143,7 +228,10 @@ const correctPairs = parseEquationPairs(correctAnswer);
           };
 
     const next = [...pairs, pair];
-    const order = new Map(tiles.map((tile, index) => [tile.id, index]));
+
+    const order = new Map(
+      tiles.map((tile, index) => [tile.id, index]),
+    );
 
     next.sort(
       (a, b) =>
@@ -154,6 +242,7 @@ const correctPairs = parseEquationPairs(correctAnswer);
     );
 
     onAnswerChange(JSON.stringify(next));
+
     setSelectedTiles([]);
   };
 
@@ -191,28 +280,31 @@ const correctPairs = parseEquationPairs(correctAnswer);
     onAnswerChange(
       JSON.stringify({
         position,
-        correctedValue: value.trim() === "" ? null : Number(value),
+        correctedValue:
+          value.trim() === "" ? null : Number(value),
       }),
     );
   };
 
-  const inputClass = (
+  const inputClass =
     isCorrect && showAnswers
       ? "subtraction-strategy-lab__input--correct"
       : answer && showAnswers
         ? "subtraction-strategy-lab__input--wrong"
-        : ""
-  );
+        : "";
 
   return (
     <section className="subtraction-strategy-lab">
-          <h3 className="generated-question__text">
-      {question.questionText}
-    </h3>
-      {/* The question text is rendered once by the parent worksheet. */}
+
+      <h3 className="generated-question__text">
+        {question.questionText}
+      </h3>
+
+      {/* NUMERIC STRATEGY QUESTIONS */}
 
       {isNumeric && (
         <div className="subtraction-strategy-lab__answer">
+
           {code === "NUMERIC_COMPENSATION_BRIDGE" && (
             <span>
               {strategy.originalStart} − {strategy.originalTakeAway}
@@ -237,24 +329,58 @@ const correctPairs = parseEquationPairs(correctAnswer);
             value={answer}
             disabled={showAnswers}
             className={inputClass}
-            onChange={(event) => onAnswerChange(event.target.value)}
+            onChange={(event) =>
+              onAnswerChange(event.target.value)
+            }
           />
+
         </div>
       )}
+
+      {/* NUMERIC STRATEGY CORRECT ANSWERS */}
+
+      {showAnswers && isNumeric && (
+        <div className="subtraction-strategy-lab__solution">
+
+          <strong>Correct answer:</strong>
+
+          {code === "NUMERIC_COMPENSATION_BRIDGE" && (
+            <p>
+              {strategy.originalStart} − {strategy.originalTakeAway}
+              {" = "}
+              {strategy.originalStart} − {strategy.roundedTakeAway}
+              {" + "}
+              <strong>{correctAnswer}</strong>
+            </p>
+          )}
+
+          {code === "NUMERIC_EQUATION_BALANCER" && (
+            <p>
+              {strategy.leftStart} − {strategy.leftTakeAway}
+              {" = "}
+              <strong>{correctAnswer}</strong>
+              {" − "}
+              {strategy.rightTakeAway}
+            </p>
+          )}
+
+        </div>
+      )}
+
+      {/* NUMERIC_TARGET_DIFFERENCE_BUILDER */}
 
       {isBuilder && (
         <div className="subtraction-strategy-lab__builder">
 
-          <div className="subtraction-strategy-lab__target">
-            Target difference: <strong>{strategy.targetDifference}</strong>
-          </div>
-
           <div className="subtraction-strategy-lab__tiles">
+
             {tiles.map((tile) => (
               <button
                 key={tile.id}
                 type="button"
-                disabled={showAnswers || usedTileIds.has(tile.id)}
+                disabled={
+                  showAnswers || usedTileIds.has(tile.id)
+                }
                 aria-pressed={selectedTiles.includes(tile.id)}
                 className={[
                   "subtraction-strategy-lab__tile",
@@ -264,12 +390,15 @@ const correctPairs = parseEquationPairs(correctAnswer);
                   usedTileIds.has(tile.id)
                     ? "subtraction-strategy-lab__tile--used"
                     : "",
-                ].filter(Boolean).join(" ")}
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 onClick={() => toggleTile(tile.id)}
               >
                 {tile.value}
               </button>
             ))}
+
           </div>
 
           {!showAnswers && (
@@ -278,7 +407,8 @@ const correctPairs = parseEquationPairs(correctAnswer);
               className="subtraction-strategy-lab__add"
               disabled={
                 selectedTiles.length !== 2 ||
-                pairs.length >= (strategy.requiredEquationCount ?? 2)
+                pairs.length >=
+                  (strategy.requiredEquationCount ?? 2)
               }
               onClick={addEquation}
             >
@@ -287,19 +417,24 @@ const correctPairs = parseEquationPairs(correctAnswer);
           )}
 
           <div className="subtraction-strategy-lab__equations">
+
             {pairs.map((pair, index) => {
               const start = tiles.find(
                 (tile) => tile.id === pair.minuendTileId,
               );
+
               const takeAway = tiles.find(
                 (tile) => tile.id === pair.subtrahendTileId,
               );
 
               return (
-                <div key={`${pair.minuendTileId}-${pair.subtrahendTileId}`}>
+                <div
+                  key={`${pair.minuendTileId}-${pair.subtrahendTileId}`}
+                >
                   <span>
                     {start?.value} − {takeAway?.value} ={" "}
-                    {(start?.value ?? 0) - (takeAway?.value ?? 0)}
+                    {(start?.value ?? 0) -
+                      (takeAway?.value ?? 0)}
                   </span>
 
                   {!showAnswers && (
@@ -314,158 +449,187 @@ const correctPairs = parseEquationPairs(correctAnswer);
                 </div>
               );
             })}
+
           </div>
+
+          {/* CORRECT EQUATIONS */}
 
           {showAnswers && (
             <div className="subtraction-strategy-lab__solution">
+
               <strong>Correct equations</strong>
 
-              {correctPairs.map((pair) => {
-                const start = tiles.find(
-                  (tile) => tile.id === pair.minuendTileId,
-                );
-                const takeAway = tiles.find(
-                  (tile) => tile.id === pair.subtrahendTileId,
-                );
+              {correctPairs.length > 0 ? (
+                correctPairs.map((pair) => {
+                  const start = tiles.find(
+                    (tile) => tile.id === pair.minuendTileId,
+                  );
 
-                return (
-                  <div key={`${pair.minuendTileId}-${pair.subtrahendTileId}`}>
-                    {start?.value} − {takeAway?.value} ={" "}
-                    {(start?.value ?? 0) - (takeAway?.value ?? 0)}
-                  </div>
-                );
-              })}
+                  const takeAway = tiles.find(
+                    (tile) => tile.id === pair.subtrahendTileId,
+                  );
+
+                  if (!start || !takeAway) {
+                    return null;
+                  }
+
+                  return (
+                    <div
+                      key={`${pair.minuendTileId}-${pair.subtrahendTileId}`}
+                    >
+                      <strong>
+                        {start.value} − {takeAway.value} ={" "}
+                        {start.value - takeAway.value}
+                      </strong>
+                    </div>
+                  );
+                })
+              ) : (
+                <p>
+                  Correct equations are not available. Check the
+                  backend targetDifference and numberTiles data.
+                </p>
+              )}
+
             </div>
           )}
+
         </div>
       )}
 
-     
-{isPattern && (
-  <div className="subtraction-strategy-lab__pattern">
-    <div className="subtraction-strategy-lab__sequence">
-      {sequence.map((item) => {
-        const selected =
-          Number(pattern.position) === item.position;
+      {/* NUMERIC_DIFFERENCE_PATTERN_CHECK */}
 
-        const isBroken =
-          showAnswers &&
-          item.position === correctPattern.position;
+      {isPattern && (
+        <div className="subtraction-strategy-lab__pattern">
 
-        return (
-          <button
-            key={item.id}
-            type="button"
-            disabled={showAnswers}
-            aria-pressed={selected}
-            className={[
-              "subtraction-strategy-lab__sequence-item",
-              selected
-                ? "subtraction-strategy-lab__sequence-item--selected"
-                : "",
-              isBroken
-                ? "subtraction-strategy-lab__sequence-item--correct"
-                : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            onClick={() =>
-              updatePattern(
-                item.position,
-                String(pattern.correctedValue ?? ""),
-              )
-            }
-          >
-            <span>{item.position}</span>
-            <strong>{item.value}</strong>
-          </button>
-        );
-      })}
-    </div>
+          <div className="subtraction-strategy-lab__sequence">
 
-    <div className="subtraction-strategy-lab__pattern-answer">
-      <label
-        htmlFor={`pattern-position-${question.generatedQuestionId}`}
-      >
-        Incorrect position
-        <select
-          id={`pattern-position-${question.generatedQuestionId}`}
-          value={pattern.position ?? ""}
-          disabled={showAnswers}
-          onChange={(event) =>
-            updatePattern(
-              event.target.value
-                ? Number(event.target.value)
-                : undefined,
-              String(pattern.correctedValue ?? ""),
-            )
-          }
-        >
-          <option value="">Choose position</option>
+            {sequence.map((item) => {
+              const selected =
+                Number(pattern.position) === item.position;
 
-          {sequence.map((item) => (
-            <option key={item.id} value={item.position}>
-              Position {item.position}
-            </option>
-          ))}
-        </select>
-      </label>
+              const isBroken =
+                showAnswers &&
+                item.position === correctPattern.position;
 
-      <label
-        htmlFor={`pattern-corrected-${question.generatedQuestionId}`}
-      >
-        Correct number
-        <input
-          id={`pattern-corrected-${question.generatedQuestionId}`}
-          type="number"
-          inputMode="numeric"
-          placeholder="?"
-          value={pattern.correctedValue ?? ""}
-          disabled={showAnswers}
-          onChange={(event) =>
-            updatePattern(pattern.position, event.target.value)
-          }
-        />
-      </label>
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={showAnswers}
+                  aria-pressed={selected}
+                  className={[
+                    "subtraction-strategy-lab__sequence-item",
+                    selected
+                      ? "subtraction-strategy-lab__sequence-item--selected"
+                      : "",
+                    isBroken
+                      ? "subtraction-strategy-lab__sequence-item--correct"
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  onClick={() =>
+                    updatePattern(
+                      item.position,
+                      String(pattern.correctedValue ?? ""),
+                    )
+                  }
+                >
+                  <span>{item.position}</span>
 
-      {showAnswers && (
-        <p className="subtraction-strategy-lab__solution">
-          Position <strong>{correctPattern.position}</strong> should contain{" "}
-          <strong>{correctPattern.correctedValue}</strong>.
-        </p>
+                  <strong>{item.value}</strong>
+                </button>
+              );
+            })}
+
+          </div>
+
+          <div className="subtraction-strategy-lab__pattern-answer">
+
+            <label
+              htmlFor={`pattern-position-${question.generatedQuestionId}`}
+            >
+              Incorrect position
+
+              <select
+                id={`pattern-position-${question.generatedQuestionId}`}
+                value={pattern.position ?? ""}
+                disabled={showAnswers}
+                onChange={(event) =>
+                  updatePattern(
+                    event.target.value
+                      ? Number(event.target.value)
+                      : undefined,
+                    String(pattern.correctedValue ?? ""),
+                  )
+                }
+              >
+                <option value="">Choose position</option>
+
+                {sequence.map((item) => (
+                  <option
+                    key={item.id}
+                    value={item.position}
+                  >
+                    Position {item.position}
+                  </option>
+                ))}
+
+              </select>
+            </label>
+
+            <label
+              htmlFor={`pattern-corrected-${question.generatedQuestionId}`}
+            >
+              Correct number
+
+              <input
+                id={`pattern-corrected-${question.generatedQuestionId}`}
+                type="number"
+                inputMode="numeric"
+                placeholder="?"
+                value={pattern.correctedValue ?? ""}
+                disabled={showAnswers}
+                onChange={(event) =>
+                  updatePattern(
+                    pattern.position,
+                    event.target.value,
+                  )
+                }
+              />
+            </label>
+
+            {showAnswers && (
+              <p className="subtraction-strategy-lab__solution">
+                Position{" "}
+                <strong>{correctPattern.position}</strong>
+                {" should contain "}
+                <strong>{correctPattern.correctedValue}</strong>.
+              </p>
+            )}
+
+          </div>
+
+        </div>
       )}
-    </div>
-  </div>
-)}
 
+      {/* FINAL ANSWER FEEDBACK */}
 
       {showAnswers && (
         <p
           className={
             isCorrect
               ? "subtraction-strategy-lab__feedback--correct"
-              : "subtraction-strategy-lab__feedback"
+              : ""
           }
         >
-          {isCorrect ? "Correct answer!" : "Review the solution above."}
+          {isCorrect
+            ? "Correct answer!"
+            : ""}
         </p>
       )}
 
     </section>
-  );
-}
-function parseEquationPairs(value: string): EquationPair[] {
-  const parsed = parseJson<unknown>(value, []);
-
-  if (!Array.isArray(parsed)) {
-    return [];
-  }
-
-  return parsed.filter(
-    (item): item is EquationPair =>
-      typeof item === "object" &&
-      item !== null &&
-      typeof (item as EquationPair).minuendTileId === "string" &&
-      typeof (item as EquationPair).subtrahendTileId === "string",
   );
 }
