@@ -19,31 +19,24 @@ export default async function MathPage() {
     if (!API_URL) {
       throw new Error("NEXT_PUBLIC_API_URL is not configured.");
     }
+const url = `${API_URL}/api/WorkSheetTopic/subject/math`;
 
-    const url = `${API_URL}/api/WorkSheetTopic/subject/math`;
+const response = await fetch(url, {
+  cache: "no-store",
+});
 
-    const response = await fetch(url, {
-      next: {
-        revalidate: 300,
-      },
-    });
+console.log("Math API Debug:", {
+  status: response.status,
+  headers: Object.fromEntries(response.headers.entries()),
+  body: await response.clone().text(),
+});
 
-    if (!response.ok) {
-      const errorText = await response.text();
+if (!response.ok) {
+  throw new Error(`API returned ${response.status}`);
+}
 
-      console.error("Math topics API failed:", {
-        url,
-        status: response.status,
-        headers: Object.fromEntries(response.headers.entries()),
-        response: errorText,
-      });
-
-      throw new Error(`API returned ${response.status}`);
-    }
-
-    const result = await response.json();
-
-    topics = result.data ?? [];
+const result = await response.json();
+topics = result.data ?? [];
 
   } catch (err) {
     console.error("Math topics API failed:", err);
