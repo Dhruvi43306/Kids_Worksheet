@@ -7,6 +7,7 @@ import {
   UserFeedbackRequest,
 } from "./FeedbackService";
 import "./feedback.css";
+import { ArrowLeft, Link } from "lucide-react";
 
 const roles = [
   { value: "Parent", emoji: "👨‍👩‍👧", title: "Parent" },
@@ -92,7 +93,10 @@ export default function FeedbackPage() {
     setError("");
     setSuccess(false);
   };
-
+  <Link href="/" className="catpage__back">
+              <ArrowLeft size={16} />
+              <span>Back to Home</span>
+            </Link>
   if (success) {
     return (
       <main className="ls-feedback-page">
