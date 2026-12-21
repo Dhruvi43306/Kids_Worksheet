@@ -1,11 +1,6 @@
-using kids_app.Dto.Addition;
-using kids_app.Dto.GenratedWorkSheet;
+
 using kids_app.Models;
-using kids_app.Services.Configurations;
 using kids_app.Services.Configurations.Addition;
-using Microsoft.Extensions.Options;
-using Org.BouncyCastle.Asn1.Cmp;
-using System.Configuration;
 using System.Text.Json;
 
 namespace kids_app.Services
@@ -36,13 +31,7 @@ namespace kids_app.Services
             return CreateQuestion(questionNumber, questionTypeId, $"Color the remaining objects and complete the addition sentence.", data, missingcount.ToString());
 
         }
-      
-       
-      
-
-        //chnage need below function inside
      
-
         private GeneratedQuestion GenerateSolveDouble(int questionNumber, int questionTypeId, int levelId, int difficultyId, int? extraValue, List<string> visualIcons)
         {
 

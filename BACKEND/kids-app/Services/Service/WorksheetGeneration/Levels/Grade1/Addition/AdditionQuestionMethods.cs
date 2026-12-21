@@ -636,38 +636,6 @@ namespace kids_app.Services
             throw new InvalidOperationException("No unused addition number-bond tree remains " + "for the selected level and difficulty.");
 
         }
-        private string GetMissingPosition(int difficultyId)
-        {
-            int actualDifficulty = difficultyId == 4 ? _random.Next(1, 4) : difficultyId;
-
-            if (actualDifficulty == 1 || actualDifficulty == 2)
-            {
-                string[] positions =
-                {
-                    "topLeft",
-                    "topRight",
-                    "bottomLeft",
-                    "bottomRight"
-                };
-
-                return positions[_random.Next(positions.Length)];
-            }
-
-            return "body";
-        }
-        private int missingAnswer(string missingPosition, int firstValue, int secondValue, int thirdValue, int fourthValue, int totalValue)
-        {
-            return missingPosition switch
-            {
-                "topLeft" => firstValue,
-                "topRight" => secondValue,
-                "bottomLeft" => thirdValue,
-                "bottomRight" => fourthValue,
-                "body" => totalValue,
-                "total" => totalValue,
-                _ => throw new InvalidOperationException($"Unknown missing position: {missingPosition}")
-            };
-        }
         private GeneratedQuestion GenerateNumberBondSpider(int questionNumber, int questionTypeId, int levelId, int difficultyId, HashSet<string> usedGameCombinations)
         {
             var range = GetDifficultyRange(AdditionDifficultyConfig.ByGrade, levelId, difficultyId);
@@ -820,6 +788,40 @@ namespace kids_app.Services
             throw new InvalidOperationException("No unused balancing seesaw remains " + "for the selected level and difficulty.");
 
         }
+        protected static int missingAnswer(string missingPosition, int firstValue, int secondValue, int thirdValue, int fourthValue, int totalValue)
+        {
+            return missingPosition switch
+            {
+                "topLeft" => firstValue,
+                "topRight" => secondValue,
+                "bottomLeft" => thirdValue,
+                "bottomRight" => fourthValue,
+                "body" => totalValue,
+                "total" => totalValue,
+                _ => throw new InvalidOperationException($"Unknown missing position: {missingPosition}")
+            };
+        }
+
+        protected string GetMissingPosition(int difficultyId)
+        {
+            int actualDifficulty = difficultyId == 4 ? _random.Next(1, 4) : difficultyId;
+
+            if (actualDifficulty == 1 || actualDifficulty == 2)
+            {
+                string[] positions =
+                {
+                    "topLeft",
+                    "topRight",
+                    "bottomLeft",
+                    "bottomRight"
+                };
+
+                return positions[_random.Next(positions.Length)];
+            }
+
+            return "body";
+        }
+
         private GeneratedQuestion GenerateSolveDouble(int questionNumber, int questionTypeId, int levelId, int difficultyId, int? extraValue, List<string> visualIcons)
         {
 

@@ -41,9 +41,6 @@ namespace kids_app.Services
                         OddEvenQuestionGenerator.Generate(questionNumber,questionType.QuestionTypeId,code,levelId,difficultyId,visualIcons,usedGameCombinations),
                     "ODD_EVEN_LIGHT_TOGGLE_STATE" or "ODD_EVEN_ELEVATOR_FLOOR_PARITY" or "ODD_EVEN_TOY_COPY_MACHINE" =>
                             GenerateOddEvenContextQuestion(questionNumber,questionType.QuestionTypeId,questionType.Code ?? string.Empty,levelId,difficultyId,usedGameCombinations),
-                 
-
-
                     "SOLVE_THE_DOUBLE" =>
                         GenerateSolveDouble(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, null, visualIcons),
                     "DOUBLE_PLUS_ONE" =>
@@ -78,7 +75,6 @@ namespace kids_app.Services
                     "FOLLOW_ADDITION_PATH" =>
                        GenerateAdditionPath(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, usedGameCombinations),
 
-                 
                     "NUMERIC_COMPENSATION_BRIDGE" or "NUMERIC_EQUATION_BALANCER" or "NUMERIC_TARGET_DIFFERENCE_BUILDER" or "NUMERIC_DIFFERENCE_PATTERN_CHECK" =>
                             GenerateSubtractionNumberStrategyLab(questionNumber,questionType.QuestionTypeId,levelId,difficultyId,questionType,usedGameCombinations),
 

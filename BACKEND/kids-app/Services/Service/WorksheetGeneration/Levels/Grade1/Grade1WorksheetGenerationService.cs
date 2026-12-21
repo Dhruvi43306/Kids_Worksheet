@@ -99,7 +99,9 @@ namespace kids_app.Services
                         GenerateCrossGridAddition(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, usedGameCombinations),
 
 
-                 
+                    "COMPLETE_ADDITION_SENTENCE" =>
+                        GenerateCompleteAdditionSentence(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, visualIcons),
+
                     "FOLLOW_ADDITION_PATH" =>
                        GenerateAdditionPath(questionNumber, questionType.QuestionTypeId, levelId, difficultyId, questionType, usedGameCombinations),
 
