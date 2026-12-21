@@ -1561,3 +1561,22 @@
     scroll-behavior: auto !important;
   }
 }
+.bcx-page .bcx-page-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  margin-bottom: 20px;
+  color: #362db3 !important;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s ease;
+  margin-left: 45px;
+}
+
+.bcx-page .bcx-page-home:hover {
+  background: #492993;
+  color: white !important;
+}

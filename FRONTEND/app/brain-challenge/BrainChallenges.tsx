@@ -3,6 +3,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import "./brain-challenges.css";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 type Difficulty = "Easy" | "Medium" | "Hard";
 
@@ -1154,6 +1156,9 @@ const BrainChallenges: React.FC<BrainChallengesProps> = ({
 
   return (
     <main className="bcx-page">
+       <Link href="/" className="bcx-page-home">
+      Back to Home
+    </Link>
       <div className="bcx-shell">
         {/* INTRO: Brain Challenges is a short break alongside worksheet learning. */}
         <section className="bcx-hero">

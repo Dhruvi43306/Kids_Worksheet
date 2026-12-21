@@ -3,6 +3,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./drawing-studio.css";
+import Navbar from "@/app/components/Navbar";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 type Tool = "brush" | "eraser" | "line" | "rectangle" | "circle";
 
@@ -32,7 +35,7 @@ const tools: {
   { id: "rectangle", icon: "▭", label: "Rectangle" },
   { id: "circle", icon: "⭕", label: "Circle" },
 ];
-
+<Navbar/>
 export default function DrawingStudioPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawingRef = useRef(false);
@@ -344,14 +347,14 @@ export default function DrawingStudioPage() {
 
   return (
     <main className="art-drawing-page">
-
+ <Link href="/" className="art-drawing-page-back-home">
+      <ArrowLeft size={18} />
+      Back to Home
+    </Link>
       <header className="art-drawing-header">
         <div className="art-header-content">
           <div>
-            <span className="art-drawing-label">
-              ✨ MY CREATIVE SPACE
-            </span>
-
+          
             <h1>Drawing Studio 🎨</h1>
 
             <p>

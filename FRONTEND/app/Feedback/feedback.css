@@ -878,3 +878,22 @@
     transition-duration: 0.01ms !important;
   }
 }
+.ls-feedback-page .ls-feedback-back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  margin-bottom: 20px;
+  color: #b3862d !important;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s ease;
+  margin-left: 35px;
+}
+
+.ls-feedback-page .ls-feedback-back-home:hover {
+  background: #e6d4a6;
+  color: white !important;
+}

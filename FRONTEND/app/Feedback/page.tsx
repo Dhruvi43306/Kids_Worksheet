@@ -7,8 +7,8 @@ import {
   UserFeedbackRequest,
 } from "./FeedbackService";
 import "./feedback.css";
-import { ArrowLeft, Link } from "lucide-react";
-
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 const roles = [
   { value: "Parent", emoji: "👨‍👩‍👧", title: "Parent" },
   { value: "Teacher", emoji: "👩‍🏫", title: "Teacher" },
@@ -93,10 +93,11 @@ export default function FeedbackPage() {
     setError("");
     setSuccess(false);
   };
-  
   if (success) {
     return (
       <main className="ls-feedback-page">
+
+   
         <div className="ls-feedback-success">
           <div className="ls-feedback-success-confetti">🎉 ✨ 🎊</div>
 
@@ -134,10 +135,10 @@ export default function FeedbackPage() {
 
   return (
     <main className="ls-feedback-page">
-       <Link href="/" className="catpage__back">
-              <ArrowLeft size={16} />
-              <span>Back to Home</span>
-            </Link>
+        <Link href="/" className="ls-feedback-back-home">
+      <ArrowLeft size={18} />
+      Back to Home
+    </Link>
       <div className="ls-feedback-decoration ls-feedback-decoration-one">
         ✨
       </div>
@@ -150,7 +151,7 @@ export default function FeedbackPage() {
       <div className="ls-feedback-decoration ls-feedback-decoration-four">
         🌈
       </div>
-       
+    
       <section className="ls-feedback-hero">
         <div className="ls-feedback-hero-content">
           <div className="ls-feedback-eyebrow">
