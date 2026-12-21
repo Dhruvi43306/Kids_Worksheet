@@ -5,15 +5,13 @@ import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import WorksheetCard from "@/app/components/WorksheetCard";
 import type { WorksheetTopic } from "@/app/worksheets/types";
+
 import "@/app/index.css";
 import "@/app/components/components.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-export const dynamic = "force-dynamic";
-
 export default async function MathPage() {
-
   let topics: WorksheetTopic[] = [];
   let error = "";
 
@@ -22,19 +20,21 @@ export default async function MathPage() {
       throw new Error("NEXT_PUBLIC_API_URL is not configured.");
     }
 
-    const response = await fetch(
-      `${API_URL}/api/WorkSheetTopic/subject/math`,
-      {
-        cache: "no-store",
-      }
-    );
+    const url = `${API_URL}/api/WorkSheetTopic/subject/math`;
+
+    const response = await fetch(url, {
+      next: {
+        revalidate: 300,
+      },
+    });
 
     if (!response.ok) {
       const errorText = await response.text();
 
       console.error("Math topics API failed:", {
-        url: `${API_URL}/api/WorkSheetTopic/subject/math`,
+        url,
         status: response.status,
+        headers: Object.fromEntries(response.headers.entries()),
         response: errorText,
       });
 
@@ -96,24 +96,6 @@ export default async function MathPage() {
                   pick question styles, and generate clean print-ready
                   worksheets in seconds.
                 </p>
-
-                {/* <div className="catpage__meta">
-                  <span className="catpage__meta-item">
-                    <strong>{topics.length}</strong> Topics Available
-                  </span>
-                  <span className="catpage__meta-sep" />
-                  <span className="catpage__meta-item">
-                    Instant 1-Click Print
-                  </span>
-                  <span className="catpage__meta-sep" />
-                  <span className="catpage__meta-item">
-                    Preschool to Grade 5
-                  </span>
-                  <span className="catpage__meta-sep" />
-                  <span className="catpage__meta-item">
-                    100% Free Access
-                  </span>
-                </div> */}
               </div>
             </div>
           </div>
@@ -123,18 +105,10 @@ export default async function MathPage() {
         <section className="catpage__topics container">
           <div className="catpage__topics-header">
             <div>
-              {/* <span className="catpage__eyebrow">
-                Curriculum Topics
-              </span> */}
-
               <h2 className="catpage__topics-title">
                 Math Practice Topics
               </h2>
             </div>
-
-            {/* <div className="catpage__topics-count-badge">
-              {topics.length} Topics Ready to Print
-            </div> */}
           </div>
 
           <div className="worksheets-grid">
