@@ -15,12 +15,14 @@ export default async function MathPage() {
     throw new Error("NEXT_PUBLIC_API_URL is not configured.");
   }
 
-  const response = await fetch(
-    `${API_URL}/api/WorkSheetTopic/subject/math`,
-    {
-      cache: "no-store",
-    }
-  );
+ const response = await fetch(
+  `${API_URL}/api/WorkSheetTopic/subject/math`,
+  {
+    next: {
+      revalidate: 300,
+    },
+  }
+);
 
 if (!response.ok) {
   const errorText = await response.text();
