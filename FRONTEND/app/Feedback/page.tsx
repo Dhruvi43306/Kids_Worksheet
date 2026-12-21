@@ -93,10 +93,7 @@ export default function FeedbackPage() {
     setError("");
     setSuccess(false);
   };
-  <Link href="/" className="catpage__back">
-              <ArrowLeft size={16} />
-              <span>Back to Home</span>
-            </Link>
+  
   if (success) {
     return (
       <main className="ls-feedback-page">
@@ -137,6 +134,10 @@ export default function FeedbackPage() {
 
   return (
     <main className="ls-feedback-page">
+       <Link href="/" className="catpage__back">
+              <ArrowLeft size={16} />
+              <span>Back to Home</span>
+            </Link>
       <div className="ls-feedback-decoration ls-feedback-decoration-one">
         ✨
       </div>
@@ -149,7 +150,7 @@ export default function FeedbackPage() {
       <div className="ls-feedback-decoration ls-feedback-decoration-four">
         🌈
       </div>
-
+       
       <section className="ls-feedback-hero">
         <div className="ls-feedback-hero-content">
           <div className="ls-feedback-eyebrow">
