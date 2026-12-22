@@ -596,21 +596,35 @@
   position: fixed;
   inset: 0;
   z-index: 1001;
-  background: rgba(15, 23, 42, 0.2);
-  backdrop-filter: blur(4px);
+
+  pointer-events: auto; /* ADD THIS */
+
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
+
 
 .mobile-drawer {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 320px;
   z-index: 1002;
-  background: white;
-  padding: 20px;
+
+  pointer-events: auto; /* ADD THIS */
+
+  width: min(360px, 88vw);
+  height: 100dvh;
+
   display: flex;
   flex-direction: column;
+
+  background: #ffffff;
+  border-left: 1px solid var(--nav-border);
+  box-shadow: -15px 0 40px rgba(15, 23, 42, 0.12);
+
+  overflow: hidden;
 }
 
 .mobile-drawer__header {
