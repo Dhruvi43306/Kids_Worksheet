@@ -434,8 +434,6 @@
     min-height: 44px;
   }
 }
-
-
 .mega-menu__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
