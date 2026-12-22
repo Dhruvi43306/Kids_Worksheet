@@ -25,9 +25,6 @@ const difficultyColors: Record<string, string> = {
   Mixed: "#8B5CF6",
 };
 
-/* -----------------------------------------
-   Topic Presets for Database Topics
------------------------------------------ */
 const TOPIC_PRESETS: Record<
   string,
   { icon: string; color: string; bg: string; border: string; badge: string }
@@ -151,12 +148,8 @@ export default function WorksheetCard({
 
   const icon = isDummy ? worksheet.icon : preset!.icon;
   const color = isDummy ? worksheet.color : preset!.color;
-  // const difficulty = isDummy ? worksheet.difficulty : "";
   const categoryName = isDummy ? worksheet.categoryName : subjectSlug;
 
-  // const diffColor = isDummy
-  //    difficultyColors[difficulty] ?? "#10B981"
-  //   : color;
 
   return (
     <motion.div
@@ -200,18 +193,7 @@ export default function WorksheetCard({
               <span className="ws-card__icon">{icon}</span>
             </div>
 
-            <div className="ws-card__badge-wrap">
-              {/* <span
-                className="ws-card__difficulty"
-                style={{
-                  backgroundColor: preset ? preset.bg : "#F8FAFC",
-                  color: diffColor,
-                  border: `1px solid ${preset ? preset.border : "#E2E8F0"}`,
-                }}
-              >
-                {difficulty}
-              </span> */}
-            </div>
+            
           </div>
 
           {/* Category Chip */}
@@ -241,39 +223,13 @@ export default function WorksheetCard({
             </div>
           )}
 
-          {/* Footer with action */}
-          {/* <div className="ws-card__footer">
-            {isDummy ? (
-              <>
-                <span className="ws-card__rating">
-                  <Star size={13} fill="#F59E0B" color="#F59E0B" />
-                  <span>{worksheet.rating}</span>
-                </span>
-
-                <span className="ws-card__downloads">
-                  <Download size={12} />
-                  <span>{worksheet.downloads.toLocaleString()}</span>
-                </span>
-              </>
-            ) : (
-              <span
-                className="ls-sheet-action-btn ls-sheet-action-btn--primary"
-                 style={{ backgroundColor: color }}
-              >
-                <span>Create Worksheet</span>
-                <ArrowRight size={14} className="ws-card__cta-arrow" />
-              </span>
-            )}
-          </div> */}
+         
         </div>
       </Link>
     </motion.div>
   );
 }
 
-/* -----------------------------------------
-   Create slug for old dummy data
------------------------------------------ */
 function createSlug(value: string): string {
   return value
     .toLowerCase()

@@ -222,9 +222,9 @@ const FindTheMissingLetters: React.FC<
             {/* Alphabetical sequence */}
             <div className="fml-sequence-section">
 
-                <h4 className="fml-section-title">
+                {/* <h4 className="fml-section-title">
                     Complete the sequence
-                </h4>
+                </h4> */}
 
                 <div className="fml-sequence">
                     {sequence.map((letter, index) => {
@@ -253,17 +253,17 @@ const FindTheMissingLetters: React.FC<
                     })}
                 </div>
 
-                <p className="fml-sequence-hint">
+                {/* <p className="fml-sequence-hint">
                     Choose the letter that completes the sequence.
-                </p>
+                </p> */}
             </div>
 
             {/* Multiple-choice options */}
             <div className="fml-options-section">
-
+{/* 
                 <h4 className="fml-section-title">
                     Select the missing letter
-                </h4>
+                </h4> */}
 
                 <div className="fml-options-grid">
                     {options.map((option, index) => {

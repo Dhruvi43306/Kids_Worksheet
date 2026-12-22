@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import WorksheetCard from "@/app/components/WorksheetCard";
+
 import type { WorksheetTopic } from "@/app/worksheets/types";
 
 import "@/app/index.css";
@@ -11,37 +12,63 @@ import "@/app/components/components.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+// Render this page dynamically on the server
+export const dynamic = "force-dynamic";
+
 export default async function MathPage() {
   let topics: WorksheetTopic[] = [];
   let error = "";
 
   try {
     if (!API_URL) {
-      throw new Error("NEXT_PUBLIC_API_URL is not configured.");
+      throw new Error("API URL is not configured.");
     }
-const url = `${API_URL}/api/WorkSheetTopic/subject/math`;
 
-const response = await fetch(url, {
-  cache: "no-store",
-});
+    const url =
+      `${API_URL.replace(/\/$/, "")}/api/WorkSheetTopic/subject/math`;
 
-console.log("Math API Debug:", {
-  status: response.status,
-  headers: Object.fromEntries(response.headers.entries()),
-  body: await response.clone().text(),
-});
+    const response = await fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(20000),
+    });
 
-if (!response.ok) {
-  throw new Error(`API returned ${response.status}`);
-}
+    if (!response.ok) {
+      const errorText = await response.text();
 
-const result = await response.json();
-topics = result.data ?? [];
+      console.error("Math API request failed:", {
+        url,
+        status: response.status,
+        headers: Object.fromEntries(
+          response.headers.entries()
+        ),
+        response: errorText,
+        timestamp: new Date().toISOString(),
+      });
+
+      throw new Error(
+        `API returned ${response.status}`
+      );
+    }
+
+    const result = await response.json();
+
+    if (!result.success || !Array.isArray(result.data)) {
+      throw new Error("Invalid API response.");
+    }
+
+    topics = result.data;
+
+    console.log("Math topics loaded:", topics.length);
 
   } catch (err) {
-    console.error("Math topics API failed:", err);
+    console.error("Math page error:", err);
 
-    error = "Unable to load Math topics. Please try again later.";
+    error =
+      "Unable to load Math topics. Please try again later.";
   }
 
   return (
@@ -50,7 +77,11 @@ topics = result.data ?? [];
 
       <main
         className="catpage math-page"
-        style={{ "--cat-color": "#3B82F6" } as React.CSSProperties}
+        style={
+          {
+            "--cat-color": "#3B82F6",
+          } as React.CSSProperties
+        }
       >
         {/* Hero Section */}
         <section className="catpage__hero">
@@ -72,7 +103,9 @@ topics = result.data ?? [];
 
             <div className="catpage__hero-content">
               <div className="catpage__icon-wrap">
-                <span className="catpage__icon">🔢</span>
+                <span className="catpage__icon">
+                  🔢
+                </span>
               </div>
 
               <div>
@@ -85,9 +118,10 @@ topics = result.data ?? [];
                 </h1>
 
                 <p className="catpage__desc">
-                  Select a math topic below to customize difficulty,
-                  pick question styles, and generate clean print-ready
-                  worksheets in seconds.
+                  Select a math topic below to customize
+                  difficulty, pick question styles, and
+                  generate clean print-ready worksheets
+                  in seconds.
                 </p>
               </div>
             </div>
@@ -106,7 +140,15 @@ topics = result.data ?? [];
 
           <div className="worksheets-grid">
             {error ? (
-              <p role="alert">{error}</p>
+              <div role="alert">
+                <p>{error}</p>
+
+                <Link href="/math" prefetch={false}>
+                  Try again
+                </Link>
+              </div>
+            ) : topics.length === 0 ? (
+              <p>No Math topics available.</p>
             ) : (
               topics.map((topic, i) => (
                 <WorksheetCard
