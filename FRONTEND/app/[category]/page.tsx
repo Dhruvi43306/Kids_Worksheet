@@ -7,6 +7,7 @@ import Footer from "../components/Footer";
 import CategoryPageClient from "../components/CategoryPageClient";
 
 import { categories, type Topic } from "@/lib/dummyData";
+export const dynamic = "force-dynamic";
 
 interface DatabaseTopic {
   topicId: number;
