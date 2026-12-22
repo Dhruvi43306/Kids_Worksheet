@@ -1,0 +1,42 @@
+{
+  "success": true,
+  "message": "Worksheet Topics Get Successfully",
+  "data": [
+    {
+      "topicId": 1,
+      "subjectId": 1,
+      "topicName": "Odd & Even Numbers",
+      "slug": "odd-even-numbers",
+      "description": "Learn to identify and understand odd and even numbers."
+    },
+    {
+      "topicId": 2,
+      "subjectId": 1,
+      "topicName": "Addition",
+      "slug": "addition",
+      "description": "Learn addition step by step by combining numbers, counting objects, using pictures and number lines, understanding number bonds, and developing mental addition skills."
+    },
+    {
+      "topicId": 3,
+      "subjectId": 1,
+      "topicName": "Subtraction",
+      "slug": "subtraction",
+      "description": "Learn Subtraction step by step by combining numbers, counting objects, using pictures and number lines, understanding number bonds, and developing mental addition skills."
+    },
+    {
+      "topicId": 4,
+      "subjectId": 1,
+      "topicName": "Multiplication",
+      "slug": "multiplication",
+      "description": "Learn how to multiply numbers using repeated addition, equal groups, and arrays to solve simple mathematical problems."
+    },
+    {
+      "topicId": 5,
+      "subjectId": 1,
+      "topicName": "Division",
+      "slug": "division",
+      "description": "Learn how to divide numbers into equal groups and share objects equally to understand basic division and solve simple mathematical problems."
+    }
+  ],
+  "errors": []
+}
