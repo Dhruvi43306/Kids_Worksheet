@@ -75,14 +75,14 @@ const NAVBAR_GROUPS = [
         icon: Palette,
         number: "01",
       },
-      {
-        label: "Feedback",
-        href: "/Feedback",
-        desc: "Apply By Feedback with fun!",
-        detail: "Apply By Feedback with fun!",
-        icon: Gamepad2,
-        number: "02",
-      },
+      // {
+      //   label: "Feedback",
+      //   href: "/Feedback",
+      //   desc: "Apply By Feedback with fun!",
+      //   detail: "Apply By Feedback with fun!",
+      //   icon: Gamepad2,
+      //   number: "02",
+      // },
       {
         label: "Brain Challenge",
         href: "/brain-challenge",
