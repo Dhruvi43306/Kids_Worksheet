@@ -40,9 +40,6 @@ namespace kids_app.Services
 
             switch (questionTypeCode)
             {
-                // =========================================================
-                // 1. TRACE STRAIGHT LINES
-                // =========================================================
                 case "TRACE_STRAIGHT_LINES":
                     {
                         var variations = new List<(string Name, string Path)>
@@ -157,9 +154,6 @@ namespace kids_app.Services
                         break;
                     }
 
-                // =========================================================
-                // 2. TRACE CURVED LINES
-                // =========================================================
                 case "TRACE_CURVED_LINES":
                     {
                         var variations = new List<(string Name, string Path)>
@@ -275,9 +269,6 @@ namespace kids_app.Services
                         break;
                     }
 
-                // =========================================================
-                // 3. TRACE ZIGZAG LINES
-                // =========================================================
                 case "TRACE_ZIGZAG_LINES":
                     {
                         var variations = new List<(string Name, string Path)>
@@ -393,9 +384,6 @@ namespace kids_app.Services
                         break;
                     }
 
-                // =========================================================
-                // 4. COMPLETE DRAWING PATTERNS
-                // =========================================================
                 case "COMPLETE_DROWING_PATTERN":
                     {
                         var patternTemplates = new List<(string Name, string[] Shapes)>
@@ -593,9 +581,6 @@ namespace kids_app.Services
                         break;
                     }
 
-                // =========================================================
-                // DEFAULT
-                // =========================================================
                 default:
                     throw new InvalidOperationException(
                         $"Unsupported Pre-Writing question type: {questionTypeCode}");

@@ -46,8 +46,7 @@ namespace kids_app.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError,
-                    new ResponceDto<WorksheetTopicDto>
+                return StatusCode(StatusCodes.Status500InternalServerError,new ResponceDto<WorksheetTopicDto>
                     {
                         Success = false,
                         Message = "While Error occure Adding WorksheetTopic",

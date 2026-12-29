@@ -1,5 +1,6 @@
 ﻿using kids_app.Models;
 using kids_app.Services.Configurations.Reading;
+using ZstdSharp.Unsafe;
 
 namespace kids_app.Services
 {
@@ -38,10 +39,7 @@ namespace kids_app.Services
             string keyPrefix =
                 $"IDENTIFY_UPPER_LOWER:L{levelId}:D{actualDifficulty}";
 
-            // Select an unused letter and question direction.
             var selected = GetUnusedCandidate(candidates,keyPrefix,x => $"{x.Letter}:{x.AskUppercase}",usedGameCombinations);
-
-            // Determine target and correct answer.
             string targetLetter = selected.AskUppercase
                 ? char.ToLowerInvariant(selected.Letter).ToString()
                 : selected.Letter.ToString();
@@ -53,8 +51,6 @@ namespace kids_app.Services
             string targetCase = selected.AskUppercase
                 ? "Uppercase"
                 : "Lowercase";
-
-            // Difficulty-based option count.
             int optionCount = actualDifficulty switch
             {
                 1 => 3,
@@ -83,10 +79,8 @@ namespace kids_app.Services
         correctAnswer
     };
 
-            options.AddRange(
-                availableOptions.Take(optionCount - 1));
+            options.AddRange(availableOptions.Take(optionCount - 1));
 
-            // Shuffle correct and incorrect options.
             Shuffle(options);
 
             string questionText = selected.AskUppercase
@@ -113,9 +107,6 @@ namespace kids_app.Services
                 throw new ArgumentNullException(nameof(usedGameCombinations));
             }
 
-            questionTypeCode = (questionTypeCode ?? string.Empty)
-                .Trim()
-                .ToUpperInvariant();
 
             int actualDifficulty = ResolveDifficulty(difficultyId);
 
@@ -128,25 +119,19 @@ namespace kids_app.Services
                     $"for level {levelId}, difficulty {actualDifficulty}.");
             }
 
-            // Generate available alphabet letters.
-            var alphabetLetters = Enumerable.Range(
-                    range.Min,
-                    range.Max - range.Min + 1)
+            var alphabetLetters = Enumerable.Range(range.Min,range.Max - range.Min + 1)
                 .Select(x => (char)x)
                 .ToList();
 
-            // Difficulty-based settings.
             int itemCount = actualDifficulty switch
             {
                 1 => 3,
                 2 => 4,
                 3 => 5,
                 _ => throw new ArgumentOutOfRangeException(
-                    nameof(difficultyId),
-                    "Unsupported difficulty level.")
+                    nameof(difficultyId),"Unsupported difficulty level.")
             };
 
-            // Sequence length for missing-letter question.
             int sequenceLength = actualDifficulty switch
             {
                 1 => 4,
@@ -164,8 +149,6 @@ namespace kids_app.Services
             string correctAnswer;
             object data;
 
-            // Generate unique letter combinations.
-            // This local function is inside the same generator method.
             List<List<char>> BuildCombinations(int combinationSize)
             {
                 var result = new List<List<char>>();
@@ -175,16 +158,12 @@ namespace kids_app.Services
                 void Build(int startIndex)
                 {
                     if (current.Count == combinationSize)
-                    {
+                    { 
                         result.Add(current.ToList());
                         return;
                     }
 
-                    for (
-                        int i = startIndex;
-                        i <= alphabetLetters.Count -
-                            (combinationSize - current.Count);
-                        i++)
+                    for (int i = startIndex; i <= alphabetLetters.Count - (combinationSize - current.Count); i++)
                     {
                         current.Add(alphabetLetters[i]);
 
@@ -216,22 +195,19 @@ namespace kids_app.Services
                                 x.OrderBy(letter => letter)),
                             usedGameCombinations);
 
-                        // Uppercase letters.
                         var uppercaseLetters = selectedLetters
                             .Select(x => x.ToString())
                             .ToList();
 
-                        // Lowercase letters.
                         var lowercaseLetters = selectedLetters
                             .Select(x => char.ToLowerInvariant(x).ToString())
                             .ToList();
 
-                        // Shuffle both columns independently.
                         Shuffle(uppercaseLetters);
                         Shuffle(lowercaseLetters);
 
-                        // Ensure the same correct pairs are not already
-                        // aligned in exactly the same column positions.
+                        //supoose upperlist = ["A", "B", "C"] and lowerlist = ["a", "b", "c"];
+                        //SequenceEqual() compares two sequences element by element and checks whether their elements are equal in the same order.
                         if (uppercaseLetters
                             .Select(x => char.ToLowerInvariant(x[0]).ToString())
                             .SequenceEqual(lowercaseLetters))
@@ -243,7 +219,6 @@ namespace kids_app.Services
                             lowercaseLetters.Add(firstLetter);
                         }
 
-                        // Example: A:a|D:d|H:h
                         correctAnswer = string.Join(
                             "|",
                             selectedLetters
@@ -270,24 +245,20 @@ namespace kids_app.Services
 
                 case "FIND_THE_MISSING_LETTERS":
                     {
-                        // Generate possible starting positions.
-                        int startCount =
-                            range.Max - range.Min - sequenceLength + 2;
+                        int startCount = range.Max - range.Min - sequenceLength + 2;
 
                         if (startCount <= 0)
                         {
                             throw new InvalidOperationException(
                                 "Alphabet range is too small for the missing-letter sequence.");
                         }
+                        //query syntax
+                        //This is called a cross join in LINQ query syntax.
+                        //The first from generates possible starting positions.
+                        var candidates = (from start in Enumerable.Range(range.Min,startCount)
 
-                        var candidates = (
-                            from start in Enumerable.Range(
-                                range.Min,
-                                startCount)
-
-                            from missingIndex in Enumerable.Range(
-                                0,
-                                sequenceLength)
+                               //The second from generates possible missing positions for each starting position.
+                                from missingIndex in Enumerable.Range(0,sequenceLength)
 
                             select new
                             {
@@ -296,17 +267,14 @@ namespace kids_app.Services
                             }
                         ).ToList();
 
-                        // Select an unused sequence and missing position.
                         var selected = GetUnusedCandidate(candidates,keyPrefix,x => $"{x.Start}:{x.MissingIndex}",usedGameCombinations);
 
-                        // Generate complete alphabetical sequence.
                         var completeSequence = Enumerable.Range(selected.Start,sequenceLength)
                             .Select(x => (char)x)
                             .ToList();
 
                         char correctLetter = completeSequence[selected.MissingIndex];
 
-                        // Hide the missing letter.
                         List<string?> sequence = completeSequence
                             .Select((letter, index) =>
                                 index == selected.MissingIndex
@@ -314,7 +282,6 @@ namespace kids_app.Services
                                     : letter.ToString())
                             .ToList();
 
-                        // Exclude all sequence letters from incorrect options.
                         var availableOptions = alphabetLetters
                             .Where(x => !completeSequence.Contains(x))
                             .Select(x => x.ToString())
@@ -336,8 +303,7 @@ namespace kids_app.Services
 
                         correctAnswer = correctLetter.ToString();
 
-                        questionText =
-                            "Find the missing letter in the alphabetical sequence.";
+                        questionText = "Find the missing letter in the alphabetical sequence.";
 
                         data = new
                         {
@@ -367,18 +333,15 @@ namespace kids_app.Services
                                 x.OrderBy(letter => letter)),
                             usedGameCombinations);
 
-                        // Correct alphabetical order.
                         var orderedLetters = selectedLetters
                             .OrderBy(x => x)
                             .Select(x => x.ToString())
                             .ToList();
 
-                        // Create shuffled letters.
                         var shuffledLetters = orderedLetters.ToList();
 
                         Shuffle(shuffledLetters);
 
-                        // Ensure they are not already in correct order.
                         if (shuffledLetters.SequenceEqual(orderedLetters))
                         {
                             shuffledLetters.Reverse();
@@ -416,11 +379,6 @@ namespace kids_app.Services
             {
                 throw new ArgumentNullException(nameof(usedGameCombinations));
             }
-
-            questionTypeCode = (questionTypeCode ?? string.Empty)
-                .Trim()
-                .ToUpperInvariant();
-
             int actualDifficulty = ResolveDifficulty(difficultyId);
 
             if (!PhonicsDifficultyConfig.PhonicsWordsByLevel.TryGetValue(
@@ -433,9 +391,7 @@ namespace kids_app.Services
             }
 
             // Difficulty settings.
-            if (!PhonicsDifficultyConfig.DifficultyByLevel.TryGetValue(
-        levelId, out var difficultySettings) ||
-        !difficultySettings.TryGetValue(
+            if (!PhonicsDifficultyConfig.DifficultyByLevel.TryGetValue(levelId, out var difficultySettings) ||!difficultySettings.TryGetValue(
             actualDifficulty, out var settings))
             {
                 throw new InvalidOperationException(
@@ -446,34 +402,22 @@ namespace kids_app.Services
             int optionCount = settings.OptionCount;
             int pairCount = settings.PairCount;
 
-            string keyPrefix =
-                $"{questionTypeCode}:L{levelId}:D{actualDifficulty}";
+            string keyPrefix = $"{questionTypeCode}:L{levelId}:D{actualDifficulty}";
 
             string questionText;
             string correctAnswer;
             object data;
-
-            // ==========================================
-            // PREPARE UNIQUE LETTER-SOUND COMBINATIONS
-            // ==========================================
-
+            
             var soundPairs = words
                 .SelectMany(word => new[]
                 {
-            new PhonicsSoundPair(
-                word.BeginningGrapheme,
-                word.BeginningSound),
+            new PhonicsSoundPair(word.BeginningGrapheme,word.BeginningSound),
 
-            new PhonicsSoundPair(
-                word.EndingGrapheme,
-                word.EndingSound)
-                })
-                .GroupBy(x =>
-                    $"{x.Grapheme.ToUpperInvariant()}:{x.Sound.ToLowerInvariant()}")
+            new PhonicsSoundPair(word.EndingGrapheme,word.EndingSound)})
+                .GroupBy(x => $"{x.Grapheme.ToUpperInvariant()}:{x.Sound.ToLowerInvariant()}")
                 .Select(x => x.First())
                 .ToList();
 
-            // Build answer choices from available sounds.
             List<string> BuildSoundOptions(string correctSound)
             {
                 var availableOptions = soundPairs
@@ -507,10 +451,7 @@ namespace kids_app.Services
                 return options;
             }
 
-            // Build unique combinations for matching.
-            List<List<PhonicsSoundPair>> BuildSoundCombinations(
-                List<PhonicsSoundPair> candidates,
-                int combinationSize)
+            List<List<PhonicsSoundPair>> BuildSoundCombinations(List<PhonicsSoundPair> candidates,int combinationSize)
             {
                 var result = new List<List<PhonicsSoundPair>>();
 
@@ -549,8 +490,6 @@ namespace kids_app.Services
 
                 case "IDENTIFY_BEGINNING_SOUNDS":
                     {
-                        // Each word can be used only once
-                        // in the same worksheet.
                         var selected = GetUnusedCandidate(words,keyPrefix,x => x.Word,usedGameCombinations);
 
                         string correctSound = selected.BeginningSound;
@@ -578,8 +517,6 @@ namespace kids_app.Services
 
                 case "IDENTIFY_ENDING_SOUNDS":
                     {
-                        // Each word can be used only once
-                        // in the same worksheet.
                         var selected = GetUnusedCandidate(words,keyPrefix,x => x.Word,usedGameCombinations);
 
                         string correctSound = selected.EndingSound;
@@ -615,7 +552,6 @@ namespace kids_app.Services
                             soundPairs,
                             pairCount);
 
-                        // Select an unused combination of letter-sound pairs.
                         var selectedPairs = GetUnusedCandidate(
                             candidates,
                             keyPrefix,
@@ -626,12 +562,10 @@ namespace kids_app.Services
                                  .Select(p => $"{p.Grapheme}:{p.Sound}")),
                             usedGameCombinations);
 
-                        // Left column: letters / letter groups.
                         var letters = selectedPairs
                             .Select(x => x.Grapheme)
                             .ToList();
 
-                        // Right column: phonetic sounds.
                         var sounds = selectedPairs
                             .Select(x => x.Sound)
                             .ToList();
@@ -640,8 +574,6 @@ namespace kids_app.Services
                         Shuffle(letters);
                         Shuffle(sounds);
 
-                        // Correct matching answer.
-                        // Example: B:/b/|C:/k/|SH:/sh/
                         correctAnswer = string.Join(
                             "|",
                             selectedPairs
@@ -668,7 +600,6 @@ namespace kids_app.Services
 
                 case "CHOOSE_THE_CORRECT_SOUND":
                     {
-                        // Select a unique letter-sound combination.
                         var selected = GetUnusedCandidate(soundPairs,keyPrefix,x => $"{x.Grapheme}:{x.Sound}",usedGameCombinations);
 
                         string correctSound = selected.Sound;
@@ -699,7 +630,6 @@ namespace kids_app.Services
 
             return CreateQuestion(questionNumber,questionTypeId,questionText,data,correctAnswer);
         }
-
 
         private GeneratedQuestion GenerateSightWordsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
@@ -931,7 +861,6 @@ namespace kids_app.Services
                 correctAnswer
             );
         }
-
 
         private GeneratedQuestion GenerateRhymingWordsQuestion(int questionNumber,int questionTypeId,string questionTypeCode,int levelId,int difficultyId,HashSet<string> usedGameCombinations)
         {
@@ -1429,9 +1358,6 @@ namespace kids_app.Services
                         break;
                     }
 
-                // ==========================================
-                // 3. COMPLETE MISSING LETTERS IN WORDS
-                // ==========================================
 
                 case "COMPLETE_MISSING_LETTERS_IN_WORDS":
                     {
@@ -1501,15 +1427,12 @@ namespace kids_app.Services
                     $"No simple sentence content found for learning level {levelId}.");
             }
 
-            if (!SimpleSentencesDifficultyConfig.DifficultyByLevel.TryGetValue(
-                levelId, out var levelDifficulties) ||
-                !levelDifficulties.TryGetValue(actualDifficulty, out var settings))
+            if (!SimpleSentencesDifficultyConfig.DifficultyByLevel.TryGetValue(levelId, out var levelDifficulties) || !levelDifficulties.TryGetValue(actualDifficulty, out var settings))
             {
-                throw new InvalidOperationException(
-                    $"No difficulty settings found for level {levelId}, difficulty {actualDifficulty}.");
+                throw new InvalidOperationException($"No difficulty settings found for level {levelId}, difficulty {actualDifficulty}.");
             }
 
-            // Select one unused sentence for this question type, level and difficulty.
+            //Select one unused sentence for this question type, level and difficulty.
             var selected = GetUnusedCandidate(
                 sentenceBank,
                 $"{code}_LEVEL_{levelId}_DIFFICULTY_{actualDifficulty}",
@@ -1517,12 +1440,20 @@ namespace kids_app.Services
                 usedGameCombinations);
 
             // Shuffle helper.
+            //It accepts a List, an array, a HashSet and other compatible collections.and if you pass the
+            //parameter inside as a list so need return type must be list same as array,hashSet
+            //ShuffleItems<T> – tells C# that this method can work with different data types.
             List<T> ShuffleItems<T>(IEnumerable<T> source)
             {
                 var result = source.ToList();
 
                 for (int i = result.Count - 1; i > 0; i--)
                 {
+                    //Shared is a static property of the Random class.
+                    //But with Random.Shared, you don't need to create a new Random object:
+                    //Random random = new Random();
+                    //int number = random.Next(10);
+                    //Next() = Any non-negative integer
                     int j = Random.Shared.Next(i + 1);
                     (result[i], result[j]) = (result[j], result[i]);
                 }
@@ -1535,8 +1466,7 @@ namespace kids_app.Services
             {
                 var distractors = candidates
                     .Where(x => !string.IsNullOrWhiteSpace(x))
-                    .Where(x => !string.Equals(
-                        x.Trim(), correct.Trim(), StringComparison.OrdinalIgnoreCase))
+                    .Where(x => !string.Equals(x.Trim(), correct.Trim(), StringComparison.OrdinalIgnoreCase))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
@@ -1545,8 +1475,8 @@ namespace kids_app.Services
                     .ToList();
 
                 var options = new List<string> { correct };
+                //AddRange() adds multiple items at once from another collection. and Add() adds one item at a time to an existing list.
                 options.AddRange(selectedDistractors);
-
                 return ShuffleItems(options);
             }
 
@@ -1696,7 +1626,6 @@ namespace kids_app.Services
 
             return CreateQuestion(questionNumber,questionTypeId,questionText,questionData,correctAnswer);
         }
-
 
 
     }

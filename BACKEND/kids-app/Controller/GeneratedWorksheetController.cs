@@ -43,8 +43,7 @@ namespace kids_app.Controllers
             _logger = logger;
         }
 
-        private ILevelWorksheetGenerationService ResolveLevelGenerator(
-            string? levelName)
+        private ILevelWorksheetGenerationService ResolveLevelGenerator(string? levelName)
         {
             string normalized = new string(
                 (levelName ?? string.Empty)
@@ -74,9 +73,8 @@ namespace kids_app.Controllers
                     .Include(x => x.Difficulty)
                     .Include(x => x.VisualStyle)
                     .Include(x => x.Questions)
-                        .ThenInclude(x => x.QuestionType)
-                    .FirstOrDefaultAsync(
-                        x => x.GeneratedWorksheetId == id);
+                    .ThenInclude(x => x.QuestionType)
+                    .FirstOrDefaultAsync(x => x.GeneratedWorksheetId == id);
 
                 if (worksheet == null)
                 {
@@ -86,14 +84,11 @@ namespace kids_app.Controllers
                     });
                 }
 
-                var categoryIds = worksheet.Questions
-                    .Select(x => x.QuestionType?.WorksheetCategoryId)
-                    .Where(x => x.HasValue)
-                    .Select(x => x!.Value)
-                    .Distinct()
-                    .ToList();
 
-                var categoryId = categoryIds.FirstOrDefault();
+                //2. FirstOrDefault(x => x.HasValue) finds the first non-null category ID.
+                var categoryId = worksheet.Questions
+                                          .Select(x => x.QuestionType?.WorksheetCategoryId)
+                                          .FirstOrDefault(x => x.HasValue) ?? 0;
                 var categoryName = string.Empty;
 
                 if (categoryId > 0)
@@ -136,7 +131,6 @@ namespace kids_app.Controllers
                             questionTypeCode = x.QuestionType?.Code,
                             questionTypeName = x.QuestionType?.TypeName,
                             rendererKey = x.QuestionType?.RendererKey,
-                            cssClass = ResolveCssClass(x.QuestionType),
                             questionText = x.QuestionText,
                             questionDataJson = x.QuestionDataJson,
                             correctAnswer = x.CorrectAnswer,
@@ -149,10 +143,7 @@ namespace kids_app.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(
-                    ex,
-                    "Unexpected error retrieving worksheet {WorksheetId}.",
-                    id);
+                _logger.LogError(ex,"Unexpected error retrieving worksheet {WorksheetId}.",id);
 
                 return StatusCode(500, new
                 {
@@ -164,8 +155,7 @@ namespace kids_app.Controllers
         }
 
         [HttpPost("generate")]
-        public async Task<IActionResult> GenerateWorksheet(
-            [FromBody] GenerateWorksheetRequestDto request)
+        public async Task<IActionResult> GenerateWorksheet([FromBody] GenerateWorksheetRequestDto request)
         {
             try
             {
@@ -179,10 +169,7 @@ namespace kids_app.Controllers
                     });
                 }
 
-                if (request.TopicId <= 0 ||
-                    request.LevelId <= 0 ||
-                    request.WorksheetCategoryId <= 0 ||
-                    request.DifficultyId <= 0)
+                if (request.TopicId <= 0 || request.LevelId <= 0 || request.WorksheetCategoryId <= 0 ||request.DifficultyId <= 0)
                 {
                     return BadRequest(new
                     {
@@ -190,8 +177,7 @@ namespace kids_app.Controllers
                     });
                 }
 
-                if (request.QuestionCount <= 0 ||
-                    request.QuestionCount > 50)
+                if (request.QuestionCount <= 0 ||request.QuestionCount > 50)
                 {
                     return BadRequest(new
                     {
@@ -199,8 +185,7 @@ namespace kids_app.Controllers
                     });
                 }
 
-                if (request.QuestionTypeIds == null ||
-                    request.QuestionTypeIds.Count == 0)
+                if (request.QuestionTypeIds == null ||request.QuestionTypeIds.Count == 0)
                 {
                     return BadRequest(new
                     {
@@ -209,9 +194,9 @@ namespace kids_app.Controllers
                 }
 
                 var selectedQuestionTypeIds = request.QuestionTypeIds
-                    .Where(x => x > 0)
-                    .Distinct()
-                    .ToList();
+                                                     .Where(x => x > 0)
+                                                     .Distinct()
+                                                     .ToList();
 
                 if (selectedQuestionTypeIds.Count == 0)
                 {
@@ -276,7 +261,6 @@ namespace kids_app.Controllers
                 }
 
 
-                // 3. Load all selected question types
                 // 3. Load all selected question types
 
                 var questionTypesFromDatabase = await _context.QuestionTypes
@@ -414,44 +398,14 @@ namespace kids_app.Controllers
                     });
                 }
 
-                // 4. Visual style validation
-
-                bool requiredVisualStyle = questionTypes.Any(q =>
-                {
-                    string code = q.Code?.Trim().ToUpperInvariant()
-                        ?? string.Empty;
-
-                    return code switch
-                    {
-                        "COUNT_OBJECTS" => true,
-                        "PATTERN" => true,
-                        "ODD_EVEN_PATTERNS" => true,
-                        "HOW_MANY_ALTOGETHER" => true,
-                        "COUNT_ADD_CHOOSE" => true,
-                        "MATCH_OBJECTS_NUMBER" => true,
-                        "COMPLETE_ADDITION_SENTENCE" => true,
-                        "NUMBER_LINE_ADDITION" => false,
-                        _ => false
-                    };
-                });
-
-                if (requiredVisualStyle && !request.VisualStyleId.HasValue)
-                {
-                    return BadRequest(new
-                    {
-                        message = "Visual style is required for the selected question type."
-                    });
-                }
 
                 VisualStyle? visualStyle = null;
 
-                if (request.VisualStyleId.HasValue &&
-                    request.VisualStyleId.Value > 0)
+                if (request.VisualStyleId.HasValue && request.VisualStyleId.Value > 0)
                 {
                     visualStyle = await _context.VisualStyles
                         .AsNoTracking()
-                        .FirstOrDefaultAsync(
-                            x => x.VisualStyleId == request.VisualStyleId.Value);
+                        .FirstOrDefaultAsync(x => x.VisualStyleId == request.VisualStyleId.Value);
 
                     if (visualStyle == null || !visualStyle.IsActive)
                     {
@@ -494,15 +448,11 @@ namespace kids_app.Controllers
 
                 // 5. Create the question sequence
 
-                var questionTypeSequence = BuildQuestionTypeSequence(
-                    selectedQuestionTypeIds,
-                    request.QuestionCount);
+                var questionTypeSequence = BuildQuestionTypeSequence(selectedQuestionTypeIds,request.QuestionCount);
 
                 // 6. Generate AI questions in batches.
-                // One AI call per selected AI question type.
 
-                var aiQuestionQueues =
-                    new Dictionary<int, Queue<GeneratedQuestion>>();
+                var aiQuestionQueues = new Dictionary<int, Queue<GeneratedQuestion>>();
 
                 foreach (var questionType in questionTypes)
                 {
@@ -514,8 +464,7 @@ namespace kids_app.Controllers
                     if (!isAi)
                         continue;
 
-                    int requiredCount = questionTypeSequence.Count(
-                        id => id == questionType.QuestionTypeId);
+                    int requiredCount = questionTypeSequence.Count(id => id == questionType.QuestionTypeId);
 
                     if (requiredCount == 0)
                         continue;
@@ -574,8 +523,7 @@ namespace kids_app.Controllers
                     VisualStyleId = request.VisualStyleId,
                     QuestionCount = request.QuestionCount,
 
-                    WorksheetTitle =
-                        $"{topic.TopicName} - {category.categoryName} Worksheet",
+                    WorksheetTitle = $"{topic.TopicName} - {category.categoryName} Worksheet",
 
                     SchoolName = request.SchoolName,
                     StudentName = request.StudentName,
@@ -595,8 +543,7 @@ namespace kids_app.Controllers
                     int questionNumber = i + 1;
                     int questionTypeId = questionTypeSequence[i];
 
-                    var questionType = questionTypes.First(
-                        x => x.QuestionTypeId == questionTypeId);
+                    var questionType = questionTypes.First(x => x.QuestionTypeId == questionTypeId);
 
                     GeneratedQuestion question;
 
@@ -610,7 +557,6 @@ namespace kids_app.Controllers
                         if (isAi)
                         {
                             // AI question: use the OpenRouter AI service.
-                            // Do not call the old C# generator.
 
                             if (!aiQuestionQueues.TryGetValue(
                                 questionTypeId,
@@ -629,8 +575,7 @@ namespace kids_app.Controllers
                         {
                             // CODE question: use the existing level generator.
 
-                            ILevelWorksheetGenerationService selectedGenerator =
-                                ResolveLevelGenerator(level.LevelName);
+                            ILevelWorksheetGenerationService selectedGenerator = ResolveLevelGenerator(level.LevelName);
 
                             const int maxAttempts = 100;
                             int attempts = 0;
@@ -736,9 +681,7 @@ namespace kids_app.Controllers
                 }
 
                 // 11. Return the same response structure used by the frontend
-
-                var questionTypeMap = questionTypes
-                    .ToDictionary(q => q.QuestionTypeId);
+                var questionTypeMap = questionTypes.ToDictionary(q => q.QuestionTypeId);
 
                 var response = new
                 {
@@ -802,48 +745,17 @@ namespace kids_app.Controllers
             }
         }
 
-        private static string? ResolveCssClass(
-            QuestionType? questionType)
-        {
-            if (questionType == null ||
-                string.IsNullOrWhiteSpace(questionType.RendererKey))
-            {
-                return null;
-            }
 
-            var key = questionType.RendererKey.Trim();
-
-            var kebabKey = Regex.Replace(
-                key,
-                "([a-z0-9])([A-Z])",
-                "$1-$2");
-
-            kebabKey = Regex.Replace(
-                kebabKey,
-                "[^a-zA-Z0-9]+",
-                "-")
-                .Trim('-')
-                .ToLowerInvariant();
-
-            return string.IsNullOrWhiteSpace(kebabKey)
-                ? null
-                : $"question-type-{kebabKey}";
-        }
-
-        private List<int> BuildQuestionTypeSequence(
-            List<int> selectedTypes,
-            int questionCount)
+        private List<int> BuildQuestionTypeSequence(List<int> selectedTypes,int questionCount)
         {
             if (selectedTypes == null || selectedTypes.Count == 0)
             {
-                throw new ArgumentException(
-                    "No question types were selected.");
+                throw new ArgumentException("No question types were selected.");
             }
 
             if (questionCount <= 0)
             {
-                throw new ArgumentException(
-                    "Question count must be greater than zero.");
+                throw new ArgumentException("Question count must be greater than zero.");
             }
 
             var sequence = new List<int>();

@@ -1,6 +1,8 @@
 ﻿
 namespace kids_app.Services.Configurations.Reading
 {
+    //This is called a record type declaration in C#.It is not a method or function. It defines the structure of one sentence-question item.
+    //sealed = It prevents another class or record from inheriting from this type.
     public sealed record SimpleSentenceItem(
         string Sentence,
         string Question,
@@ -19,7 +21,7 @@ namespace kids_app.Services.Configurations.Reading
     {
         public static readonly Dictionary<int, SimpleSentenceItem[]> SentencesByLevel = new()
         {
-            // LEVEL 1 - Very simple sentences
+            // LEVEL 1 - Very simple sentences (3-6 words)
             {
                 1, new[]
                 {
@@ -42,11 +44,21 @@ namespace kids_app.Services.Configurations.Reading
                     new SimpleSentenceItem("The bus is big.", "What is big?", "bus", "🚌", "A bus"),
                     new SimpleSentenceItem("The bee makes honey.", "What makes honey?", "bee", "🐝", "A bee"),
                     new SimpleSentenceItem("I have a blue bag.", "What do I have?", "bag", "🎒", "A blue bag"),
-                    new SimpleSentenceItem("The rabbit eats carrots.", "What eats carrots?", "rabbit", "🐰", "A rabbit")
+                    new SimpleSentenceItem("The rabbit eats carrots.", "What eats carrots?", "rabbit", "🐰", "A rabbit"),
+                    new SimpleSentenceItem("The pig is pink.", "What is pink?", "pig", "🐷", "A pink pig"),
+                    new SimpleSentenceItem("A duck swims well.", "What swims well?", "duck", "🦆", "A duck swimming"),
+                    new SimpleSentenceItem("The baby drinks milk.", "Who drinks milk?", "baby", "🍼", "A baby drinking milk"),
+                    new SimpleSentenceItem("The boy kicks a ball.", "What does the boy kick?", "ball", "⚽", "A boy kicking a ball"),
+                    new SimpleSentenceItem("The girl sings a song.", "Who sings a song?", "girl", "🎤", "A girl singing"),
+                    new SimpleSentenceItem("The owl sits quietly.", "What sits quietly?", "owl", "🦉", "An owl sitting"),
+                    new SimpleSentenceItem("My kite is red.", "What is red?", "kite", "🪁", "A red kite"),
+                    new SimpleSentenceItem("The cow eats grass.", "What does the cow eat?", "grass", "🐄", "A cow eating grass"),
+                    new SimpleSentenceItem("The stars shine brightly.", "What shines brightly?", "stars", "⭐", "Bright stars"),
+                    new SimpleSentenceItem("The boy opens the door.", "What does the boy open?", "door", "🚪", "A boy opening a door")
                 }
             },
 
-            // LEVEL 2 - Simple sentences with more detail
+            // LEVEL 2 - Simple sentences with more detail (4-8 words)
             {
                 2, new[]
                 {
@@ -55,7 +67,7 @@ namespace kids_app.Services.Configurations.Reading
                     new SimpleSentenceItem("The children play in the park.", "Where do the children play?", "park", "🌳", "A park"),
                     new SimpleSentenceItem("My mother cooks tasty food.", "Who cooks the food?", "mother", "👩‍🍳", "A mother cooking"),
                     new SimpleSentenceItem("The farmer grows fresh vegetables.", "Who grows vegetables?", "farmer", "👨‍🌾", "A farmer"),
-                    new SimpleSentenceItem("The baby drinks warm milk.", "What does the baby drink?", "milk", "🍼", "A baby drinking milk"),
+                    new SimpleSentenceItem("The baby drinks warm milk.", "What does the baby drink?", "milk", "🍼", "A baby drinking"),
                     new SimpleSentenceItem("The red kite flies high.", "What flies high?", "kite", "🪁", "A red kite"),
                     new SimpleSentenceItem("The monkey climbs a tall tree.", "What does the monkey climb?", "tree", "🐒", "A monkey in a tree"),
                     new SimpleSentenceItem("The teacher writes on the board.", "Where does the teacher write?", "board", "🧑‍🏫", "A classroom board"),
@@ -69,11 +81,22 @@ namespace kids_app.Services.Configurations.Reading
                     new SimpleSentenceItem("The duck swims in the pond.", "Where does the duck swim?", "pond", "🦆", "A duck in a pond"),
                     new SimpleSentenceItem("The boy kicks the football.", "What does the boy kick?", "football", "⚽", "A football"),
                     new SimpleSentenceItem("The squirrel collects small nuts.", "What does the squirrel collect?", "nuts", "🐿️", "A squirrel with nuts"),
-                    new SimpleSentenceItem("The family eats dinner together.", "What does the family eat?", "dinner", "🍽️", "A family having dinner")
+                    new SimpleSentenceItem("The family eats dinner together.", "What does the family eat?", "dinner", "🍽️", "A family having dinner"),
+
+                    new SimpleSentenceItem("The puppy plays with a ball.", "What does the puppy play with?", "ball", "🐶", "A puppy playing with a ball"),
+                    new SimpleSentenceItem("The girl draws a pretty flower.", "What does the girl draw?", "flower", "🌸", "A girl drawing a flower"),
+                    new SimpleSentenceItem("The little boy washes his hands.", "What does the boy wash?", "hands", "🧼", "A boy washing his hands"),
+                    new SimpleSentenceItem("The baker sells fresh bread.", "Who sells fresh bread?", "baker", "🍞", "A baker selling bread"),
+                    new SimpleSentenceItem("The green frog jumps over stones.", "What jumps over stones?", "frog", "🐸", "A frog jumping over stones"),
+                    new SimpleSentenceItem("The family visits the zoo today.", "Where does the family visit?", "zoo", "🦒", "A family visiting a zoo"),
+                    new SimpleSentenceItem("A little mouse hides under furniture.", "Where does the mouse hide?", "under furniture", "🐭", "A mouse hiding under furniture"),
+                    new SimpleSentenceItem("The nurse helps a sick child.", "Who helps the child?", "nurse", "👩‍⚕️", "A nurse helping a child"),
+                    new SimpleSentenceItem("The children fly colourful paper kites.", "What do the children fly?", "kites", "🪁", "Children flying colourful kites"),
+                    new SimpleSentenceItem("The gardener plants seeds outside.", "What does the gardener plant?", "seeds", "🌱", "A gardener planting seeds")
                 }
             },
 
-            // LEVEL 3 - Longer sentences and more information
+            // LEVEL 3 - Longer sentences and more information (5-10 words)
             {
                 3, new[]
                 {
@@ -92,15 +115,26 @@ namespace kids_app.Services.Configurations.Reading
                     new SimpleSentenceItem("The family visits their grandparents every Sunday.", "Whom does the family visit?", "grandparents", "👵", "Grandparents"),
                     new SimpleSentenceItem("The brave firefighter rescues a kitten from the tree.", "Whom does the firefighter rescue?", "kitten", "🚒", "A firefighter rescuing a kitten"),
                     new SimpleSentenceItem("The baker puts freshly baked bread on the shelf.", "What does the baker put on the shelf?", "bread", "🍞", "Fresh bread"),
-                    new SimpleSentenceItem("The children collect colourful leaves during autumn.", "What do the children collect?", "leaves", "🍂", "Autumn leaves"),
+                    new SimpleSentenceItem("The children collect colourful leaves during autumn.", "What do the children collect?", "leaves", "🍂", "Colourful autumn leaves"),
                     new SimpleSentenceItem("The astronaut looks at Earth from the spaceship.", "Where does the astronaut look from?", "spaceship", "🚀", "An astronaut in space"),
                     new SimpleSentenceItem("The little girl shares her lunch with a friend.", "With whom does the girl share lunch?", "friend", "🥪", "Two friends sharing food"),
                     new SimpleSentenceItem("The gardener trims the bushes in the morning.", "What does the gardener trim?", "bushes", "🌿", "A gardener trimming bushes"),
-                    new SimpleSentenceItem("The children watch colourful fish inside the aquarium.", "Where do the children see the fish?", "aquarium", "🐠", "An aquarium")
+                    new SimpleSentenceItem("The children watch colourful fish inside the aquarium.", "Where do the children see the fish?", "aquarium", "🐠", "An aquarium"),
+
+                    new SimpleSentenceItem("The young scientist observes tiny insects through a magnifying glass.", "What does the scientist observe?", "insects", "🔎", "A scientist observing tiny insects"),
+                    new SimpleSentenceItem("The school team practises football after their afternoon classes.", "When does the team practise football?", "after their afternoon classes", "⚽", "Students practising football"),
+                    new SimpleSentenceItem("The little deer drinks fresh water beside the river.", "Where does the deer drink water?", "beside the river", "🦌", "A deer drinking beside a river"),
+                    new SimpleSentenceItem("The children carefully arrange books on the library shelves.", "Where do the children arrange books?", "library shelves", "📚", "Books arranged on library shelves"),
+                    new SimpleSentenceItem("The clever dolphin jumps above the waves near the boat.", "What jumps above the waves?", "dolphin", "🐬", "A dolphin jumping above waves"),
+                    new SimpleSentenceItem("The village children help their teacher decorate the classroom.", "Whom do the children help?", "teacher", "🎈", "Children decorating a classroom"),
+                    new SimpleSentenceItem("The family carries warm blankets during their mountain trip.", "What does the family carry?", "blankets", "🧣", "Warm blankets for a trip"),
+                    new SimpleSentenceItem("The little girl carefully feeds the hungry garden birds.", "What does the girl feed?", "birds", "🐦", "A girl feeding garden birds"),
+                    new SimpleSentenceItem("The friendly mechanic repairs bicycles outside his small workshop.", "What does the mechanic repair?", "bicycles", "🔧", "A mechanic repairing bicycles"),
+                    new SimpleSentenceItem("The students discover colourful shells along the sandy beach.", "What do the students discover?", "shells", "🐚", "Colourful shells on a beach")
                 }
             },
 
-            // LEVEL 4 - More detailed sentences and comprehension
+            // LEVEL 4 - More detailed sentences and comprehension (6-12 words)
             {
                 4, new[]
                 {
@@ -123,13 +157,24 @@ namespace kids_app.Services.Configurations.Reading
                     new SimpleSentenceItem("The penguins huddled together to stay warm in the icy weather.", "Why did the penguins huddle together?", "warm", "🐧", "Penguins in the snow"),
                     new SimpleSentenceItem("The school garden attracted bees because many flowers were blooming.", "What attracted the bees?", "flowers", "🌼", "Blooming flowers"),
                     new SimpleSentenceItem("The young athlete practised every afternoon to improve her running speed.", "When did the athlete practise?", "afternoon", "🏃", "A running athlete"),
-                    new SimpleSentenceItem("The museum guide explained how ancient people used simple tools.", "What did the guide explain?", "tools", "🏛️", "Ancient tools")
+                    new SimpleSentenceItem("The museum guide explained how ancient people used simple tools.", "What did the guide explain?", "tools", "🏛️", "Ancient tools"),
+
+                    new SimpleSentenceItem("The community organised a clean-up beside the local river.", "What did the community organise?", "clean-up", "🌊", "People cleaning a riverbank"),
+                    new SimpleSentenceItem("The careful student recorded every result during the science experiment.", "What did the student record?", "result", "🧪", "A student recording experiment results"),
+                    new SimpleSentenceItem("The young photographer captured colourful birds near the forest entrance.", "What did the photographer capture?", "birds", "📷", "A photographer taking bird pictures"),
+                    new SimpleSentenceItem("The mountain guide showed visitors a safe path through the valley.", "What did the guide show visitors?", "safe path", "🥾", "A guide showing a mountain path"),
+                    new SimpleSentenceItem("The school librarian arranged new storybooks beside the reading corner.", "Where did the librarian arrange storybooks?", "reading corner", "📚", "Storybooks beside a reading corner"),
+                    new SimpleSentenceItem("The children built a model bridge using recycled cardboard and paper.", "What did the children build?", "model bridge", "🌉", "A bridge model made from cardboard"),
+                    new SimpleSentenceItem("The wildlife team studied animal tracks after the overnight snowfall.", "What did the wildlife team study?", "animal tracks", "🐾", "Animal tracks in fresh snow"),
+                    new SimpleSentenceItem("The patient artist used delicate brushstrokes to paint a sunset.", "What did the artist paint?", "sunset", "🌅", "An artist painting a sunset"),
+                    new SimpleSentenceItem("The local farmers stored harvested grains inside a dry warehouse.", "Where did the farmers store grains?", "warehouse", "🌾", "Grain stored in a warehouse"),
+                    new SimpleSentenceItem("The young inventor tested her solar cooker during the sunny afternoon.", "What did the inventor test?", "solar cooker", "☀️", "A solar cooker outdoors")
                 }
             }
         };
 
         // Four difficulty settings for every learning level.
-        // All settings retain the complete level word bank so 20 questions can be generated.
+        // Sentence word ranges match the sentence banks above.
         public static readonly Dictionary<int, Dictionary<int, SimpleSentenceDifficultySettings>>
             DifficultyByLevel = new()
         {

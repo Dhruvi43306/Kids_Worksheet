@@ -17,7 +17,6 @@ namespace kids_app.Controller
             _workSheetService = workSheetService;
         }
 
-        // GET: api/WorkSheetTopic
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -26,7 +25,6 @@ namespace kids_app.Controller
             return Ok(result);
         }
 
-        // GET: api/WorkSheetTopic/subject/math
         [HttpGet("subject/{subjectSlug}")]
         public async Task<IActionResult> GetBySubject(string subjectSlug)
         {
@@ -41,7 +39,6 @@ namespace kids_app.Controller
             return Ok(result);
         }
 
-        // GET: api/WorkSheetTopic/subject/math/addition
         [HttpGet("subject/{subjectSlug}/{slug}")]
         public async Task<IActionResult> GetBySlug(
             string subjectSlug,

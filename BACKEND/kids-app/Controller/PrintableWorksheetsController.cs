@@ -18,10 +18,6 @@ namespace kids_app.Controllers
         }
 
 
-        // ==========================================
-        // 1. GET ALL ACTIVE SUBJECTS
-        // GET: api/pre-generated-worksheets/subjects
-        // ==========================================
 
         [HttpGet("subjects")]
         public async Task<ActionResult<List<PreGeneratedSubjectDto>>>
@@ -34,10 +30,6 @@ namespace kids_app.Controllers
         }
 
 
-        // ==========================================
-        // 2. GET TOPICS BY SUBJECT
-        // GET: api/pre-generated-worksheets/subjects/1/topics
-        // ==========================================
 
         [HttpGet("subjects/{subjectId:int}/topics")]
         public async Task<ActionResult<List<PreGeneratedTopicDto>>>
@@ -57,11 +49,6 @@ namespace kids_app.Controllers
             return Ok(topics);
         }
 
-
-        // ==========================================
-        // 3. GET TOPIC LEVELS AND DIFFICULTIES
-        // GET: api/pre-generated-worksheets/topics/2/options
-        // ==========================================
 
         [HttpGet("topics/{topicId:int}/options")]
         public async Task<ActionResult<PreGeneratedTopicOptionsDto>>
@@ -86,12 +73,6 @@ namespace kids_app.Controllers
             return Ok(options);
         }
 
-
-        // ==========================================
-        // 4. GET WORKSHEET FILES
-        // GET: api/pre-generated-worksheets/topics/2/worksheets
-        //     ?levelId=2&difficultyId=1
-        // ==========================================
 
 
         [HttpGet("topics/{topicId:int}/worksheets")]

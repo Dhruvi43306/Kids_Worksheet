@@ -67,11 +67,9 @@ namespace kids_app.Controllers
                 return CreatedAtAction(nameof(GetById),
                     new
                     {
-                        topicLevelConfigurationId =
-                            result.TopicLevelConfigurationId,
+                        topicLevelConfigurationId = result.TopicLevelConfigurationId,
 
-                        visualStyleId =
-                            result.VisualStyleId
+                        visualStyleId = result.VisualStyleId
                     },
                     result);
             }
@@ -92,13 +90,9 @@ namespace kids_app.Controllers
         }
 
         [HttpDelete("{topicLevelConfigurationId}/{visualStyleId}")]
-        public async Task<IActionResult> Delete(
-            int topicLevelConfigurationId,
-            int visualStyleId)
+        public async Task<IActionResult> Delete(int topicLevelConfigurationId,int visualStyleId)
         {
-            var deleted = await _service.DeleteAsync(
-                topicLevelConfigurationId,
-                visualStyleId);
+            var deleted = await _service.DeleteAsync(topicLevelConfigurationId,visualStyleId);
 
             if (!deleted)
             {

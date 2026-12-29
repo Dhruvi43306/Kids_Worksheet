@@ -54,8 +54,6 @@ namespace kids_app.Controller
                 });
             }
         }
-
-        // Authenticated admin: Get all feedback
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetAllFeedback()
@@ -77,7 +75,6 @@ namespace kids_app.Controller
             }
         }
 
-        // Authenticated admin: Get feedback by ID
         [Authorize]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetFeedbackById(int id)
@@ -103,7 +100,6 @@ namespace kids_app.Controller
             }
         }
 
-        // Authenticated admin: Update feedback status
         [Authorize]
         [HttpPut("{id}/status")]
         public async Task<IActionResult> UpdateFeedbackStatus(
@@ -135,7 +131,6 @@ namespace kids_app.Controller
             }
         }
 
-        // Authenticated admin: Delete feedback
         [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteFeedback(int id)
