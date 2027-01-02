@@ -163,7 +163,7 @@ namespace kids_app.Data
                     .IsUnique();
 
                 entity.HasOne(x => x.WorksheetCategory)
-                      .WithMany()
+                      .WithMany(x => x.questionTypes)
                       .HasForeignKey(x => x.WorksheetCategoryId)
                       .OnDelete(DeleteBehavior.Restrict);
             });

@@ -1,25 +1,19 @@
 ﻿using kids_app.Dto.QuestionType;
-using kids_app.Models;
-using System.ComponentModel.DataAnnotations.Schema;
 
-namespace kids_app.Dto.WorksheetCategory
+namespace kids_app.Dto.WorksheetGenerator
 {
     public class WorksheetCategoryDto
     {
         public int WorksheetCategoryId { get; set; }
-         public int TopicId { get; set; }
 
-        public string categoryName { get; set; }
+        public string CategoryName { get; set; } = string.Empty;
 
-        public string code { get; set; }
+        public string Code { get; set; } = string.Empty;
 
-        public string description { get; set; }
+        public string? Description { get; set; }
 
-        public int displayorder { get; set; }
+        public int DisplayOrder { get; set; }
 
-        public bool isActive { get; set; }
-
-        public List<QuestionTypeDto> questionTypes { get; set; }
-           = new List<QuestionTypeDto>();
+        public List<QuestionTypeDto> QuestionTypes { get; set; } = new();
     }
 }

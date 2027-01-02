@@ -1,7 +1,7 @@
 ﻿using kids_app.Data;
 using kids_app.Dto.CommonApiDto;
 using kids_app.Dto.QuestionType;
-using kids_app.Dto.WorksheetCategory;
+using kids_app.Dto.WorksheetGenerator;
 using kids_app.Models;
 using kids_app.Services.Interface;
 using Microsoft.EntityFrameworkCore;
@@ -73,15 +73,15 @@ namespace kids_app.Services
                     {
                         WorksheetCategoryId = c.WorksheetCategoryId,
 
-                        categoryName = c.categoryName,
+                        CategoryName = c.categoryName,
 
-                        code = c.code,
+                        Code = c.code,
 
-                        description = c.description,
+                        Description = c.description,
 
-                        displayorder = c.displayorder,
+                        DisplayOrder = c.displayorder,
 
-                        questionTypes = new List<QuestionTypeDto>()
+                        QuestionTypes = new List<QuestionTypeDto>()
                     })
                     .ToListAsync();
 
@@ -89,7 +89,7 @@ namespace kids_app.Services
 
             foreach (var category in categories)
             {
-                category.questionTypes =
+                category.QuestionTypes =
                     questionTypesFromDb
                         .Where(q =>
                             q.WorksheetCategoryId ==
@@ -101,9 +101,9 @@ namespace kids_app.Services
 
             categories = categories
                     .Where(c =>
-                        c.questionTypes != null &&
-                        c.questionTypes.Count > 0)
-                    .OrderBy(c => c.displayorder)
+                        c.QuestionTypes != null &&
+                        c.QuestionTypes.Count > 0)
+                    .OrderBy(c => c.DisplayOrder)
                     .ToList();
 
 
@@ -116,11 +116,10 @@ namespace kids_app.Services
             var worksheet = new WorksheetCategory
             {
 
-                categoryName = worksheetCategoryDto.categoryName,
-                code = worksheetCategoryDto.code,
-                description = worksheetCategoryDto.description,
-                displayorder = worksheetCategoryDto.displayorder,
-                isActive = worksheetCategoryDto.isActive
+                categoryName = worksheetCategoryDto.CategoryName,
+                code = worksheetCategoryDto.Code,
+                description = worksheetCategoryDto.Description,
+                displayorder = worksheetCategoryDto.DisplayOrder,
             };
 
             await _context.worksheetCategories.AddAsync(worksheet);
@@ -133,11 +132,10 @@ namespace kids_app.Services
                 Data = new WorksheetCategoryDto
                 {
                     WorksheetCategoryId = worksheetCategoryDto.WorksheetCategoryId,
-                    categoryName = worksheetCategoryDto.categoryName,
-                    code = worksheetCategoryDto.code,
-                    description = worksheetCategoryDto.description,
-                    displayorder = worksheetCategoryDto.displayorder,
-                    isActive = worksheetCategoryDto.isActive
+                    CategoryName = worksheetCategoryDto.CategoryName,
+                    Code = worksheetCategoryDto.Code,
+                    Description = worksheetCategoryDto.Description,
+                    DisplayOrder = worksheetCategoryDto.DisplayOrder,
                 },
                 Errors = new List<string>()
             };

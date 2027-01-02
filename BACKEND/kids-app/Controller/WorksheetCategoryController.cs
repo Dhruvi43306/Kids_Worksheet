@@ -1,5 +1,5 @@
 ﻿using kids_app.Dto.CommonApiDto;
-using kids_app.Dto.WorksheetCategory;
+using kids_app.Dto.WorksheetGenerator;
 using kids_app.Dto.WorksheetTopic;
 using kids_app.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
@@ -26,11 +26,11 @@ namespace kids_app.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddWorkSheetTopicCategory(WorksheetCategoryDto worksheetCategoryDto)
+        public async Task<IActionResult> AddWorkSheetTopicCategory(WorksheetCategoryDto WorksheetCategoryDto)
         {
             try
             {
-               var worksheet = await _worksheetCategoryService.AddWorkSheetTopicCategory(worksheetCategoryDto);
+               var worksheet = await _worksheetCategoryService.AddWorkSheetTopicCategory(WorksheetCategoryDto);
                 return Ok(worksheet);
             }
             catch (Exception ex)

@@ -25,6 +25,9 @@ namespace kids_app.Dto.WorksheetGenerator
 
         public List<QuestionCountOptionDto> QuestionCounts { get; set; } = new();
 
-     
+        public List<WorksheetCategoryDto> Categories { get; set; } = new();
+
+
+
     }
 }
