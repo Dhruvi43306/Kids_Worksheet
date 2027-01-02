@@ -159,6 +159,12 @@ export default function WorksheetGenerator({
         setQuestionTypes(data.questionTypes ?? []);
         setQuestionCount(data.questionCounts ?? []);
         setVisualStyles(data.visualStyles ?? []);
+
+    const categories = (data.categories ?? []) as WorksheetCategory[];
+
+    setGroupedCategories(
+      categories.sort(
+    (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)));
       } catch (err) {
         console.error("Error loading worksheet options:", err);
 
