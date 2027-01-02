@@ -17,6 +17,7 @@ namespace kids_app.Services
             _context = context;
         }
 
+
         public async Task<List<WorksheetCategoryDto>>GetCategoriesByTopicAndLevelAsync(int topicId,int levelId)
         {
 
@@ -38,8 +39,7 @@ namespace kids_app.Services
 
             var allowedQuestionTypeIds = await _context.TopicLevelQuestionTypes
                     .AsNoTracking()
-                    .Where(x =>
-                        x.TopicLevelConfigurationId == configurationId)
+                    .Where(x =>x.TopicLevelConfigurationId == configurationId)
                     .Select(x => x.QuestionTypeId)
                     .Distinct()
                     .ToListAsync();
@@ -59,7 +59,7 @@ namespace kids_app.Services
                         TypeName = q.TypeName,
                         Description = q.Description,
                         WorksheetCategoryId =
-                            q.WorksheetCategoryId
+                        q.WorksheetCategoryId
                     })
                     .ToListAsync();
 
@@ -67,29 +67,21 @@ namespace kids_app.Services
             var categories =
                 await _context.worksheetCategories
                     .AsNoTracking()
-                    .Where(c =>
-                        c.TopicId == topicId &&
-                        c.isActive)
+                    .Where(c =>c.TopicId == topicId && c.isActive)
                     .OrderBy(c => c.displayorder)
                     .Select(c => new WorksheetCategoryDto
                     {
-                        WorksheetCategoryId =
-                            c.WorksheetCategoryId,
+                        WorksheetCategoryId = c.WorksheetCategoryId,
 
-                        categoryName =
-                            c.categoryName,
+                        categoryName = c.categoryName,
 
-                        code =
-                            c.code,
+                        code = c.code,
 
-                        description =
-                            c.description,
+                        description = c.description,
 
-                        displayorder =
-                            c.displayorder,
+                        displayorder = c.displayorder,
 
-                        questionTypes =
-                            new List<QuestionTypeDto>()
+                        questionTypes = new List<QuestionTypeDto>()
                     })
                     .ToListAsync();
 
@@ -107,8 +99,7 @@ namespace kids_app.Services
 
 
 
-            categories =
-                categories
+            categories = categories
                     .Where(c =>
                         c.questionTypes != null &&
                         c.questionTypes.Count > 0)

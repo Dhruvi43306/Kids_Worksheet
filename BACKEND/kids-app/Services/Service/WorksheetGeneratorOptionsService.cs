@@ -24,8 +24,7 @@ namespace kids_app.Services.Service
             try
             {
 
-                var configuration =
-                    await _context.TopicLevelConfigurations
+                var configuration = await _context.TopicLevelConfigurations
                         .AsNoTracking()
                         .FirstOrDefaultAsync(x =>
                             x.TopicId == topicId &&
@@ -34,8 +33,7 @@ namespace kids_app.Services.Service
 
                 if (configuration == null)
                 {
-                    return new ResponceDto<
-                        WorksheetGeneratorOptionsDto?>
+                    return new ResponceDto<WorksheetGeneratorOptionsDto?>
                     {
                         Success = false,
 
@@ -54,109 +52,60 @@ namespace kids_app.Services.Service
                 int configurationId = configuration.TopicLevelConfigurationId;
 
 
-                var difficulties =
-                    await _context.TopicLevelDifficulties
+                var difficulties = await _context.TopicLevelDifficulties
                         .AsNoTracking()
-                        .Where(x =>
-                            x.TopicLevelConfigurationId ==
-                                configurationId &&
-                            x.Difficulty != null &&
-                            x.Difficulty.IsActive)
-                        .OrderBy(x =>
-                            x.Difficulty.DisplayOrder)
+                        .Where(x => x.TopicLevelConfigurationId == configurationId && x.Difficulty != null && x.Difficulty.IsActive)
+                        .OrderBy(x => x.Difficulty.DisplayOrder)
                         .Select(x => new DifficultyDto
                         {
-                            DifficultyId =
-                                x.DifficultyId,
-
-                            Name =
-                                x.Difficulty.Name,
-
-                            DisplayOrder =
-                                x.Difficulty.DisplayOrder,
-
-                            IsActive =
-                                x.Difficulty.IsActive
+                           DifficultyId = x.DifficultyId,
+                           Name = x.Difficulty.Name,
+                           DisplayOrder = x.Difficulty.DisplayOrder,
+                           IsActive = x.Difficulty.IsActive
                         })
                         .ToListAsync();
 
 
-                var visualStyles =
-                    await _context.TopicLevelVisualStyles
+                var visualStyles = await _context.TopicLevelVisualStyles
                         .AsNoTracking()
-                        .Where(x =>
-                            x.TopicLevelConfigurationId ==
-                                configurationId &&
-                            x.VisualStyle != null &&
-                            x.VisualStyle.IsActive)
-                        .OrderBy(x =>
-                            x.VisualStyle.Name)
+                        .Where(x => x.TopicLevelConfigurationId == configurationId && x.VisualStyle != null && x.VisualStyle.IsActive)
+                        .OrderBy(x => x.VisualStyle.Name)
                         .Select(x => new IVisualStyleDto
                         {
-                            VisualStyleId =
-                                x.VisualStyleId,
-
-                            Name =
-                                x.VisualStyle.Name,
-
-                            Icon =
-                                x.VisualStyle.Icon,
-
-                            Description =
-                                x.VisualStyle.Description
+                           VisualStyleId = x.VisualStyleId,
+                           Name = x.VisualStyle.Name,
+                           Icon = x.VisualStyle.Icon,
+                           Description = x.VisualStyle.Description
                         })
                         .ToListAsync();
 
 
-                var questionTypes =
-                    await _context.TopicLevelQuestionTypes
+                var questionTypes = await _context.TopicLevelQuestionTypes
                         .AsNoTracking()
-                        .Where(x =>
-                            x.TopicLevelConfigurationId ==
-                                configurationId &&
-                            x.QuestionType != null &&
-                            x.QuestionType.IsActive)
-                        .OrderBy(x =>
-                            x.QuestionType.TypeName)
+                        .Where(x =>x.TopicLevelConfigurationId == configurationId &&x.QuestionType != null &&x.QuestionType.IsActive)
+                        .OrderBy(x =>x.QuestionType.TypeName)
                         .Select(x => new QuestionTypeDto
                         {
-                            QuestionTypeId =
-                                x.QuestionTypeId,
-
-                            TypeName =
-                                x.QuestionType.TypeName,
-
-                            Code =
-                                x.QuestionType.Code,
-
-                            Description =
-                                x.QuestionType.Description,
-
-                            WorksheetCategoryId =
-                                x.QuestionType.WorksheetCategoryId
+                          QuestionTypeId = x.QuestionTypeId,
+                          TypeName = x.QuestionType.TypeName,
+                          Code = x.QuestionType.Code,
+                          Description = x.QuestionType.Description,
+                          WorksheetCategoryId = x.QuestionType.WorksheetCategoryId
                         })
                         .ToListAsync();
 
-                var questionCounts =
-                    await _context.QuestionCountOptions
+                    var questionCounts =  await _context.QuestionCountOptions
                         .AsNoTracking()
-                        .Where(x =>
-                            x.TopicLevelConfigurationId ==
-                                configurationId &&
-                            x.IsActive)
-                        .OrderBy(x =>
-                            x.QuestionCount)
+                        .Where(x => x.TopicLevelConfigurationId == configurationId && x.IsActive)
+                        .OrderBy(x =>x.QuestionCount)
                         .Select(x => new QuestionCountOptionDto
                         {
-                            QuestionCountOptionId =
-                                x.QuestionCountOptionId,
+                            QuestionCountOptionId = x.QuestionCountOptionId,
 
-                            QuestionCount =
-                                x.QuestionCount
+                            QuestionCount = x.QuestionCount
                         })
                         .ToListAsync();
-                var data =
-                    new WorksheetGeneratorOptionsDto
+                var data =  new WorksheetGeneratorOptionsDto
                     {
                        TopicLevelConfigurationId = configurationId,
                        TopicId = configuration.TopicId,

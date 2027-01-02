@@ -12,36 +12,25 @@ namespace kids_app.Controllers
     {
         private readonly IWorksheetCategory _worksheetCategoryService;
 
-        public WorksheetCategoryController(
-            IWorksheetCategory worksheetCategoryService)
+        public WorksheetCategoryController(IWorksheetCategory worksheetCategoryService)
         {
             _worksheetCategoryService = worksheetCategoryService;
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<WorksheetCategoryDto>>>
-            GetCategories(
-                [FromQuery] int topicId,
-                [FromQuery] int levelId)
+        public async Task<ActionResult<List<WorksheetCategoryDto>>> GetCategories([FromQuery] int topicId,[FromQuery] int levelId)
         {
-            var categories =
-                await _worksheetCategoryService
-                    .GetCategoriesByTopicAndLevelAsync(
-                        topicId,
-                        levelId);
+            var categories = await _worksheetCategoryService.GetCategoriesByTopicAndLevelAsync(topicId,levelId);
 
             return Ok(categories);
         }
-
-
 
         [HttpPost]
         public async Task<IActionResult> AddWorkSheetTopicCategory(WorksheetCategoryDto worksheetCategoryDto)
         {
             try
             {
-              
-                var worksheet = await _worksheetCategoryService.AddWorkSheetTopicCategory(worksheetCategoryDto);
+               var worksheet = await _worksheetCategoryService.AddWorkSheetTopicCategory(worksheetCategoryDto);
                 return Ok(worksheet);
             }
             catch (Exception ex)

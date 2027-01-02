@@ -169,8 +169,6 @@ namespace kids_app.Services
                 (values[i], values[j]) = (values[j], values[i]);
             }
         }
-
-
         protected int GetMaximumNumber(int difficultyId)
         {
             return difficultyId switch
@@ -320,7 +318,6 @@ namespace kids_app.Services
 
             return combinations;
         }
-
     
         protected T GetUnusedCandidate<T>(IEnumerable<T> candidates, string keyPrefix, Func<T, string> keySelector, HashSet<string> usedKeys)
         {
@@ -401,7 +398,6 @@ namespace kids_app.Services
 
             return result;
         }
-
 
         protected (int first, int second, int total, int carryCount) GenerateVerticalOperands(
             DifficultyRange range, int digitCount, bool requireCarry, string typeCode, HashSet<string> usedGameCombinations)
@@ -823,7 +819,6 @@ namespace kids_app.Services
 
             return visualItem?.Icon ?? "📝";
         }
-
 
         protected static List<List<ShapeDefinition>> GenerateShapeCombinations(List<ShapeDefinition> shapes,int count)
         {
