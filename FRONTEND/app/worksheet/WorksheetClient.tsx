@@ -283,9 +283,7 @@ function WorksheetInner({ worksheetId }: { worksheetId?: number }) {
     }
   }, [worksheetId]);
 
-  const [worksheet, setWorksheet] = useState<GeneratedWorksheetResponse | null>(
-    null,
-  );
+  const [worksheet, setWorksheet] = useState<GeneratedWorksheetResponse | null>(null,);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
