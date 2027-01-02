@@ -30,7 +30,7 @@ export interface TopicLevelConfiguration {
 export interface WorksheetConfig {
   topicId: number;
   levelId: number;
-  categoryId:number | null;
+  categoryId: number | null;
   difficultyId: number | null;
   questionCountOptionId: number | null;
   visualStyleId: number | null;
@@ -56,30 +56,20 @@ export interface LearningLevel {
   isActive?: boolean;
 }
 
+export interface QuestionType {
+  questionTypeId: number;
+  typeName: string;
+  description?: string | null;
+  worksheetCategoryId: number;
+}
+
 export interface WorksheetCategory {
   worksheetCategoryId: number;
   topicId?: number;
   categoryName: string;
   code: string;
   description?: string | null;
-  displayorder: number;
+  displayOrder: number;
   isActive?: boolean;
   questionTypes: QuestionType[];
 }
-export interface QuestionType {
-  questionTypeId: number;
-  typeName: string;
-  description?: string;
-  worksheetCategoryId: number;
-}
-
-export interface WorksheetCategory {
-  worksheetCategoryId: number;
-  categoryName: string;
-  code: string;
-  description?: string | null;
-  displayorder: number;
-  questionTypes: QuestionType[];
-}
-
-

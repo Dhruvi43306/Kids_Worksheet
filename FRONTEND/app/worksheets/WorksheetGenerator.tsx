@@ -34,7 +34,7 @@ interface WorksheetGeneratorProps {
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const WORKSHEET_OPTIONS_URL = `${API_URL}/api/WorksheetGeneratorOptions`;
 const LEARNING_LEVEL_URL = `${API_URL}/api/LearningLevel`;
-const WORKSHEET_CATEGORY_URL = `${API_URL}/api/WorksheetCategory`;
+// const WORKSHEET_CATEGORY_URL = `${API_URL}/api/WorksheetCategory`;
 
 const difficultyUI = [
   { icon: "😊", color: "#4F8CFF" },
@@ -229,70 +229,70 @@ export default function WorksheetGenerator({
   }, []);
 
 
-  useEffect(() => {
-    let cancelled = false;
+  // useEffect(() => {
+  //   let cancelled = false;
 
-    async function fetchCategories() {
-      setLoadingCategories(true);
+  //   async function fetchCategories() {
+  //     setLoadingCategories(true);
 
-      try {
-        const url =
-          `${WORKSHEET_CATEGORY_URL}` +
-          `?topicId=${topic.topicId}` +
-          `&levelId=${config.levelId}`;
+  //     try {
+  //       const url =
+  //         `${WORKSHEET_CATEGORY_URL}` +
+  //         `?topicId=${topic.topicId}` +
+  //         `&levelId=${config.levelId}`;
 
-        console.log("Fetching Worksheet Categories:", url);
+  //       console.log("Fetching Worksheet Categories:", url);
 
-        const res = await fetch(url);
+  //       const res = await fetch(url);
 
-        if (!res.ok) {
-          const errorText = await res.text();
+  //       if (!res.ok) {
+  //         const errorText = await res.text();
 
-          console.error(
-            "WorksheetCategory API error:",
-            res.status,
-            errorText,
-          );
+  //         console.error(
+  //           "WorksheetCategory API error:",
+  //           res.status,
+  //           errorText,
+  //         );
 
-          throw new Error(
-            `WorksheetCategory API failed: ${res.status}`,
-          );
-        }
+  //         throw new Error(
+  //           `WorksheetCategory API failed: ${res.status}`,
+  //         );
+  //       }
 
-        const data = await res.json();
-        console.log("WorksheetCategory API response:", data);
-        if (cancelled) {
-          return;
-        }
+  //       const data = await res.json();
+  //       console.log("WorksheetCategory API response:", data);
+  //       if (cancelled) {
+  //         return;
+  //       }
 
-        const categories = getArrayData<WorksheetCategory>(data).sort(
-          (a, b) => (a.displayorder ?? 0) - (b.displayorder ?? 0),
-        );
+  //       const categories = getArrayData<WorksheetCategory>(data).sort(
+  //         (a, b) => (a.displayorder ?? 0) - (b.displayorder ?? 0),
+  //       );
 
-        console.log("Categories with QuestionTypes:", categories);
+  //       console.log("Categories with QuestionTypes:", categories);
 
-        setGroupedCategories(categories);
-      } catch (err) {
-        console.error("Error fetching worksheet categories:", err);
+  //       setGroupedCategories(categories);
+  //     } catch (err) {
+  //       console.error("Error fetching worksheet categories:", err);
 
-        if (!cancelled) {
-          setGroupedCategories([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoadingCategories(false);
-        }
-      }
-    }
+  //       if (!cancelled) {
+  //         setGroupedCategories([]);
+  //       }
+  //     } finally {
+  //       if (!cancelled) {
+  //         setLoadingCategories(false);
+  //       }
+  //     }
+  //   }
 
-    if (topic.topicId > 0 && config.levelId > 0) {
-      void fetchCategories();
-    }
+  //   if (topic.topicId > 0 && config.levelId > 0) {
+  //     void fetchCategories();
+  //   }
 
-    return () => {
-      cancelled = true;
-    };
-  }, [topic.topicId, config.levelId]);
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, [topic.topicId, config.levelId]);
 
 
   useEffect(() => {
