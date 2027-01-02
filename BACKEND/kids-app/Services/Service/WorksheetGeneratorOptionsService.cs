@@ -80,6 +80,37 @@ namespace kids_app.Services.Service
                         .ToListAsync();
 
 
+                var categories = await _context.worksheetCategories.AsNoTracking()
+                                               .Where(x => x.TopicId == topicId && x.isActive &&
+                                               x.questionTypes.Any(q => q.IsActive &&
+                                               q.TopicLevelQuestionTypes.Any(t => t.TopicLevelConfigurationId == configurationId)))
+                                               .OrderBy(x => x.displayorder)
+                                               .Select(x => new WorksheetCategoryDto
+                                               {
+                                                   WorksheetCategoryId = x.WorksheetCategoryId,
+                                                   CategoryName = x.categoryName,
+                                                   Code = x.code,
+                                                   Description = x.description,
+                                                   DisplayOrder = x.displayorder,
+                                                   QuestionTypes = x.questionTypes
+                                                        .Where(x => x.IsActive &&
+                                                            x.TopicLevelQuestionTypes.Any(
+                                                                t => t.TopicLevelConfigurationId == configurationId))
+                                                        .OrderBy(q => q.TypeName)
+                                                        .Select(q => new QuestionTypeDto
+                                                        {
+                                                            QuestionTypeId = q.QuestionTypeId,
+                                                            TypeName = q.TypeName,
+                                                            Code = q.Code,
+                                                            Description = q.Description,
+                                                            WorksheetCategoryId = q.WorksheetCategoryId
+                                                        })
+                                                        .ToList()
+                                               })
+                                               .ToListAsync();
+
+
+
                 var questionTypes = await _context.TopicLevelQuestionTypes
                         .AsNoTracking()
                         .Where(x =>x.TopicLevelConfigurationId == configurationId &&x.QuestionType != null &&x.QuestionType.IsActive)
@@ -105,18 +136,19 @@ namespace kids_app.Services.Service
                             QuestionCount = x.QuestionCount
                         })
                         .ToListAsync();
-                var data =  new WorksheetGeneratorOptionsDto
-                    {
-                       TopicLevelConfigurationId = configurationId,
-                       TopicId = configuration.TopicId,
-                       LevelId = configuration.LevelId,
-                       MinNumber = configuration.MinNumber,
-                       MaxNumber = configuration.MaxNumber,
-                       Difficulties =  difficulties,
-                       VisualStyles =visualStyles,
-                       QuestionTypes =questionTypes,
-                       QuestionCounts =questionCounts
-                    };
+                var data = new WorksheetGeneratorOptionsDto
+                {
+                    TopicLevelConfigurationId = configurationId,
+                    TopicId = configuration.TopicId,
+                    LevelId = configuration.LevelId,
+                    MinNumber = configuration.MinNumber,
+                    MaxNumber = configuration.MaxNumber,
+                    Difficulties = difficulties,
+                    VisualStyles = visualStyles,
+                    QuestionTypes = questionTypes,
+                    QuestionCounts = questionCounts,
+                    Categories = categories
+                };
 
                 return new ResponceDto<
                     WorksheetGeneratorOptionsDto?>
