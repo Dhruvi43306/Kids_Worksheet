@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -7,6 +8,7 @@ import {
   PanelLeftOpen,
   Sparkles,
 } from "lucide-react";
+
 import "@/app/index.css";
 import "@/app/worksheets/worksheet-generator.css";
 import DifficultySection from "@/app/worksheets/DifficultySection";
@@ -20,7 +22,6 @@ import type {
   Difficulty,
   LearningLevel,
   QuestionCountOption,
-  QuestionType,
   VisualStyle,
   WorksheetCategory,
   WorksheetConfig,
@@ -32,9 +33,9 @@ interface WorksheetGeneratorProps {
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
 const WORKSHEET_OPTIONS_URL = `${API_URL}/api/WorksheetGeneratorOptions`;
 const LEARNING_LEVEL_URL = `${API_URL}/api/LearningLevel`;
-// const WORKSHEET_CATEGORY_URL = `${API_URL}/api/WorksheetCategory`;
 
 const difficultyUI = [
   { icon: "😊", color: "#4F8CFF" },
@@ -69,7 +70,9 @@ const STEPS = [
 ];
 
 function getArrayData<T>(result: unknown): T[] {
-  if (Array.isArray(result)) return result;
+  if (Array.isArray(result)) {
+    return result;
+  }
 
   if (Array.isArray((result as { data?: unknown })?.data)) {
     return (result as { data: T[] }).data;
@@ -90,13 +93,15 @@ export default function WorksheetGenerator({
   topic,
 }: WorksheetGeneratorProps) {
   const router = useRouter();
+
+  // Worksheet option states
   const [difficulty, setDifficulty] = useState<Difficulty[]>([]);
-  const [questionTypes, setQuestionTypes] = useState<QuestionType[]>([]);
-  const [questionCount, setQuestionCount] = useState<QuestionCountOption[]>([],);
+  const [questionCount, setQuestionCount] = useState<QuestionCountOption[]>([]);
   const [visualStyles, setVisualStyles] = useState<VisualStyle[]>([]);
+  // Selected worksheet configuration
   const [config, setConfig] = useState<WorksheetConfig>({
     topicId: topic.topicId,
-    levelId: 1,
+    levelId: 0,
     categoryId: null,
     difficultyId: null,
     questionCountOptionId: null,
@@ -111,7 +116,6 @@ export default function WorksheetGenerator({
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
   const [levels, setLevels] = useState<LearningLevel[]>([]);
   const [loadingLevels, setLoadingLevels] = useState(false);
-  const [loadingCategories, setLoadingCategories] = useState(false);
   const [groupedCategories, setGroupedCategories] = useState<WorksheetCategory[]>([]);
 
   const loadWorksheetOptions = useCallback(
@@ -120,9 +124,9 @@ export default function WorksheetGenerator({
         setLoadingOptions(true);
         setError(null);
         setDifficulty([]);
-        setQuestionTypes([]);
         setQuestionCount([]);
         setVisualStyles([]);
+        setGroupedCategories([]);
         setConfigurationId(null);
         setConfig((prev) => ({
           ...prev,
@@ -136,12 +140,12 @@ export default function WorksheetGenerator({
         }));
 
         const response = await fetch(
-          `${WORKSHEET_OPTIONS_URL}?topicId=${topicId}&levelId=${levelId}`,
+          `${WORKSHEET_OPTIONS_URL}?topicId=${topicId}&levelId=${levelId}`
         );
 
         if (!response.ok) {
           throw new Error(
-            `Failed to fetch worksheet options: ${response.status}`,
+            `Failed to fetch worksheet options: ${response.status}`
           );
         }
 
@@ -149,34 +153,38 @@ export default function WorksheetGenerator({
 
         if (!result?.success || !result?.data) {
           throw new Error(
-            result?.message || "No worksheet options found for this level.",
+            result?.message ||
+              "No worksheet options found for this level."
           );
         }
 
         const data = result.data;
         setConfigurationId(data.topicLevelConfigurationId ?? null);
         setDifficulty(data.difficulties ?? []);
-        setQuestionTypes(data.questionTypes ?? []);
         setQuestionCount(data.questionCounts ?? []);
         setVisualStyles(data.visualStyles ?? []);
+        const categories = (data.categories ?? []) as WorksheetCategory[];
 
-    const categories = (data.categories ?? []) as WorksheetCategory[];
-
-    setGroupedCategories(
-      categories.sort(
-    (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)));
+        setGroupedCategories(
+          [...categories].sort(
+            (a, b) =>
+              (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+          )
+        );
       } catch (err) {
         console.error("Error loading worksheet options:", err);
 
-        setError("Unable to load worksheet options. Please try again.");
+        setError(
+          "Unable to load worksheet options. Please try again."
+        );
       } finally {
         setLoadingOptions(false);
       }
     },
-    [],
+    []
   );
 
-
+  // Select a category
   const handleCategorySelect = useCallback((categoryId: number) => {
     setConfig((prev) => {
       if (prev.categoryId === categoryId) {
@@ -191,7 +199,6 @@ export default function WorksheetGenerator({
     });
   }, []);
 
-
   useEffect(() => {
     let cancelled = false;
 
@@ -199,25 +206,33 @@ export default function WorksheetGenerator({
       setLoadingLevels(true);
 
       try {
-        const res = await fetch(LEARNING_LEVEL_URL);
+        const response = await fetch(LEARNING_LEVEL_URL);
 
-        if (!res.ok) {
+        if (!response.ok) {
           throw new Error("Failed to fetch learning levels");
         }
 
-        const data = await res.json();
+        const data = await response.json();
 
         if (!cancelled) {
           const sorted = getArrayData<LearningLevel>(data)
             .filter(
               (level) =>
-                level.isActive === undefined || level.isActive,
+                level.isActive === undefined || level.isActive
             )
             .sort(
-              (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
+              (a, b) =>
+                (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
             );
 
           setLevels(sorted);
+
+          if(sorted.length > 0){
+            setConfig((prev)=>({
+              ...prev,
+              levelId:prev.levelId || sorted[0].levelId
+            }));
+          }
         }
       } catch (err) {
         console.error("Error fetching learning levels:", err);
@@ -229,93 +244,32 @@ export default function WorksheetGenerator({
     }
 
     void fetchLevels();
+
     return () => {
       cancelled = true;
     };
   }, []);
 
-
-  // useEffect(() => {
-  //   let cancelled = false;
-
-  //   async function fetchCategories() {
-  //     setLoadingCategories(true);
-
-  //     try {
-  //       const url =
-  //         `${WORKSHEET_CATEGORY_URL}` +
-  //         `?topicId=${topic.topicId}` +
-  //         `&levelId=${config.levelId}`;
-
-  //       console.log("Fetching Worksheet Categories:", url);
-
-  //       const res = await fetch(url);
-
-  //       if (!res.ok) {
-  //         const errorText = await res.text();
-
-  //         console.error(
-  //           "WorksheetCategory API error:",
-  //           res.status,
-  //           errorText,
-  //         );
-
-  //         throw new Error(
-  //           `WorksheetCategory API failed: ${res.status}`,
-  //         );
-  //       }
-
-  //       const data = await res.json();
-  //       console.log("WorksheetCategory API response:", data);
-  //       if (cancelled) {
-  //         return;
-  //       }
-
-  //       const categories = getArrayData<WorksheetCategory>(data).sort(
-  //         (a, b) => (a.displayorder ?? 0) - (b.displayorder ?? 0),
-  //       );
-
-  //       console.log("Categories with QuestionTypes:", categories);
-
-  //       setGroupedCategories(categories);
-  //     } catch (err) {
-  //       console.error("Error fetching worksheet categories:", err);
-
-  //       if (!cancelled) {
-  //         setGroupedCategories([]);
-  //       }
-  //     } finally {
-  //       if (!cancelled) {
-  //         setLoadingCategories(false);
-  //       }
-  //     }
-  //   }
-
-  //   if (topic.topicId > 0 && config.levelId > 0) {
-  //     void fetchCategories();
-  //   }
-
-  //   return () => {
-  //     cancelled = true;
-  //   };
-  // }, [topic.topicId, config.levelId]);
-
-
   useEffect(() => {
+    if (config.levelId <= 0) {
+      return;
+    }
     loadWorksheetOptions(topic.topicId, config.levelId);
   }, [topic.topicId, loadWorksheetOptions]);
 
   const handleLevelSelect = useCallback(
     (levelId: number) => {
-      if (levelId === config.levelId) {
-        return;
-      }
+      setConfig((prev) => {
+    if (prev.levelId === levelId) {
+      return prev;
+    }
 
-      loadWorksheetOptions(topic.topicId, levelId);
-    },
-    [topic.topicId, config.levelId, loadWorksheetOptions],
-  );
-
+       return {
+      ...prev,
+      levelId,
+    };
+  });
+}, []);
 
   const handleDifficultySelect = (difficultyId: number) => {
     setConfig((prev) => ({
@@ -324,7 +278,10 @@ export default function WorksheetGenerator({
     }));
   };
 
-  const handleQuestionCountSelect = (questionCountOptionId: number) => {
+  // Select question count
+  const handleQuestionCountSelect = (
+    questionCountOptionId: number
+  ) => {
     setConfig((prev) => ({
       ...prev,
       questionCountOptionId,
@@ -337,11 +294,14 @@ export default function WorksheetGenerator({
       visualStyleId,
     }));
   };
+
   const toggleQuestionType = useCallback(
     (categoryId: number, questionTypeId: number) => {
       setConfig((prev) => {
         const currentIds =
-          prev.categoryId === categoryId ? prev.questionTypeIds : [];
+          prev.categoryId === categoryId
+            ? prev.questionTypeIds
+            : [];
 
         const exists = currentIds.includes(questionTypeId);
 
@@ -354,7 +314,7 @@ export default function WorksheetGenerator({
         };
       });
     },
-    [],
+    []
   );
 
   const setQuestionTypeIds = useCallback(
@@ -365,7 +325,7 @@ export default function WorksheetGenerator({
         questionTypeIds: [...new Set(ids)],
       }));
     },
-    [],
+    []
   );
 
   const handleGenerate = async () => {
@@ -398,59 +358,66 @@ export default function WorksheetGenerator({
       alert("Please select at least one question type.");
       return;
     }
-    
+
+    // Find selected category
     const selectedCategory = groupedCategories.find(
-      (category) => category.worksheetCategoryId === config.categoryId,
+      (category) =>
+        category.worksheetCategoryId === config.categoryId
     );
 
     if (!selectedCategory) {
       alert(
-        "The selected category could not be found. Please select it again.",
+        "The selected category could not be found. Please select it again."
       );
       return;
     }
 
+    // Validate selected question types against the selected category
     const validQuestionTypeIds = new Set(
       (selectedCategory.questionTypes ?? []).map(
-        (questionType) => questionType.questionTypeId,
-      ),
+        (questionType) => questionType.questionTypeId
+      )
     );
 
     const invalidQuestionTypeIds = config.questionTypeIds.filter(
-      (id) => !validQuestionTypeIds.has(id),
+      (id) => !validQuestionTypeIds.has(id)
     );
 
     if (invalidQuestionTypeIds.length > 0) {
       alert(
-        "Some selected question types do not belong to this category. Please select your question types again.",
+        "Some selected question types do not belong to this category. Please select your question types again."
       );
       return;
     }
 
+    // Find selected question count
     const selectedCount = questionCount.find(
       (item) =>
-        item.questionCountOptionId === config.questionCountOptionId,
+        item.questionCountOptionId ===
+        config.questionCountOptionId
     );
 
     if (!selectedCount || selectedCount.questionCount <= 0) {
       alert("The selected question count is invalid.");
       return;
     }
-   
+
     setGenerating(true);
 
     try {
-  const params = new URLSearchParams({
-  topicId: String(config.topicId),
-  levelId: String(config.levelId),
-  worksheetCategoryId: String(config.categoryId),
-  configurationId: String(configurationId),
-  difficultyId: String(config.difficultyId),
-  questionCountOptionId: String(config.questionCountOptionId),
-  questionCount: String(selectedCount.questionCount),
-  questionTypeIds: config.questionTypeIds.join(","),
-  visualStyleId: String(config.visualStyleId),
-});
+      const params = new URLSearchParams({
+        topicId: String(config.topicId),
+        levelId: String(config.levelId),
+        worksheetCategoryId: String(config.categoryId),
+        configurationId: String(configurationId),
+        difficultyId: String(config.difficultyId),
+        questionCountOptionId: String(
+          config.questionCountOptionId
+        ),
+        questionCount: String(selectedCount.questionCount),
+        questionTypeIds: config.questionTypeIds.join(","),
+        visualStyleId: String(config.visualStyleId),
+      });
 
       console.log("Generating worksheet with:", {
         topicId: config.topicId,
@@ -462,11 +429,14 @@ export default function WorksheetGenerator({
         questionTypeIds: config.questionTypeIds,
         visualStyleId: config.visualStyleId,
       });
-console.log("Selected Visual Style ID:", config.visualStyleId);
 
-console.log("Generated URL:", params.toString());
+      console.log(
+        "Selected Visual Style ID:",
+        config.visualStyleId
+      );
 
-router.push(`/worksheet?${params.toString()}`);
+      console.log("Generated URL:", params.toString());
+
       router.push(`/worksheet?${params.toString()}`);
     } catch (err) {
       console.error("Error navigating to worksheet:", err);
@@ -477,23 +447,25 @@ router.push(`/worksheet?${params.toString()}`);
     }
   };
 
-
+  // Selected worksheet values for summary
   const selectedDifficulty = difficulty.find(
-    (d) => d.difficultyId === config.difficultyId,
+    (item) => item.difficultyId === config.difficultyId
   );
 
   const selectedCount = questionCount.find(
-    (c) => c.questionCountOptionId === config.questionCountOptionId,
+    (item) =>
+      item.questionCountOptionId === config.questionCountOptionId
   );
 
   const selectedLevel = levels.find(
-    (l) => l.levelId === config.levelId,
+    (item) => item.levelId === config.levelId
   );
 
   const selectedVisualStyle = visualStyles.find(
-    (style) => style.visualStyleId === config.visualStyleId,
+    (item) => item.visualStyleId === config.visualStyleId
   );
 
+  // Progress calculation
   const stepsDone = [
     config.levelId > 0,
     config.questionTypeIds.length > 0,
@@ -506,17 +478,28 @@ router.push(`/worksheet?${params.toString()}`);
   const activeMobileStep =
     currentStep === -1 ? STEPS.length : currentStep + 1;
 
+  // Common props shared by both category-section views
+  const categorySectionProps = {
+    levels,
+    selectedLevelId: config.levelId,
+    loadingLevels,
+    onLevelSelect: handleLevelSelect,
+    categories: groupedCategories,
+    loadingCategories: loadingOptions,
+    error: null,
+    selectedCategoryId: config.categoryId,
+    onCategorySelect: handleCategorySelect,
+    selectedQuestionTypeIds: config.questionTypeIds,
+    onToggle: toggleQuestionType,
+    onSetQuestionTypeIds: setQuestionTypeIds,
+  };
+
   return (
     <main className="wg">
       <section className="wg__hero">
-
         <div className="wg__hero-inner">
-         
-
           <div className="wg__hero-layout">
             <div className="wg__hero-text">
-         
-
               <motion.h1
                 className="wg__title"
                 initial={{ opacity: 0, y: 18 }}
@@ -534,7 +517,6 @@ router.push(`/worksheet?${params.toString()}`);
               >
                 {topic.description}
               </motion.p>
-
             </div>
           </div>
         </div>
@@ -593,7 +575,10 @@ router.push(`/worksheet?${params.toString()}`);
                     return (
                       <div
                         key={step.label}
-                        style={{ display: "flex", alignItems: "center" }}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                        }}
                       >
                         <motion.div
                           role="listitem"
@@ -629,7 +614,10 @@ router.push(`/worksheet?${params.toString()}`);
                   })}
                 </div>
 
-                <div className="wg__progress-mobile" aria-live="polite">
+                <div
+                  className="wg__progress-mobile"
+                  aria-live="polite"
+                >
                   Step{" "}
                   <strong>
                     {Math.min(activeMobileStep, STEPS.length)} of{" "}
@@ -638,7 +626,10 @@ router.push(`/worksheet?${params.toString()}`);
                   {" — "}
                   {
                     STEPS[
-                      Math.min(activeMobileStep - 1, STEPS.length - 1)
+                      Math.min(
+                        activeMobileStep - 1,
+                        STEPS.length - 1
+                      )
                     ]?.label
                   }
                 </div>
@@ -653,13 +644,14 @@ router.push(`/worksheet?${params.toString()}`);
                   animate={{ opacity: 1, y: 0 }}
                 >
                   <span className="wg__error-icon">⚠️</span>
+
                   <p className="wg__error-title">
                     Something went wrong
                   </p>
+
                   <p className="wg__error-msg">{error}</p>
                 </motion.div>
               )}
-
 
               <div
                 className={`wg__sidebar-layout${
@@ -677,7 +669,10 @@ router.push(`/worksheet?${params.toString()}`);
                       initial={{ opacity: 0, x: -24 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -24 }}
-                      transition={{ duration: 0.24, ease: "easeInOut" }}
+                      transition={{
+                        duration: 0.24,
+                        ease: "easeInOut",
+                      }}
                     >
                       <div className="wg__sidebar-top">
                         <span className="wg__sidebar-top-label">
@@ -687,11 +682,16 @@ router.push(`/worksheet?${params.toString()}`);
                         <button
                           type="button"
                           className="wg__sidebar-toggle"
-                          onClick={() => setIsLeftSidebarOpen(false)}
+                          onClick={() =>
+                            setIsLeftSidebarOpen(false)
+                          }
                           aria-label="Hide worksheet options sidebar"
                           title="Hide options"
                         >
-                          <PanelLeftClose size={16} aria-hidden="true" />
+                          <PanelLeftClose
+                            size={16}
+                            aria-hidden="true"
+                          />
                           <span>Hide</span>
                         </button>
                       </div>
@@ -700,20 +700,7 @@ router.push(`/worksheet?${params.toString()}`);
                       <div className="wg__sidebar-level">
                         <LevelCategorySection
                           view="levels"
-                          levels={levels}
-                          selectedLevelId={config.levelId}
-                          loadingLevels={loadingLevels}
-                          onLevelSelect={handleLevelSelect}
-                          categories={groupedCategories}
-                          loadingCategories={
-                            loadingOptions || loadingCategories
-                          }
-                          error={null}
-                          selectedCategoryId={config.categoryId}
-                          onCategorySelect={handleCategorySelect}
-                          selectedQuestionTypeIds={config.questionTypeIds}
-                          onToggle={toggleQuestionType}
-                          onSetQuestionTypeIds={setQuestionTypeIds}
+                          {...categorySectionProps}
                         />
                       </div>
 
@@ -756,28 +743,19 @@ router.push(`/worksheet?${params.toString()}`);
                   className="wg__sidebar wg__sidebar-right"
                   initial={false}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.24, ease: "easeInOut" }}
+                  transition={{
+                    duration: 0.24,
+                    ease: "easeInOut",
+                  }}
                 >
                   <LevelCategorySection
                     view="categories"
-                    levels={levels}
-                    selectedLevelId={config.levelId}
-                    loadingLevels={loadingLevels}
-                    onLevelSelect={handleLevelSelect}
-                    categories={groupedCategories}
-                    loadingCategories={
-                      loadingOptions || loadingCategories
-                    }
-                    error={null}
-                    selectedCategoryId={config.categoryId}
-                    onCategorySelect={handleCategorySelect}
-                    selectedQuestionTypeIds={config.questionTypeIds}
-                    onToggle={toggleQuestionType}
-                    onSetQuestionTypeIds={setQuestionTypeIds}
+                    {...categorySectionProps}
                   />
                 </motion.aside>
               </div>
 
+              {/* WORKSHEET SUMMARY */}
               <div
                 className="wg__section"
                 style={{
@@ -797,7 +775,10 @@ router.push(`/worksheet?${params.toString()}`);
                         Your Worksheet
                       </div>
 
-                      <span className="wg__summary-sep" aria-hidden="true">
+                      <span
+                        className="wg__summary-sep"
+                        aria-hidden="true"
+                      >
                         ·
                       </span>
 
@@ -840,7 +821,9 @@ router.push(`/worksheet?${params.toString()}`);
                       {config.questionTypeIds.length > 0 ? (
                         <span className="wg__summary-chip">
                           🧩 {config.questionTypeIds.length} Type
-                          {config.questionTypeIds.length !== 1 ? "s" : ""}
+                          {config.questionTypeIds.length !== 1
+                            ? "s"
+                            : ""}
                         </span>
                       ) : (
                         <span className="wg__summary-chip wg__summary-chip--placeholder">
@@ -863,7 +846,9 @@ router.push(`/worksheet?${params.toString()}`);
                       config.questionTypeIds.length > 0 && (
                         <SummaryCategoryList
                           categories={groupedCategories}
-                          selectedQuestionTypeIds={config.questionTypeIds}
+                          selectedQuestionTypeIds={
+                            config.questionTypeIds
+                          }
                         />
                       )}
                   </div>
@@ -873,7 +858,9 @@ router.push(`/worksheet?${params.toString()}`);
                       className="wg__cta"
                       onClick={handleGenerate}
                       disabled={
-                        generating || loadingOptions || !configurationId
+                        generating ||
+                        loadingOptions ||
+                        !configurationId
                       }
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
@@ -925,7 +912,10 @@ router.push(`/worksheet?${params.toString()}`);
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
+                transition={{
+                  duration: 0.4,
+                  delay: i * 0.08,
+                }}
                 whileHover={{ y: -3, scale: 1.01 }}
               >
                 <span className="wg__explore-card-icon">
@@ -940,7 +930,9 @@ router.push(`/worksheet?${params.toString()}`);
                   {card.desc}
                 </div>
 
-                <div className="wg__explore-card-arrow">→</div>
+                <div className="wg__explore-card-arrow">
+                  →
+                </div>
               </motion.div>
             ))}
           </div>
@@ -968,28 +960,38 @@ router.push(`/worksheet?${params.toString()}`);
                 damping: 24,
               }}
             >
-              <div className="wg__overlay-floats" aria-hidden="true">
-                {["⭐", "✏️", "🔢", "🧩", "🌟"].map((icon, i) => (
-                  <motion.span
-                    key={i}
-                    animate={{
-                      y: [0, -14, 0],
-                      opacity: [0.6, 1, 0.6],
-                    }}
-                    transition={{
-                      duration: 1.6,
-                      delay: i * 0.18,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                  >
-                    {icon}
-                  </motion.span>
-                ))}
+              <div
+                className="wg__overlay-floats"
+                aria-hidden="true"
+              >
+                {["⭐", "✏️", "🔢", "🧩", "🌟"].map(
+                  (icon, i) => (
+                    <motion.span
+                      key={i}
+                      animate={{
+                        y: [0, -14, 0],
+                        opacity: [0.6, 1, 0.6],
+                      }}
+                      transition={{
+                        duration: 1.6,
+                        delay: i * 0.18,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                    >
+                      {icon}
+                    </motion.span>
+                  )
+                )}
               </div>
 
-              <div className="wg__overlay-ring" aria-hidden="true">
-                <span className="wg__overlay-spark">✨</span>
+              <div
+                className="wg__overlay-ring"
+                aria-hidden="true"
+              >
+                <span className="wg__overlay-spark">
+                  ✨
+                </span>
               </div>
 
               <h2 className="wg__overlay-title">
@@ -1000,7 +1002,10 @@ router.push(`/worksheet?${params.toString()}`);
                 We&apos;re putting together something fun for you…
               </p>
 
-              <div className="wg__overlay-dots" aria-hidden="true">
+              <div
+                className="wg__overlay-dots"
+                aria-hidden="true"
+              >
                 {[0, 1, 2].map((i) => (
                   <motion.span
                     key={i}
