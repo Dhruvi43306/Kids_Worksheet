@@ -250,12 +250,13 @@ export default function WorksheetGenerator({
     };
   }, []);
 
-  useEffect(() => {
-    if (config.levelId <= 0) {
-      return;
-    }
-    loadWorksheetOptions(topic.topicId, config.levelId);
-  }, [topic.topicId, loadWorksheetOptions]);
+useEffect(() => {
+  if (config.levelId <= 0) {
+    return;
+  }
+
+  loadWorksheetOptions(topic.topicId, config.levelId);
+}, [topic.topicId, config.levelId, loadWorksheetOptions]);
 
   const handleLevelSelect = useCallback(
     (levelId: number) => {
